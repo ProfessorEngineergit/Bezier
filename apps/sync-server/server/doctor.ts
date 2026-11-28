@@ -60,10 +60,24 @@ export async function doctor(store: Store, env: NodeJS.ProcessEnv): Promise<Chec
     ok: enrollment === '' || enrollment.length >= 16,
     detail:
       enrollment === ''
-        ? 'invites only'
+        ? env.BEZIER_SYNC_OPEN === '1'
+          ? 'open to anyone'
+          : 'invites only'
         : enrollment.length >= 16
           ? 'open with the enrollment code'
           : 'enrollment code shorter than 16 characters',
+  });
+  const open = env.BEZIER_SYNC_OPEN === '1';
+  const limited =
+    (env.BEZIER_SYNC_QUOTA_MB ?? '') !== '' || (await store.readJson('space.json')) !== null;
+  add({
+    name: 'open accounts',
+    ok: !open || limited,
+    detail: !open
+      ? 'off'
+      : limited
+        ? 'on, with room set per person'
+        : 'on without any room limit: set one with `space default --vault-mb …`',
   });
   const origins = env.BEZIER_SYNC_ORIGINS ?? '';
   add({

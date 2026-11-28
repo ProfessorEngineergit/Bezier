@@ -6,6 +6,7 @@
  *   node server/main.ts scrub     check every copy of every object and repair what it can
  *   node server/main.ts mirror    catch up with another server (BEZIER_SYNC_MIRROR_FROM)
  *   node server/main.ts doctor    check the setup; --json for scripts
+ *   node server/main.ts space     how much room people get (server/space-cli.ts)
  *
  *   BEZIER_SYNC_DATA        primary directory                  (default ./data)
  *   BEZIER_SYNC_REPLICAS    more directories, separated by ':' (a second disk, a NAS mount)
@@ -23,12 +24,14 @@
  *                           only from this machine
  *   BEZIER_SYNC_PUBLIC_URL  the address people use, for `doctor` to check HTTPS
  *   BEZIER_SYNC_TEST_MODE   1 turns on the test routes; refused unless listening on this machine
+ *   BEZIER_SYNC_OPEN        1 lets anyone make an account, without a code or an invite
  */
 
 import { describe, doctor } from './doctor.ts';
 import { createSyncServer, VERSION } from './http.ts';
 import { log } from './log.ts';
 import { pullMirror } from './mirror.ts';
+import { spaceCommand } from './space-cli.ts';
 import { Store } from './store.ts';
 
 const env = process.env;
@@ -45,7 +48,19 @@ if (mirrorToken !== undefined && mirrorToken.length < 32) {
   process.exit(2);
 }
 
-if (command === 'doctor') {
+const quotaBytes =
+  env.BEZIER_SYNC_QUOTA_MB === undefined || env.BEZIER_SYNC_QUOTA_MB === ''
+    ? null
+    : Number(env.BEZIER_SYNC_QUOTA_MB) * 1024 * 1024;
+
+if (command === 'space') {
+  try {
+    console.log(await spaceCommand(store, process.argv.slice(3), quotaBytes));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 2;
+  }
+} else if (command === 'doctor') {
   const checks = await doctor(store, env);
   if (process.argv.includes('--json')) console.log(JSON.stringify({ version: VERSION, checks }));
   else console.log(describe(checks));
@@ -114,9 +129,8 @@ if (command === 'doctor') {
     // serves it, and every call carries its token in a header, never a cookie, so a page
     // elsewhere gains nothing by being allowed to call.
     allowedOrigins: (env.BEZIER_SYNC_ORIGINS || '*').split(',').filter((o) => o !== ''),
-    ...(env.BEZIER_SYNC_QUOTA_MB === undefined || env.BEZIER_SYNC_QUOTA_MB === ''
-      ? {}
-      : { quotaBytes: Number(env.BEZIER_SYNC_QUOTA_MB) * 1024 * 1024 }),
+    ...(quotaBytes === null ? {} : { quotaBytes }),
+    openRegistration: env.BEZIER_SYNC_OPEN === '1',
     trustProxy: env.BEZIER_SYNC_TRUST_PROXY === '1',
     ...(mirrorToken === undefined ? {} : { mirrorToken }),
     ...(metricsToken === undefined ? {} : { metricsToken }),
@@ -129,6 +143,8 @@ if (command === 'doctor') {
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 } else {
-  console.error(`Unknown command "${command}". Use "serve", "scrub", "mirror" or "doctor".`);
+  console.error(
+    `Unknown command "${command}". Use "serve", "scrub", "mirror", "doctor" or "space".`,
+  );
   process.exit(2);
 }

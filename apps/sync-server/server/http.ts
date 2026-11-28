@@ -18,6 +18,7 @@ import { ops } from './ops.ts';
 import { Presence } from './presence.ts';
 import { Refs } from './refs.ts';
 import { Conflict, routes } from './routes.ts';
+import { Space } from './space.ts';
 import type { Store } from './store.ts';
 import { Vaults } from './vaults.ts';
 import { Views } from './views.ts';
@@ -29,11 +30,16 @@ export interface ServerOptions {
   store: Store;
   /** Lets a new user register without an invite. Unset means invites only. */
   enrollmentCode?: string;
+  /**
+   * Anyone may make an account, without a code or an invite; at most `REGISTRATIONS_PER_DAY` from
+   * one address a day. Room per person comes from space.ts.
+   */
+  openRegistration?: boolean;
   /** Other origins the app may be served from, for CORS (the desktop app, a dev server). */
   allowedOrigins?: readonly string[];
   /** Largest object accepted, in bytes. The client chunks below this. */
   maxObjectBytes?: number;
-  /** Bytes of sealed objects one vault may hold. Unset means no limit. */
+  /** Bytes of sealed objects one vault may hold until `space.json` says otherwise. Unset means no limit. */
   quotaBytes?: number;
   /** Requests per minute per address before login routes answer 429. */
   publicRateLimit?: number;
@@ -54,13 +60,17 @@ export interface ServerOptions {
 }
 
 const HEADERS_MS = 20_000;
+/** New accounts one address may make in a day on an open server. */
+const REGISTRATIONS_PER_DAY = 10;
 /** Far above what a household or a team opens, each device holding one long poll per project. */
 const MAX_CONNECTIONS = 4096;
 
 export function createSyncServer(options: ServerOptions) {
   const { store } = options;
   const auth = new Auth(store);
-  const vaults = new Vaults(store, options.quotaBytes ?? null);
+  const space = new Space(store, options.quotaBytes ?? null);
+  const vaults = new Vaults(store, space);
+  const registrations = new DailyCounter(REGISTRATIONS_PER_DAY);
   const refs = new Refs(store, vaults);
   const live = new Live(store);
   const table = routes({
@@ -72,6 +82,8 @@ export function createSyncServer(options: ServerOptions) {
     presence: new Presence(),
     live,
     enrollmentCode: options.enrollmentCode,
+    openRegistration: options.openRegistration === true,
+    mayRegister: (req) => registrations.allow(address(req, options.trustProxy === true)),
     maxObjectBytes: options.maxObjectBytes ?? 16 * 1024 * 1024,
     json,
     raw,
@@ -189,6 +201,28 @@ class RateLimiter {
     const window = Math.floor(clock.now() / 60_000);
     if (window !== this.#window) {
       this.#window = window;
+      this.#counts.clear();
+    }
+    const count = (this.#counts.get(key) ?? 0) + 1;
+    this.#counts.set(key, count);
+    return count <= this.#limit;
+  }
+}
+
+/** Counts per key within a UTC day; a new day starts everyone at zero. */
+class DailyCounter {
+  readonly #limit: number;
+  #day = 0;
+  readonly #counts = new Map<string, number>();
+
+  constructor(limit: number) {
+    this.#limit = limit;
+  }
+
+  allow(key: string): boolean {
+    const day = Math.floor(clock.now() / 86_400_000);
+    if (day !== this.#day) {
+      this.#day = day;
       this.#counts.clear();
     }
     const count = (this.#counts.get(key) ?? 0) + 1;

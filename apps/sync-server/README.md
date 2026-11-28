@@ -49,13 +49,26 @@ server over **HTTPS** (below).
 | `BEZIER_SYNC_REPLICAS` | More directories, `:`-separated; every write goes to all | none |
 | `BEZIER_SYNC_HOST` / `BEZIER_SYNC_PORT` | Where to listen | `127.0.0.1` / `8787` |
 | `BEZIER_SYNC_ENROLLMENT` | Code that lets someone create an account without an invite (16+ chars) | invites only |
-| `BEZIER_SYNC_QUOTA_MB` | Space one vault may use; set it on anything reachable by others | unlimited |
+| `BEZIER_SYNC_QUOTA_MB` | Space one vault may use, until `space` sets it per person | unlimited |
+| `BEZIER_SYNC_OPEN` | `1` lets anyone make an account, no code or invite; at most ten a day from one address | off |
 | `BEZIER_SYNC_TRUST_PROXY` | `1` behind a proxy that sets `X-Forwarded-For` (the Caddy setup) | off |
 | `BEZIER_SYNC_ORIGINS` | Origins Bezier may call from, `,`-separated; every call needs a token anyway | any |
 | `BEZIER_SYNC_METRICS_TOKEN` | Lets `/metrics` be read from elsewhere with this bearer token (32+ chars) | this machine only |
 | `BEZIER_SYNC_PUBLIC_URL` | The address people use, so `doctor` can check HTTPS and the clock | none |
 
 `node server/main.ts doctor` checks the setup (storage, free space, listen address, registration, and HTTPS when `BEZIER_SYNC_PUBLIC_URL` is set) and exits non-zero on a problem; `--json` for scripts. `/healthz` says the process answers, `/readyz` that storage can be written, and `/metrics` gives counts in the Prometheus format, never with a vault, a user or an address in a label. Logs are JSON lines without contents or names; a failed login carries the full address for a ban tool, every other line only its network.
+
+`node server/main.ts space` sets how much room people get. Everyone gets the same by default;
+give a group more, for a team or a class, and say who is in it:
+
+```bash
+node server/main.ts space default --vault-mb 500 --vaults 5
+node server/main.ts space group team --vault-mb 20000 --vaults 50
+node server/main.ts space give <user id> team
+```
+
+A vault uses the room of the person who made it. People find their user id in Bezier, under
+Settings, Collaboration.
 
 `node server/main.ts scrub` checks every copy of every object and repairs damaged or
 missing ones from a good copy. Run it nightly; both deploy options below do.

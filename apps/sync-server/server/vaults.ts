@@ -19,6 +19,7 @@ import type {
 import { atLeast, ROLES } from '../protocol/wire.ts';
 import { HttpError } from './auth.ts';
 import { clock } from './clock.ts';
+import { MAX_VAULTS, type Space } from './space.ts';
 import type { Store } from './store.ts';
 
 interface Member {
@@ -54,11 +55,12 @@ export interface VaultRecord {
   usage: number;
   /** Read-only links. Absent in vaults made before there were any. */
   views?: Record<string, View>;
+  /** Who made the vault; its room is theirs (space.ts). Absent in older vaults: the first admin. */
+  owner?: string;
 }
 
 /** Invites stop working after this even if asked to last longer. Links leak. */
 const MAX_INVITE_DAYS = 30;
-const MAX_VAULTS_PER_USER = 256;
 
 /**
  * A sealed value the server keeps for a client. Bounded so a vault record stays small;
@@ -68,18 +70,20 @@ const MAX_SEALED = 32_768;
 
 export class Vaults {
   readonly #store: Store;
-  readonly #quota: number | null;
+  readonly #space: Space;
 
-  constructor(store: Store, quotaBytes: number | null = null) {
+  constructor(store: Store, space: Space) {
     this.#store = store;
-    this.#quota = quotaBytes;
+    this.#space = space;
   }
 
   async create(userId: string, wrappedKey: string, meta: string): Promise<string> {
     checkSealed(wrappedKey, meta);
-    // The quota is per vault, so without this one more vault would always get around it.
-    if ((await this.listFor(userId)).length >= MAX_VAULTS_PER_USER) {
-      throw new HttpError(429, 'You have as many vaults as this server allows.');
+    // Room is per vault, so without this one more vault would always get around it.
+    const room = await this.#space.roomFor(userId);
+    const owned = (await this.listFor(userId)).filter((v) => v.role === 'admin').length;
+    if (owned >= Math.min(room.vaults, MAX_VAULTS)) {
+      throw new HttpError(429, 'You have as many vaults as this server gives each person.');
     }
     const id = toHex(randomBytes(16));
     const now = clock.iso();
@@ -92,6 +96,7 @@ export class Vaults {
       invites: {},
       protected: [],
       usage: 0,
+      owner: userId,
     });
     return id;
   }
@@ -146,7 +151,7 @@ export class Vaults {
               label: v.label,
             }))
         : [],
-      usage: { bytes: record.usage, limit: this.#quota },
+      usage: { bytes: record.usage, limit: await this.#space.vaultBytes(ownerOf(record)) },
     };
   }
 
@@ -322,8 +327,9 @@ export class Vaults {
   async charge(vault: string, bytes: number, write: () => Promise<boolean>): Promise<void> {
     await this.#store.exclusive(`vault:${vault}`, async () => {
       const record = await this.#mustLoad(vault);
-      if (this.#quota !== null && record.usage + bytes > this.#quota) {
-        throw new HttpError(507, 'This vault is full. Ask the server owner for more space.');
+      const limit = await this.#space.vaultBytes(ownerOf(record));
+      if (limit !== null && record.usage + bytes > limit) {
+        throw new HttpError(507, 'This vault is full. Ask whoever runs this server for more room.');
       }
       if (await write()) {
         record.usage += bytes;
@@ -388,4 +394,11 @@ export function checkSealed(...values: string[]): void {
 
 async function tokenHash(token: string): Promise<string> {
   return toHex(await sha256(fromB64(token)));
+}
+
+/** Whose room a vault uses: its maker, or for vaults made before that was kept, the first admin. */
+function ownerOf(record: VaultRecord): string {
+  if (record.owner !== undefined) return record.owner;
+  const admin = Object.entries(record.members).find(([, member]) => member.role === 'admin');
+  return admin?.[0] ?? '';
 }

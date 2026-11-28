@@ -66,6 +66,10 @@ export interface RouteDeps {
   presence: Presence;
   live: Live;
   enrollmentCode: string | undefined;
+  /** Accounts need no code or invite (http.ts). */
+  openRegistration: boolean;
+  /** Whether the caller's address may make another account today. */
+  mayRegister: (req: IncomingMessage) => boolean;
   maxObjectBytes: number;
   json: <T>(req: IncomingMessage) => Promise<T>;
   raw: (req: IncomingMessage, limit: number) => Promise<Uint8Array>;
@@ -125,8 +129,12 @@ export function routes(d: RouteDeps): Route[] {
         const byInvite =
           body.invite !== undefined &&
           (await vaults.invite(body.invite.vault, body.invite.token)) !== null;
-        if (!byCode && !byInvite) {
+        if (!byCode && !byInvite && !d.openRegistration) {
           throw new HttpError(403, 'Joining this server needs an invite or the enrollment code.');
+        }
+        // The daily limit is for the open door; a code or an invite is someone's say-so already.
+        if (!byCode && !byInvite && !d.mayRegister(req)) {
+          throw new HttpError(429, 'Enough new accounts from here for today. Try again tomorrow.');
         }
         return auth.register(body.signPublic, body.boxPublic);
       },
