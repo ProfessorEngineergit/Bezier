@@ -6,7 +6,8 @@ export const COLLAB = [
     gate: 'beta',
     title: 'Work on one model together',
     area: 'Learn and Community',
-    summary: 'Share a project on the shared server or one you run, and work in it at the same time as others.',
+    summary:
+      'Share a project on the shared server or one you run, and work in it at the same time as others.',
     keywords:
       'collaboration share team together live sync server vault invite multiuser realtime simultaneous coworker',
     body: `Several people open the same project and see each other's changes as they are made, the way a shared document works. Everyone keeps a full copy on their own machine, so you can keep working without a connection.
