@@ -51,9 +51,12 @@ const MAX_PER_PERSON = 20;
 const MAX_SUBSCRIPTIONS = 50;
 /** Behind this many unread bytes a connection is closed; the client resumes from its last number. */
 const MAX_BEHIND = 8 * 1024 * 1024;
-/** Edits per second, and how many may come at once (parameter drags and offline catch-up). */
-const EDIT_RATE = 20;
-const EDIT_BURST = 200;
+/**
+ * Edits per second, and how many may come at once. Generous on purpose: a device back from a
+ * long offline stretch sends everything it did in one go. The load tests tune these.
+ */
+const EDIT_RATE = 50;
+const EDIT_BURST = 1000;
 
 export interface SocketOptions {
   auth: Auth;

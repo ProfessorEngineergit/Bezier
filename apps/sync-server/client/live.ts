@@ -83,6 +83,16 @@ export class LiveChannel<Doc, Op> {
       sealed.length <= INLINE_LIMIT
         ? { id: edit.id, sealed: toB64(sealed) }
         : { id: edit.id, object: await this.#putBlob(utf8(JSON.stringify({ ops: edit.ops }))) };
+    // The live socket when it is up; HTTP otherwise, or when the socket drops the edit. Sending
+    // an edit twice is safe: the server answers a known id with the number it already has.
+    const socket = this.#conn.liveSocket();
+    if (socket?.available === true) {
+      try {
+        return await socket.change({ vault: this.#vault.id, channel: this.#channel, ...body });
+      } catch (error) {
+        if (typeof (error as { status?: unknown }).status === 'number') throw error;
+      }
+    }
     const { seq } = (await this.#conn.call('POST', this.#path, body)) as { seq: number };
     return seq;
   }
@@ -92,6 +102,16 @@ export class LiveChannel<Doc, Op> {
    * or about half a minute has passed; `signal` ends the wait early.
    */
   async poll(after: number, wait: boolean, signal?: AbortSignal): Promise<Arrived<Doc, Op>> {
+    const socket = this.#conn.liveSocket();
+    if (wait && socket?.available === true) {
+      try {
+        return await this.#decode(
+          await socket.next(this.#vault.id, this.#channel, after, false, signal),
+        );
+      } catch {
+        // The socket is down or refused: the long poll answers the same question.
+      }
+    }
     return this.#poll(`?after=${after}${wait ? '&wait=1' : ''}`, signal);
   }
 
@@ -116,6 +136,11 @@ export class LiveChannel<Doc, Op> {
       true,
       signal,
     )) as LivePoll;
+    return this.#decode(res);
+  }
+
+  /** Opens what arrived: the checkpoint's document and every edit. */
+  async #decode(res: LivePoll): Promise<Arrived<Doc, Op>> {
     const checkpoint =
       res.checkpoint === undefined
         ? undefined
