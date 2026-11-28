@@ -13,6 +13,12 @@ pnpm --filter @bezier/sync test:ops       # Caddyfile, Docker image, doctor, met
 pnpm --filter @bezier/sync test:report    # one report, non-zero exit on any failure
 ```
 
+A running server, from outside and through its proxy (makes two accounts, deletes its vault):
+
+```bash
+pnpm --filter @bezier/sync test:public https://sync.example.org [enrollment code]
+```
+
 The Docker checks are skipped when no Docker daemon runs.
 
 ## What the harness gives a test
