@@ -164,7 +164,7 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const alpha = reaches(useChannel(), 'alpha');
+  const beta = reaches(useChannel(), 'beta');
   const stored: CollabConfig = config ?? {
     enabled: false,
     server: null,
@@ -173,9 +173,9 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     device: '',
     backedUp: null,
   };
-  // Collaboration is alpha: below that channel it is off regardless of the setting, which is kept
-  // for when the user is on alpha again.
-  const current: CollabConfig = alpha ? stored : { ...stored, enabled: false };
+  // Collaboration is beta: on stable it is off regardless of the setting, which is kept for when
+  // the user is on beta again.
+  const current: CollabConfig = beta ? stored : { ...stored, enabled: false };
   const connected = current.enabled && current.server !== null && identity !== null;
 
   const conn = useMemo(

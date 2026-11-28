@@ -6,9 +6,10 @@ import { settingsMatching, settingsOf } from './settings-catalog.js';
 const ids = (channel: 'stable' | 'beta' | 'alpha') => settingsOf(channel).map((s) => s.id);
 
 describe('stable, beta and alpha', () => {
-  it('leaves the pages about a server out of Settings below alpha, and keeps them on alpha', () => {
+  it('shows Collaboration from beta on, and Community only in development builds', () => {
+    expect(ids('stable')).not.toContain('collaboration');
+    expect(ids('beta')).toContain('collaboration');
     for (const channel of ['stable', 'beta'] as const) {
-      expect(ids(channel)).not.toContain('collaboration');
       expect(ids(channel)).not.toContain('community');
       expect(ids(channel)).toContain('updates');
     }

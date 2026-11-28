@@ -59,11 +59,11 @@ export const NEWS: readonly NewsItem[] = [
   },
   {
     id: 'collaboration',
-    label: 'Dev',
+    label: 'Beta',
     title: 'Work on one model together',
-    text: 'Share a project through your own server, end-to-end encrypted, and edit it live.',
+    text: 'Share a project on the shared server or one you run, end-to-end encrypted, and edit it live.',
     image: '/help/collaboration-live.webp',
     go: { kind: 'settings', tab: 'collaboration' },
-    gate: 'alpha',
+    gate: 'beta',
   },
 ];

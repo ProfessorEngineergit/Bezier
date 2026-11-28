@@ -37,7 +37,7 @@ export const CHANNEL_FEATURES: readonly ChannelFeature[] = [
     id: 'collaboration',
     name: 'Collaboration',
     summary: 'Share projects and work on one model together, live, end-to-end encrypted.',
-    gate: 'alpha',
+    gate: 'beta',
   },
   {
     id: 'self-hosting',

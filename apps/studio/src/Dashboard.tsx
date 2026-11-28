@@ -278,7 +278,7 @@ export function Dashboard({
 
   // Switching back to stable while viewing a shared project (a beta feature) leaves it.
   useEffect(() => {
-    if (!reaches(channel, 'alpha') && view === 'shared') setView('projects');
+    if (!reaches(channel, 'beta') && view === 'shared') setView('projects');
   }, [channel, view]);
 
   const changeQuery = (next: string) => {

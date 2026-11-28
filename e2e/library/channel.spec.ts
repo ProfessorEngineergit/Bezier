@@ -46,7 +46,7 @@ test('the wiki on stable is read and not written', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
 });
 
-test('beta is a channel of its own, with Beta under the logo, and holds back nothing yet', async ({
+test('beta is a channel of its own, with Beta under the logo, and brings Collaboration', async ({
   page,
 }) => {
   await updates(page);
@@ -56,9 +56,10 @@ test('beta is a channel of its own, with Beta under the logo, and holds back not
   // No reload: still the same page.
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveText('Beta');
   await expect(library(page).getByRole('button', { name: 'Wiki', exact: true })).toBeVisible();
-  await expect(sections(page).getByRole('button', { name: /^Collaboration/ })).toHaveCount(0);
+  await expect(sections(page).getByRole('button', { name: /^Collaboration/ })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Stable' }).check();
+  await expect(sections(page).getByRole('button', { name: /^Collaboration/ })).toHaveCount(0);
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveCount(0);
 });
 
