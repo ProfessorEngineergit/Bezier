@@ -49,6 +49,11 @@ export class Connection {
     this.#fetch = (input, init) => fetchImpl(input, init);
   }
 
+  /** The session token, for the live socket's first message; null before logging in. */
+  get sessionToken(): string | null {
+    return this.#token;
+  }
+
   /** Makes this identity known to the server. Needs the enrollment code or an invite. */
   async register(proof: RegisterProof): Promise<void> {
     await this.call(

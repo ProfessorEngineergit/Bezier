@@ -21,6 +21,7 @@ import { Conflict, routes } from './routes.ts';
 import type { Store } from './store.ts';
 import { Vaults } from './vaults.ts';
 import { Views } from './views.ts';
+import { attachLiveSocket } from './ws.ts';
 
 export { VERSION } from './routes.ts';
 
@@ -48,6 +49,8 @@ export interface ServerOptions {
   metricsToken?: string;
   /** Turns on the test routes (ops.ts). main.ts allows it only on this machine. */
   testMode?: boolean;
+  /** How long a live socket may take to log in (ws.ts); shorter only in tests. */
+  liveAuthMs?: number;
 }
 
 const HEADERS_MS = 20_000;
@@ -59,6 +62,7 @@ export function createSyncServer(options: ServerOptions) {
   const auth = new Auth(store);
   const vaults = new Vaults(store, options.quotaBytes ?? null);
   const refs = new Refs(store, vaults);
+  const live = new Live(store);
   const table = routes({
     store,
     auth,
@@ -66,7 +70,7 @@ export function createSyncServer(options: ServerOptions) {
     refs,
     views: new Views(vaults),
     presence: new Presence(),
-    live: new Live(store),
+    live,
     enrollmentCode: options.enrollmentCode,
     maxObjectBytes: options.maxObjectBytes ?? 16 * 1024 * 1024,
     json,
@@ -148,6 +152,20 @@ export function createSyncServer(options: ServerOptions) {
   // A connection that dawdles over its headers, or too many at once, must not hold the server.
   server.headersTimeout = HEADERS_MS;
   server.maxConnections = MAX_CONNECTIONS;
+  const closeSockets = attachLiveSocket(server, {
+    auth,
+    vaults,
+    live,
+    allowedOrigins: options.allowedOrigins ?? [],
+    address: (req) => address(req, options.trustProxy === true),
+    ...(options.liveAuthMs === undefined ? {} : { authMs: options.liveAuthMs }),
+  });
+  // Upgraded sockets are not closed by `server.close`, which would then wait for them forever.
+  const closeServer = server.close.bind(server);
+  server.close = ((callback?: (error?: Error) => void) => {
+    closeSockets();
+    return closeServer(callback);
+  }) as typeof server.close;
   server.on('connection', (socket) => {
     metrics.connections += 1;
     socket.once('close', () => {

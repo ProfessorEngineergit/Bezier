@@ -9,7 +9,7 @@
  *
  * The Docker checks are skipped, not failed, when no Docker daemon answers.
  *
- *   node test/ops-check.ts
+ *   node scripts/ops-check.ts
  */
 
 import { execFileSync, spawn } from 'node:child_process';
@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Connection } from '../client/connection.ts';
 import { VaultClient } from '../client/vault-client.ts';
-import { identity } from './harness.ts';
+import { identity } from '../test/harness.ts';
 
 type Status = 'pass' | 'fail' | 'skip';
 const cases: { case: string; status: Status; detail: string }[] = [];

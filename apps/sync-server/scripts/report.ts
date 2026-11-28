@@ -2,7 +2,7 @@
  * Merges every results/<suite>/*.json (newest run per suite) into results/report.json and
  * results/report.md, and exits non-zero when anything failed. Step 9 of the runbook.
  *
- *   node test/report.ts
+ *   node scripts/report.ts
  */
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
