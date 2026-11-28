@@ -17,6 +17,7 @@
 import { isHexId } from '../protocol/bytes.ts';
 import type { LiveCheckpoint, LiveEditEntry, LivePoll, LivePost } from '../protocol/wire.ts';
 import { HttpError } from './auth.ts';
+import { clock } from './clock.ts';
 import type { Store } from './store.ts';
 
 /** Edits kept behind the latest checkpoint, for devices that were away a short while. */
@@ -88,7 +89,7 @@ export class Live {
         seq,
         id: body.id,
         user,
-        at: new Date().toISOString(),
+        at: clock.iso(),
         ...(sealed !== null ? { sealed } : object !== null ? { object } : {}),
       };
       await this.#store.writeJson(`${dir(vault, channel)}/${seq}.json`, entry);

@@ -18,6 +18,7 @@ import type {
 } from '../protocol/wire.ts';
 import { atLeast, ROLES } from '../protocol/wire.ts';
 import { HttpError } from './auth.ts';
+import { clock } from './clock.ts';
 import type { Store } from './store.ts';
 
 interface Member {
@@ -81,7 +82,7 @@ export class Vaults {
       throw new HttpError(429, 'You have as many vaults as this server allows.');
     }
     const id = toHex(randomBytes(16));
-    const now = new Date().toISOString();
+    const now = clock.iso();
     await this.#save({
       id,
       createdAt: now,
@@ -111,7 +112,7 @@ export class Vaults {
     const record = await this.#mustLoad(vault);
     const member = record.members[userId];
     if (member === undefined) throw new HttpError(404, 'No such vault.');
-    const now = Date.now();
+    const now = clock.now();
     return {
       ...summary(record, member),
       createdAt: record.createdAt,
@@ -197,7 +198,7 @@ export class Vaults {
         ...before,
         role: req.role,
         wrappedKey: req.wrappedKey,
-        addedAt: before?.addedAt ?? new Date().toISOString(),
+        addedAt: before?.addedAt ?? clock.iso(),
       };
     });
   }
@@ -253,7 +254,7 @@ export class Vaults {
       throw new HttpError(400, 'That invite is malformed.');
     }
     checkSealed(req.payload);
-    const latest = Date.now() + MAX_INVITE_DAYS * 86_400_000;
+    const latest = clock.now() + MAX_INVITE_DAYS * 86_400_000;
     const expires = Math.min(Date.parse(req.expiresAt) || latest, latest);
     await this.update(vault, admin, 'admin', (record) => {
       if (req.epoch !== record.epoch) {
@@ -279,7 +280,7 @@ export class Vaults {
     const record = isHexId(vault, 32) ? await this.load(vault) : null;
     if (record === null) return null;
     const invite = record.invites[await tokenHash(token)];
-    if (invite === undefined || invite.uses < 1 || Date.parse(invite.expiresAt) < Date.now()) {
+    if (invite === undefined || invite.uses < 1 || Date.parse(invite.expiresAt) < clock.now()) {
       return null;
     }
     return invite;
@@ -294,7 +295,7 @@ export class Vaults {
       if (record === null || invite === undefined || invite.uses < 1) {
         throw new HttpError(404, 'This invite is not valid any more.');
       }
-      if (Date.parse(invite.expiresAt) < Date.now()) {
+      if (Date.parse(invite.expiresAt) < clock.now()) {
         throw new HttpError(410, 'This invite has expired. Ask for a new one.');
       }
       invite.uses -= 1;
@@ -307,7 +308,7 @@ export class Vaults {
         ...before,
         role,
         wrappedKey,
-        addedAt: before?.addedAt ?? new Date().toISOString(),
+        addedAt: before?.addedAt ?? clock.iso(),
       };
       await this.#save(record);
       return role;

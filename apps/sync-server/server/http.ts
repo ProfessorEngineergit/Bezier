@@ -9,8 +9,12 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { ErrorBody } from '../protocol/wire.ts';
 import { Auth, HttpError } from './auth.ts';
+import { clock } from './clock.ts';
 import { Live } from './live.ts';
+import { log, network } from './log.ts';
+import { metrics } from './metrics.ts';
 import { requireMirror } from './mirror.ts';
+import { ops } from './ops.ts';
 import { Presence } from './presence.ts';
 import { Refs } from './refs.ts';
 import { Conflict, routes } from './routes.ts';
@@ -40,6 +44,10 @@ export interface ServerOptions {
   trustProxy?: boolean;
   /** Lets a mirror server copy everything (mirror.ts). Unset means no mirror can. */
   mirrorToken?: string;
+  /** Lets `/metrics` be read from elsewhere with this token; unset means this machine only. */
+  metricsToken?: string;
+  /** Turns on the test routes (ops.ts). main.ts allows it only on this machine. */
+  testMode?: boolean;
 }
 
 const HEADERS_MS = 20_000;
@@ -72,7 +80,16 @@ export function createSyncServer(options: ServerOptions) {
     cors(req, res, options.allowedOrigins ?? []);
     if (req.method === 'OPTIONS') return void res.writeHead(204).end();
     const path = (req.url ?? '/').split('?')[0] ?? '/';
+    // The first segment after /v1/ names the area (auth, vaults, live); never an id.
+    const area = path.startsWith('/v1/') ? (path.split('/')[2] ?? '') : 'other';
+    res.on('finish', () =>
+      metrics.requests.inc({
+        area: /^[a-z-]+$/.test(area) ? area : 'other',
+        status: String(res.statusCode),
+      }),
+    );
     try {
+      if (await ops(req, res, path, options)) return;
       if (!path.startsWith('/v1/'))
         throw new HttpError(404, 'Nothing here. Open this server from Bezier.');
       for (const [method, pattern, handler, access] of table) {
@@ -81,7 +98,10 @@ export function createSyncServer(options: ServerOptions) {
         let user = '';
         if (access === 'public') {
           // Only public routes are rate-limited; that is where guessing happens.
-          if (!limiter.allow(address(req, options.trustProxy === true))) {
+          const from = address(req, options.trustProxy === true);
+          if (!limiter.allow(from)) {
+            metrics.limited.inc({ key: 'address' });
+            log('rate-limit', { result: 'block', ip: from });
             throw new HttpError(429, 'Too many attempts. Wait a minute and try again.');
           }
         } else if (access === 'mirror') {
@@ -95,24 +115,45 @@ export function createSyncServer(options: ServerOptions) {
               ? `view:${view}`
               : await auth.require(req.headers.authorization);
         }
-        return send(res, 200, await handler(req, match.slice(1), user));
+        const answer = await handler(req, match.slice(1), user);
+        if (area === 'auth' && path.endsWith('/session')) {
+          metrics.logins.inc({ result: 'ok' });
+          log('auth', { result: 'ok', ip: network(address(req, options.trustProxy === true)) });
+        }
+        return send(res, 200, answer);
       }
       throw new HttpError(404, 'Nothing here.');
     } catch (error) {
       if (error instanceof Conflict) return send(res, 409, { current: error.current });
       if (error instanceof HttpError) {
+        if (area === 'auth' && path.endsWith('/session') && error.status === 401) {
+          metrics.logins.inc({ result: 'fail' });
+          // The full address, for a ban tool watching failed logins.
+          log('auth', { result: 'fail', code: 401, ip: address(req, options.trustProxy === true) });
+        }
         const body: ErrorBody = { message: error.message };
         if (error.detail !== undefined) body.detail = error.detail;
         return send(res, error.status, body);
       }
       // The client gets a message; the stack goes to the log.
-      console.error(error);
+      log(
+        'error',
+        { area, message: error instanceof Error ? error.message : String(error) },
+        'error',
+      );
+      if (error instanceof Error && error.stack !== undefined) console.error(error.stack);
       return send(res, 500, { message: 'The server ran into a problem. Your data is unchanged.' });
     }
   });
   // A connection that dawdles over its headers, or too many at once, must not hold the server.
   server.headersTimeout = HEADERS_MS;
   server.maxConnections = MAX_CONNECTIONS;
+  server.on('connection', (socket) => {
+    metrics.connections += 1;
+    socket.once('close', () => {
+      metrics.connections -= 1;
+    });
+  });
   return server;
 }
 
@@ -127,7 +168,7 @@ class RateLimiter {
   }
 
   allow(key: string): boolean {
-    const window = Math.floor(Date.now() / 60_000);
+    const window = Math.floor(clock.now() / 60_000);
     if (window !== this.#window) {
       this.#window = window;
       this.#counts.clear();

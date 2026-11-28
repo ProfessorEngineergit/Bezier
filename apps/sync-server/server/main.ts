@@ -5,6 +5,7 @@
  *   node server/main.ts serve     run the server
  *   node server/main.ts scrub     check every copy of every object and repair what it can
  *   node server/main.ts mirror    catch up with another server (BEZIER_SYNC_MIRROR_FROM)
+ *   node server/main.ts doctor    check the setup; --json for scripts
  *
  *   BEZIER_SYNC_DATA        primary directory                  (default ./data)
  *   BEZIER_SYNC_REPLICAS    more directories, separated by ':' (a second disk, a NAS mount)
@@ -18,9 +19,15 @@
  *                           on the mirror: the same token, to present
  *   BEZIER_SYNC_MIRROR_FROM on the mirror: the first server's address
  *   BEZIER_SYNC_MIRROR_EVERY on the mirror: catch up every this many seconds (default once)
+ *   BEZIER_SYNC_METRICS_TOKEN lets /metrics be read from elsewhere (32+ characters); else
+ *                           only from this machine
+ *   BEZIER_SYNC_PUBLIC_URL  the address people use, for `doctor` to check HTTPS
+ *   BEZIER_SYNC_TEST_MODE   1 turns on the test routes; refused unless listening on this machine
  */
 
+import { describe, doctor } from './doctor.ts';
 import { createSyncServer, VERSION } from './http.ts';
+import { log } from './log.ts';
 import { pullMirror } from './mirror.ts';
 import { Store } from './store.ts';
 
@@ -38,7 +45,12 @@ if (mirrorToken !== undefined && mirrorToken.length < 32) {
   process.exit(2);
 }
 
-if (command === 'scrub') {
+if (command === 'doctor') {
+  const checks = await doctor(store, env);
+  if (process.argv.includes('--json')) console.log(JSON.stringify({ version: VERSION, checks }));
+  else console.log(describe(checks));
+  process.exitCode = checks.every((c) => c.ok) ? 0 : 1;
+} else if (command === 'scrub') {
   const report = await store.scrub();
   console.log(`checked ${report.checked} files`);
   for (const path of report.repaired) console.log(`repaired ${path}`);
@@ -84,6 +96,17 @@ if (command === 'scrub') {
     console.error('BEZIER_SYNC_ENROLLMENT must be at least 16 characters.');
     process.exit(2);
   }
+  const testMode = env.BEZIER_SYNC_TEST_MODE === '1';
+  if (testMode && !['127.0.0.1', '::1', 'localhost'].includes(host)) {
+    // Test routes move the clock; they must never be reachable from a network.
+    console.error('BEZIER_SYNC_TEST_MODE works only with BEZIER_SYNC_HOST=127.0.0.1.');
+    process.exit(2);
+  }
+  const metricsToken = env.BEZIER_SYNC_METRICS_TOKEN || undefined;
+  if (metricsToken !== undefined && metricsToken.length < 32) {
+    console.error('BEZIER_SYNC_METRICS_TOKEN must be at least 32 characters.');
+    process.exit(2);
+  }
   const server = createSyncServer({
     store,
     ...(enrollmentCode === undefined ? {} : { enrollmentCode }),
@@ -96,15 +119,16 @@ if (command === 'scrub') {
       : { quotaBytes: Number(env.BEZIER_SYNC_QUOTA_MB) * 1024 * 1024 }),
     trustProxy: env.BEZIER_SYNC_TRUST_PROXY === '1',
     ...(mirrorToken === undefined ? {} : { mirrorToken }),
+    ...(metricsToken === undefined ? {} : { metricsToken }),
+    testMode,
   });
   server.listen(port, host, () => {
-    console.log(`bezier-sync ${VERSION} on http://${host}:${port}`);
-    console.log(`storing in ${store.replicas.map((r) => r.path).join(', ')}`);
+    log('start', { version: VERSION, host, port, copies: store.replicas.length, testMode });
   });
   const stop = () => server.close(() => process.exit(0));
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 } else {
-  console.error(`Unknown command "${command}". Use "serve", "scrub" or "mirror".`);
+  console.error(`Unknown command "${command}". Use "serve", "scrub", "mirror" or "doctor".`);
   process.exit(2);
 }

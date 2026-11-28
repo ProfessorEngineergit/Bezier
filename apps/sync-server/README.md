@@ -52,6 +52,10 @@ server over **HTTPS** (below).
 | `BEZIER_SYNC_QUOTA_MB` | Space one vault may use; set it on anything reachable by others | unlimited |
 | `BEZIER_SYNC_TRUST_PROXY` | `1` behind a proxy that sets `X-Forwarded-For` (the Caddy setup) | off |
 | `BEZIER_SYNC_ORIGINS` | Origins Bezier may call from, `,`-separated; every call needs a token anyway | any |
+| `BEZIER_SYNC_METRICS_TOKEN` | Lets `/metrics` be read from elsewhere with this bearer token (32+ chars) | this machine only |
+| `BEZIER_SYNC_PUBLIC_URL` | The address people use, so `doctor` can check HTTPS and the clock | none |
+
+`node server/main.ts doctor` checks the setup (storage, free space, listen address, registration, and HTTPS when `BEZIER_SYNC_PUBLIC_URL` is set) and exits non-zero on a problem; `--json` for scripts. `/healthz` says the process answers, `/readyz` that storage can be written, and `/metrics` gives counts in the Prometheus format, never with a vault, a user or an address in a label. Logs are JSON lines without contents or names; a failed login carries the full address for a ban tool, every other line only its network.
 
 `node server/main.ts scrub` checks every copy of every object and repairs damaged or
 missing ones from a good copy. Run it nightly; both deploy options below do.

@@ -14,6 +14,7 @@ import { fromB64, isHexId, toHex } from '../protocol/bytes.ts';
 import { sha256 } from '../protocol/crypto.ts';
 import type { ViewRequest } from '../protocol/wire.ts';
 import { HttpError } from './auth.ts';
+import { clock } from './clock.ts';
 import { checkSealed, type Vaults, type View } from './vaults.ts';
 
 /** Links stop working after this even if asked to last longer. */
@@ -29,7 +30,7 @@ export class Views {
   async create(vault: string, user: string, req: ViewRequest): Promise<void> {
     if (!isHexId(req.tokenHash, 64)) throw new HttpError(400, 'That link is malformed.');
     checkSealed(req.payload, req.label);
-    const latest = Date.now() + MAX_VIEW_DAYS * 86_400_000;
+    const latest = clock.now() + MAX_VIEW_DAYS * 86_400_000;
     const expires = Math.min(Date.parse(req.expiresAt) || latest, latest);
     await this.#vaults.update(vault, user, 'writer', (record) => {
       if (req.epoch !== record.epoch) {
@@ -39,7 +40,7 @@ export class Views {
       record.views[req.tokenHash] = {
         payload: req.payload,
         createdBy: user,
-        createdAt: new Date().toISOString(),
+        createdAt: clock.iso(),
         expiresAt: new Date(expires).toISOString(),
         label: req.label,
       };
@@ -65,7 +66,7 @@ export class Views {
       // A token that is not base64 matches nothing.
     }
     const view = record?.views?.[hash];
-    if (view === undefined || Date.parse(view.expiresAt) < Date.now()) {
+    if (view === undefined || Date.parse(view.expiresAt) < clock.now()) {
       throw new HttpError(404, 'This link does not work any more. Ask for a new one.');
     }
     return view;
