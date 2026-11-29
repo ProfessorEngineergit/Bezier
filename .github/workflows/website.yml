@@ -77,7 +77,7 @@ jobs:
               quit"
           fi
 
-  # The web app at app.bezier-cad.xyz (the same build the desktop app wraps).
+  # The viewer at app.bezier-cad.xyz: the app's build, opened only as the viewer.
   app:
     if: github.repository == 'ProfessorEngineergit/bezier-app' && github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
     runs-on: ubuntu-latest
@@ -89,7 +89,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # In the browser Bezier is the viewer: a shared model and its comments, nothing to build
+      # with (apps/studio/src/viewer.ts). The full app is the download.
       - run: pnpm build
+        env:
+          VITE_WEB_VIEWER: '1'
       - run: cp website/deploy/app.htaccess apps/studio/dist/.htaccess
       - name: Upload to the web space
         env:
