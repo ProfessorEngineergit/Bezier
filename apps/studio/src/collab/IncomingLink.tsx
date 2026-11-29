@@ -30,6 +30,13 @@ export function receiveLink(text: string): void {
  * stay in the address bar, the history or a screenshot. It waits until the start page asks.
  */
 export function takeLinkFromAddress(): void {
+  // Links the desktop app hands over (`link.rs`), and any that came before this ran.
+  const shell = window as {
+    __bezierReceiveLink?: (link: string) => void;
+    __bezierLinks?: string[];
+  };
+  shell.__bezierReceiveLink = receiveLink;
+  for (const link of shell.__bezierLinks?.splice(0) ?? []) receiveLink(link);
   const { hash, href } = window.location;
   if (!/[#&](join|view)=/.test(hash)) return;
   window.history.replaceState(null, '', href.slice(0, href.indexOf('#')));

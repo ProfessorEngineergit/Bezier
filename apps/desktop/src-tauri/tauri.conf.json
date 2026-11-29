@@ -35,6 +35,11 @@
     }
   },
   "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["bezier"]
+      }
+    },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIzMTk3N0JBQjZFQkMwMTMKUldRVHdPdTJ1bmNaSTFuajh2b3pqN1M1NE91Z2NmNm9WRUQ4ejUya3dnTzBBWURIdHVrWllXUEsK",
       "endpoints": [
