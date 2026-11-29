@@ -247,8 +247,8 @@ test('D6: the variant a tool will give is marked in its list', async ({ page }) 
 });
 
 test('H1: the breadcrumb names the part of Community that is open', async ({ page }) => {
-  const { onAlpha } = await import('../app.js');
-  await onAlpha(page);
+  const { onBeta } = await import('../app.js');
+  await onBeta(page);
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
   await page

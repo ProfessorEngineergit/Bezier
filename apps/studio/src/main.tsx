@@ -1,4 +1,3 @@
-import { setInviteKey } from '@bezier/lessons';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
@@ -22,13 +21,6 @@ import './library.css';
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('index.html is missing #root');
-}
-
-// Browser tests sign invitation codes with their own key. Only the development server accepts
-// it; a release build has only the owner's key.
-if ((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) {
-  const key = (window as { __bezierInviteKey?: unknown }).__bezierInviteKey;
-  if (typeof key === 'string') setInviteKey(key);
 }
 
 // Before the first paint, so no context menu or drag is available while the app mounts.
