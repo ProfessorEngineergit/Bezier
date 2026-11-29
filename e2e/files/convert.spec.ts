@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
-import { expectSaid, openApp, railButton } from '../app.js';
+import { addBox, canvasRect, expectSaid, openApp, railButton, screenPointOf } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** A closed tetrahedron, 10 mm along each axis. */
@@ -79,7 +79,7 @@ test('a closed STL goes out as STEP and comes in as a body', async ({ page }) =>
 
   // Into the project: the triangles become a solid, not a reference mesh.
   await row.getByRole('button', { name: 'Add as a body' }).click();
-  await expect(row).toContainText('Added to the project as a body');
+  await expect(row).toContainText('Added to the project as a new body');
   await expect
     .poll(() => page.locator('canvas.viewport').getAttribute('data-triangles'), {
       timeout: 30_000,
@@ -118,9 +118,7 @@ test('a file Bezier cannot read says so in its row', async ({ page }) => {
   await expect(row).toContainText('no surface in this file');
 });
 
-test('a PLY dropped on the project comes in as a reference mesh, with the way to a solid', async ({
-  page,
-}) => {
+test('a closed PLY dropped on the project comes in as a body', async ({ page }) => {
   await openApp(page);
   const ply = [
     'ply',
@@ -150,5 +148,43 @@ test('a PLY dropped on the project comes in as a reference mesh, with the way to
     buffer: Buffer.from(ply),
   });
   await expectSaid(page, 'Imported scan.ply');
-  await expectSaid(page, 'Convert files');
+  await expectSaid(page, 'As a body');
+  await expect(page.locator('canvas.viewport')).toHaveAttribute('data-triangles', '4');
+});
+
+test('a file dragged onto the converter is the converter’s: no import, no drop area on the stage', async ({
+  page,
+}) => {
+  await openConverter(page);
+  const dataTransfer = await page.evaluateHandle((text) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([text], 'tetra.stl', { type: 'model/stl' }));
+    return transfer;
+  }, TETRA);
+  const drop = page.getByTestId('convert-drop');
+  await drop.dispatchEvent('dragenter', { dataTransfer });
+  await drop.dispatchEvent('dragover', { dataTransfer });
+  await expect(page.locator('.dropzone')).toHaveCount(0);
+  await drop.dispatchEvent('drop', { dataTransfer });
+  await expect(page.locator('.convert__list li')).toContainText('STL mesh, 4 triangles');
+  // Nothing went into the project.
+  await expect(page.locator('canvas.viewport')).not.toHaveAttribute('data-triangles', '4');
+  await expect(page.locator('.dropzone')).toHaveCount(0);
+});
+
+test('a picked body is the converter’s first row, saved as another format', async ({ page }) => {
+  await openApp(page);
+  await addBox(page);
+  await page.keyboard.press('Escape');
+  const at = screenPointOf(await canvasRect(page), { x: 20, y: 10, z: 15 });
+  await page.mouse.dblclick(at.x, at.y);
+  await railButton(page, 'Convert files').click();
+  const row = page.locator('.convert__list li').first();
+  await expect(row).toHaveAttribute('data-from', 'project');
+  await expect(row).toContainText('From this project, exact shape', { timeout: 30_000 });
+  await target(page, 'STL');
+  const download = page.waitForEvent('download');
+  await row.getByTestId('convert-one').click();
+  expect((await download).suggestedFilename()).toBe('Body 1.stl');
+  await expect(row).toContainText('Saved as Body 1.stl');
 });
