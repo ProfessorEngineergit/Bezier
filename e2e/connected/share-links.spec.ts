@@ -86,9 +86,18 @@ async function shareFirstTime(page: Page): Promise<void> {
   await expect(dialog.getByTestId('make-share-link')).toBeVisible();
 }
 
-async function makeLink(page: Page, access: 'Can edit' | 'Can view and comment') {
+async function makeLink(
+  page: Page,
+  access: 'Can edit' | 'Can view and comment',
+  who: 'Only people I let in' | 'Anyone with the link' = 'Anyone with the link',
+  mayExport = true,
+) {
   const dialog = page.getByRole('dialog', { name: 'Share project' });
   await dialog.getByLabel(access).check();
+  if (access === 'Can view and comment') {
+    await dialog.getByLabel(who).check();
+    await dialog.getByLabel('May export the model').setChecked(mayExport);
+  }
   await dialog.getByTestId('make-share-link').click();
   const field = dialog.getByTestId('share-link');
   await expect(field).toHaveValue(/^https:\/\/bezier-cad\.xyz\/open\/#/, { timeout: 30_000 });
@@ -126,7 +135,7 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await openApp(page);
   await addBox(page);
   await shareFirstTime(page);
-  const link = await makeLink(page, 'Can view and comment');
+  const link = await makeLink(page, 'Can view and comment', 'Anyone with the link', false);
   expect(link).toMatch(/#view=/);
 
   const carol = await device(browser);
@@ -137,6 +146,10 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await shared.getByTestId('open-shared-link').click();
   await expect(carol.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
   await expectSaid(carol, 'View only');
+  // Johann did not allow exports: the menu says so instead.
+  await carol.getByRole('button', { name: 'Export' }).click();
+  await expect(carol.getByText('has not allowed exporting it')).toBeVisible();
+  await carol.getByRole('button', { name: 'Close' }).click();
 
   // Johann stops it: the next one to open it is told, and gets nothing.
   const dialog = page.getByRole('dialog', { name: 'Share project' });
@@ -199,4 +212,39 @@ test('a comment on the model reaches the owner, who answers and resolves it', as
   await expect(hers).toContainText('Done, it is 3 mm now.', { timeout: 30_000 });
   await expect(hers).toHaveAttribute('data-resolved', '');
   await carol.context().close();
+});
+
+test('people let in by name are listed and one can be removed alone', async ({ page, browser }) => {
+  await openApp(page);
+  await addBox(page);
+  await shareFirstTime(page);
+  const link = await makeLink(page, 'Can view and comment', 'Only people I let in');
+  expect(link).toMatch(/#join=/);
+
+  const dave = await device(browser);
+  await dave.goto(handOver(link));
+  const invite = dave.getByRole('dialog', { name: 'A shared project' });
+  await expect(invite).toContainText('look at it and comment, with your name');
+  await invite.getByLabel('Your name').fill('Dave');
+  await invite.getByTestId('open-shared-link').click();
+  await expect(dave.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
+  await expectSaid(dave, 'View only');
+
+  // In Johann's dialog Dave is a person of his own, and goes alone.
+  const dialog = page.getByRole('dialog', { name: 'Share project' });
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await page.getByTestId('share-button').click();
+  const people = page.getByRole('dialog', { name: 'Share project' });
+  await expect(people.getByRole('heading', { name: 'People' }).locator('..')).toContainText(
+    'Dave',
+    {
+      timeout: 30_000,
+    },
+  );
+  await people.getByTestId('remove-member').click();
+  await expect(people.getByTestId('remove-member')).toHaveCount(0, { timeout: 30_000 });
+  await expect(people.getByRole('heading', { name: 'People' }).locator('..')).not.toContainText(
+    'Dave',
+  );
+  await dave.context().close();
 });

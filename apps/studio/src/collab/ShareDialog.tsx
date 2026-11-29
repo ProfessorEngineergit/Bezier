@@ -10,7 +10,7 @@ import type { Member, VaultHandle } from '@bezier/sync';
 import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../boot.js';
 import { LibraryDialog } from '../LibraryDialogs.js';
-import { Group, Row, Segmented } from '../PrefsControls.js';
+import { Group, Row, Segmented, Switch } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
 import {
@@ -18,9 +18,11 @@ import {
   INVITE_USES,
   LINK_DAYS,
   type LinkAccess,
+  type LinkRights,
   makeLink,
   SHARED_SERVER,
   shareOnItsOwn,
+  VIEWER_USES,
 } from './share-flow.js';
 import type { LocalProjects } from './shared-projects.js';
 import { VaultPeople } from './VaultPeople.js';
@@ -131,7 +133,7 @@ export function ShareDialog({
           <>
             <LinkMaker
               busy={busy}
-              make={async (access, days) => {
+              make={async (access, days, rights) => {
                 const link = await act(async () => {
                   const target = await ensureShared();
                   const client = collab.vaultClient();
@@ -141,6 +143,7 @@ export function ShareDialog({
                     access,
                     days,
                     collab.config.name,
+                    rights,
                   );
                 });
                 if (link !== null) setMade((n) => n + 1);
@@ -246,9 +249,15 @@ function LinkMaker({
   make,
 }: {
   busy: boolean;
-  make: (access: LinkAccess, days: number) => Promise<{ link: string; expiresAt: string } | null>;
+  make: (
+    access: LinkAccess,
+    days: number,
+    rights: LinkRights,
+  ) => Promise<{ link: string; expiresAt: string } | null>;
 }) {
   const [access, setAccess] = useState<LinkAccess>('edit');
+  // Looking: by name by default, so each person can be removed alone; export allowed.
+  const [rights, setRights] = useState<LinkRights>({ people: true, export: true });
   const [days, setDays] = useState(DEFAULT_DAYS.edit);
   const [made, setMade] = useState<{ link: string; expiresAt: string; access: LinkAccess } | null>(
     null,
@@ -270,8 +279,14 @@ function LinkMaker({
     new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
   const explain =
     access === 'edit'
-      ? `Up to ${INVITE_USES} people can join with it and change the model.`
-      : 'Anyone with it can look and comment in the browser or in Bezier, and change nothing.';
+      ? `Up to ${INVITE_USES} people can join with it and change the model. Each is listed below and can be removed.`
+      : rights.people
+        ? `Up to ${VIEWER_USES} people can open it, each with a name. They can look and comment, change nothing, and each can be removed below.`
+        : 'Anyone with it can look and comment, without a name, and change nothing. Stopping the link stops it for all of them.';
+  const reset = () => {
+    setMade(null);
+    setCopied(false);
+  };
 
   return (
     <Group label="Link" note={explain}>
@@ -288,6 +303,37 @@ function LinkMaker({
           value={access}
         />
       </Row>
+      {access === 'view' && (
+        <>
+          <Row label="Who can open it">
+            <Segmented
+              name="link-people"
+              onChange={(next) => {
+                setRights({ ...rights, people: next === 'people' });
+                reset();
+              }}
+              options={[
+                ['people', 'Only people I let in'],
+                ['anyone', 'Anyone with the link'],
+              ]}
+              value={rights.people ? 'people' : 'anyone'}
+            />
+          </Row>
+          <Row
+            label="May export the model"
+            note="Bezier hides Export for them. A courtesy, not a lock: whoever can see a model could still copy it."
+          >
+            <Switch
+              checked={rights.export}
+              label="May export the model"
+              onChange={(next) => {
+                setRights({ ...rights, export: next });
+                reset();
+              }}
+            />
+          </Row>
+        </>
+      )}
       <Row label="Ends after">
         <select
           aria-label="Ends after"
@@ -313,7 +359,7 @@ function LinkMaker({
             data-testid="make-share-link"
             disabled={busy}
             onClick={() =>
-              void make(access, days).then((next) => {
+              void make(access, days, rights).then((next) => {
                 if (next === null) return;
                 setMade({ ...next, access });
                 void copy(next.link);

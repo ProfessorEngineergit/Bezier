@@ -35,6 +35,16 @@ export const LINK_DAYS: Readonly<Record<LinkAccess, readonly number[]>> = {
 export const DEFAULT_DAYS: Readonly<Record<LinkAccess, number>> = { edit: 7, view: 30 };
 /** People one invite link may bring in. */
 export const INVITE_USES = 10;
+/** People a link to look may let in, when each of them comes in by name. */
+export const VIEWER_USES = 25;
+
+/** Who may open a link to look, and what they may do. */
+export interface LinkRights {
+  /** Each person comes in by name and can be removed alone; otherwise anyone with the link. */
+  people: boolean;
+  /** Whether Export is offered to them (a courtesy, see `LinkNote.export`). */
+  export: boolean;
+}
 
 /**
  * The name this device goes by for others in a shared project, from the system: what someone
@@ -98,13 +108,28 @@ export async function makeLink(
   access: LinkAccess,
   days: number,
   from: string,
+  rights: LinkRights = { people: false, export: true },
 ): Promise<{ link: string; id: string; expiresAt: string }> {
-  const note = { project: shared.name, ...(from === '' ? {} : { from }) };
+  const note = {
+    project: shared.name,
+    ...(from === '' ? {} : { from }),
+    ...(access === 'view' && !rights.export ? { export: false } : {}),
+  };
   const expiresAt = new Date(Date.now() + days * 86_400_000).toISOString();
   if (access === 'edit') {
     const made = await deps.client.invite(shared.vault, 'writer', {
       days,
       uses: INVITE_USES,
+      note,
+      project: shared.project,
+    });
+    return { ...made, expiresAt };
+  }
+  // By name: an invite as a reader, so each person is in People and can be removed alone.
+  if (rights.people) {
+    const made = await deps.client.invite(shared.vault, 'reader', {
+      days,
+      uses: VIEWER_USES,
       note,
       project: shared.project,
     });

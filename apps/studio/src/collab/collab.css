@@ -657,3 +657,15 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+
+/* Export, where the sharer did not allow it (ProjectChrome.tsx). */
+.export-refused {
+  display: grid;
+  gap: var(--pad-sm);
+  max-width: 260px;
+  padding: var(--pad);
+}
+
+.export-refused p {
+  margin: 0;
+}

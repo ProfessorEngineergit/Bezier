@@ -107,6 +107,13 @@ export interface Collab {
   commentChannel(vault: VaultHandle, project: string): Promise<LiveChannel<CommentsDoc, CommentOp>>;
   /** Whether comments may be added in this vault: a member, or a link that allows them. */
   mayComment(vault: string): boolean;
+  /**
+   * Whether Export is offered in this vault: always for someone who may edit; for someone who may
+   * only look, as the link they came with says (`LinkNote.export`).
+   */
+  mayExport(vault: string): boolean;
+  /** Keeps what the link someone came with allows, for `mayExport`. */
+  keepRights(vault: string, rights: { export: boolean }): Promise<void>;
   /** A project's live edits, via the account or a read-only link. */
   liveChannel(vault: VaultHandle, project: string): Promise<LiveChannel<CadDocument, Operation>>;
   readonly openProject: OpenProject | null;
@@ -141,6 +148,13 @@ export function CollabProvider({ children }: { children: ReactNode }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [views, setViews] = useState<readonly { link: string; opened: OpenedView }[]>([]);
   const [openProject, setOpenProject] = useState<OpenProject | null>(null);
+  const [rights, setRights] = useState<Readonly<Record<string, { export: boolean }>>>({});
+  useEffect(() => {
+    void store
+      .get<Record<string, { export: boolean }>>('rights')
+      .then((saved) => setRights(saved ?? {}))
+      .catch(() => undefined);
+  }, []);
 
   // Reopen previously used read-only links; broken ones (withdrawn or expired) are dropped
   // silently.
@@ -374,6 +388,16 @@ export function CollabProvider({ children }: { children: ReactNode }) {
         await commentChannelId(vault, project),
         commentsCodec,
       ),
+    mayExport: (id) => {
+      const member = vaults.find((v) => v.id === id);
+      if (member !== undefined && member.role !== 'reader') return true;
+      return rights[id]?.export !== false;
+    },
+    keepRights: async (id, next) => {
+      const all = { ...rights, [id]: next };
+      setRights(all);
+      await store.set('rights', all);
+    },
     mayComment: (id) => vaults.some((v) => v.id === id) || viewOf(id)?.opened.comments === true,
     openProject,
     setOpenProject,

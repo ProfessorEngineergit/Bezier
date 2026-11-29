@@ -118,6 +118,7 @@ async function preview(link) {
     from: typeof note.from === 'string' ? note.from.slice(0, 80) : null,
     project: typeof note.project === 'string' ? note.project.slice(0, 120) : null,
     comments: body.comments === true,
+    role: typeof body.role === 'string' ? body.role : null,
   };
 }
 
@@ -165,11 +166,13 @@ async function main() {
     link.kind === 'join' ? `${who} invites you to ${what}.` : `${who} shares ${what} with you.`;
   document.title = `${$('title').textContent} · Bezier`;
   $('lede').textContent =
-    link.kind === 'join'
-      ? 'Open it in Bezier to work on it together. You will be asked for a name, and nothing else.'
-      : seen.comments
-        ? 'Look at it in the browser: turn it, measure it, leave comments. No account needed. To change it, ask for an invite to edit.'
-        : 'Look at it in the browser: turn it and measure it. No account needed.';
+    link.kind === 'join' && seen.role === 'reader'
+      ? 'Open it to look at it and comment, under your name. You will be asked for the name, and nothing else.'
+      : link.kind === 'join'
+        ? 'Open it in Bezier to work on it together. You will be asked for a name, and nothing else.'
+        : seen.comments
+          ? 'Look at it in the browser: turn it, measure it, leave comments. No account needed. To change it, ask for an invite to edit.'
+          : 'Look at it in the browser: turn it and measure it. No account needed.';
   // An invite to edit needs the app's editing, which the browser app has too; looking is
   // quickest in the browser, so that comes first there.
   if (link.kind === 'view') {

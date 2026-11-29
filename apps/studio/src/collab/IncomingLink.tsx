@@ -98,12 +98,18 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
     setState({ ...state, step: 'opening' });
     setProblem(null);
     try {
-      const store = library.store();
+      // A link opened as the app starts can come before the projects are read; wait for them.
+      let store = library.store();
+      for (let tries = 0; store === null && tries < 100; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        store = library.store();
+      }
       if (store === null) throw new Error('Projects are not available yet.');
       const vault =
         state.link.kind === 'view'
           ? await collab.openLink(state.text)
           : await collab.joinWithInvite(state.text, name);
+      await collab.keepRights(vault.id, { export: state.preview.export });
       if (state.link.project !== null) {
         const { localId, added } = await download(
           await collab.liveChannel(vault, state.link.project),
@@ -139,11 +145,13 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
         {(state.step === 'ready' || state.step === 'opening') && (
           <>
             <p className="library-dialog__note">
-              {state.link.kind === 'join'
-                ? 'You can change it, and see the changes of everyone else in it as they are made.'
-                : state.preview.comments
-                  ? 'You can look at it and comment. Changing it needs an invite to edit.'
-                  : 'You can look at it. Changing it needs an invite to edit.'}{' '}
+              {state.link.kind === 'join' && state.preview.role === 'reader'
+                ? 'You can look at it and comment, with your name. Changing it needs an invite to edit.'
+                : state.link.kind === 'join'
+                  ? 'You can change it, and see the changes of everyone else in it as they are made.'
+                  : state.preview.comments
+                    ? 'You can look at it and comment. Changing it needs an invite to edit.'
+                    : 'You can look at it. Changing it needs an invite to edit.'}{' '}
               {shared
                 ? 'It is encrypted on the devices; the server cannot read it.'
                 : `It is on a server someone runs themselves, ${server}.`}

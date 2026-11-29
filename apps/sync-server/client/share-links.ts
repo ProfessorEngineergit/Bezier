@@ -37,6 +37,8 @@ export interface LinkPreview {
   readonly project: string | null;
   readonly role: Role | null;
   readonly comments: boolean;
+  /** Whether the sharer allows exporting (`LinkNote.export`); true when the link does not say. */
+  readonly export: boolean;
   readonly expiresAt: string;
 }
 
@@ -44,6 +46,11 @@ export interface LinkPreview {
 export interface LinkNote {
   from?: string;
   project?: string;
+  /**
+   * Whether whoever opens it may export the model. A courtesy the app keeps: someone who can see
+   * a model has it decrypted on their computer and could copy it anyway.
+   */
+  export?: boolean;
 }
 
 const SECRET = /^([0-9a-f]{32})\.([\w-]{43})$/;
@@ -151,6 +158,7 @@ export async function previewLink(
       note = {
         ...(typeof opened.from === 'string' ? { from: opened.from.slice(0, 80) } : {}),
         ...(typeof opened.project === 'string' ? { project: opened.project.slice(0, 120) } : {}),
+        ...(opened.export === false ? { export: false } : {}),
       };
     } catch {
       // A note that does not open says nothing; the link itself may still be good.
@@ -162,6 +170,7 @@ export async function previewLink(
     project: note.project ?? null,
     role: body.role ?? null,
     comments: body.comments === true,
+    export: note.export !== false,
     expiresAt: body.expiresAt ?? '',
   };
 }

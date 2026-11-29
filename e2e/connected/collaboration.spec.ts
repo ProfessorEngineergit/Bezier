@@ -138,6 +138,8 @@ async function shareFirst(
   await page.getByRole('menuitem', { name: 'Share…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share project' });
   await dialog.getByLabel(access).check();
+  // The old read-only link: anyone with it, no name.
+  if (access === 'Can view and comment') await dialog.getByLabel('Anyone with the link').check();
   await dialog.getByTestId('make-share-link').click();
   await expect(dialog.getByTestId('share-link')).toHaveValue(/#(join|view)=/, { timeout: 30_000 });
   const link = await dialog.getByTestId('share-link').inputValue();
