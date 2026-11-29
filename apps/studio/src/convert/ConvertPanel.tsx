@@ -7,6 +7,7 @@
 
 import type { StableRef } from '@bezier/core';
 import type { GeometryKernel } from '@bezier/kernel';
+import { writeMeshFile } from '@bezier/renderer';
 import { SegmentedChoice } from '@bezier/ui';
 import { type DragEvent, type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { save } from '../download.js';
@@ -123,10 +124,9 @@ export function ConvertPanel({
     try {
       const after = await work();
       update(row.id, after);
+      // A save says so here; an addition is reported by the import it starts.
       task?.done(
-        after.state === 'saved' || after.state === 'added'
-          ? { title: label.replace(/^Converting/, 'Converted').replace(/^Adding/, 'Added') }
-          : undefined,
+        after.state === 'saved' ? { title: label.replace(/^Converting/, 'Converted') } : undefined,
       );
     } catch (error) {
       update(row.id, { state: 'failed', message: failure(error) });
@@ -146,18 +146,24 @@ export function ConvertPanel({
     });
   };
 
-  /** Into the project as a new body: a mesh through STEP, so it is a solid to cut and join. */
+  /**
+   * Into the project, through the same import as a dropped file: an exact shape as STEP, a mesh as
+   * STL, which becomes a body when it closes and is not too detailed, else a reference to model
+   * against (`use-project.ts`). The notice says which.
+   */
   const addAsBody = (row: Row) => {
     const k = kernel();
     const source = row.source;
     if (source === undefined || k === null) return;
-    return shown(row, `Adding ${row.name} as a body`, async () => {
-      const step = await writeAs(source, 'step', k);
-      const file = new File([step.slice()], convertedName(row.name, 'step'), {
-        type: 'model/step',
-      });
+    const mesh = source.kind === 'mesh';
+    return shown(row, `Adding ${row.name} to the project`, async () => {
+      const bytes = mesh
+        ? await writeMeshFile(source.mesh, 'stl')
+        : await writeAs(source, 'step', k);
+      const name = convertedName(row.name, mesh ? 'stl' : 'step');
+      const file = new File([bytes.slice()], name, { type: mesh ? 'model/stl' : 'model/step' });
       window.dispatchEvent(new CustomEvent(IMPORT_FILE_EVENT, { detail: file }));
-      return { state: 'added', message: 'Added to the project as a new body' };
+      return { state: 'added', message: 'Importing into the project: the bar above shows it' };
     });
   };
 

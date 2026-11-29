@@ -57,6 +57,13 @@ const SMALL_STEP = 2_000_000;
 /** Above this many triangles a mesh stays a reference: sewing it into a body would take minutes. */
 const MESH_BODY_TRIANGLES = 50_000;
 
+/**
+ * A sewn mesh with more faces than this stays a reference. Measured: a 26,860-triangle OpenSCAD
+ * export keeps 11,410 faces after merging, writes 67 MB of STEP in 13 s, and that file inside the
+ * project stalls the app. A part drawn in CAD has hundreds.
+ */
+const MESH_BODY_FACES = 2_000;
+
 /** X offset that places a grounded STEP part beside existing content. */
 function asideOf(box: Bounds): number {
   return besideShift(occupiedBy('solid'), {
@@ -240,12 +247,22 @@ export function useProject({ run, lock, depsRef, onImageAdded }: ProjectDeps): P
         // Only a closed mesh has a volume; an open one stays a reference, not a surface or sketch.
         const solid = sewn.ok ? await kernel.massProperties(sewn.value) : null;
         const closed = solid?.ok === true && solid.value.volume > 1e-9;
-        const step = sewn.ok && closed ? await kernel.exportStep(sewn.value) : null;
+        const faces = sewn.ok && closed ? await kernel.describeFaces(sewn.value) : null;
+        const count = faces?.ok === true ? faces.value.length : Infinity;
+        const step =
+          sewn.ok && count <= MESH_BODY_FACES ? await kernel.exportStep(sewn.value) : null;
         if (sewn.ok) await kernel.dispose(sewn.value);
         if (step?.ok === true) {
           const asBody = await importStep(name.replace(/\.(stl|obj)$/i, '.step'), step.value);
           if (asBody === null) return { refused: null, body: true };
         }
+        if (closed && Number.isFinite(count) && count > MESH_BODY_FACES) {
+          const why = `as a body it would have ${count.toLocaleString('en')} faces, too many to work with`;
+          return { refused: await asReference(name, read), body: false, why };
+        }
+      } else if (triangles > MESH_BODY_TRIANGLES) {
+        const why = `${Math.round(triangles).toLocaleString('en')} triangles are too many to sew into a body`;
+        return { refused: await asReference(name, read), body: false, why };
       }
       return { refused: await asReference(name, read), body: false };
     },

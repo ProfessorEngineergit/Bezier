@@ -6,7 +6,15 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
-import { addBox, canvasRect, expectSaid, openApp, railButton, screenPointOf } from '../app.js';
+import {
+  addBox,
+  canvasRect,
+  expectSaid,
+  openApp,
+  openItems,
+  railButton,
+  screenPointOf,
+} from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** A closed tetrahedron, 10 mm along each axis. */
@@ -79,7 +87,7 @@ test('a closed STL goes out as STEP and comes in as a body', async ({ page }) =>
 
   // Into the project: the triangles become a solid, not a reference mesh.
   await row.getByRole('button', { name: 'Add as a body' }).click();
-  await expect(row).toContainText('Added to the project as a new body');
+  await expect(row).toContainText('Importing into the project');
   await expect
     .poll(() => page.locator('canvas.viewport').getAttribute('data-triangles'), {
       timeout: 30_000,
@@ -187,4 +195,43 @@ test('a picked body is the converter’s first row, saved as another format', as
   await row.getByTestId('convert-one').click();
   expect((await download).suggestedFilename()).toBe('Body 1.stl');
   await expect(row).toContainText('Saved as Body 1.stl');
+});
+
+/** A closed sphere of many small triangles, none in one plane with another: a scan, in effect. */
+function sphereStl(rings: number, segments: number): string {
+  const point = (i: number, j: number) => {
+    const theta = (Math.PI * i) / rings;
+    const phi = (2 * Math.PI * j) / segments;
+    return [
+      20 * Math.sin(theta) * Math.cos(phi),
+      20 * Math.sin(theta) * Math.sin(phi),
+      20 + 20 * Math.cos(theta),
+    ].map((n) => n.toFixed(5));
+  };
+  const facet = (a: string[], b: string[], c: string[]) =>
+    `facet normal 0 0 0\nouter loop\nvertex ${a.join(' ')}\nvertex ${b.join(' ')}\nvertex ${c.join(' ')}\nendloop\nendfacet\n`;
+  let body = '';
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < segments; j++) {
+      const [a, b, c, d] = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)];
+      if (i > 0) body += facet(a, b, d);
+      if (i < rings - 1) body += facet(b, c, d);
+    }
+  return `solid ball\n${body}endsolid ball\n`;
+}
+
+test('a mesh too detailed for a body comes in as a reference, and says why', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openApp(page);
+  const chooser = page.waitForEvent('filechooser');
+  await railButton(page, 'File').click();
+  await (await chooser).setFiles({
+    name: 'ball.stl',
+    mimeType: 'model/stl',
+    buffer: Buffer.from(sphereStl(40, 60)),
+  });
+  await expectSaid(page, 'Imported ball.stl');
+  await expectSaid(page, 'faces, too many to work with');
+  await openItems(page);
+  await expect(page.locator('.body-row')).toHaveCount(0);
 });

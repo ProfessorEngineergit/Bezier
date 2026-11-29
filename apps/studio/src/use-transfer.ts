@@ -137,6 +137,8 @@ const ACCEPTED = [
 export interface MeshImported {
   refused: string | null;
   body: boolean;
+  /** Why a closed mesh stayed a reference, when that was a choice and not because it is open. */
+  why?: string;
 }
 
 export interface TransferHandle {
@@ -241,6 +243,7 @@ export function useTransfer({
         const building = startBuilding(task, bytes.byteLength);
         let refused: string | null;
         let meshBody = false;
+        let meshWhy: string | undefined;
         try {
           refused =
             kind === 'image'
@@ -252,6 +255,7 @@ export function useTransfer({
                   : kind === 'mesh'
                     ? await importMesh(...(await asStlOrObj(file.name, bytes))).then((made) => {
                         meshBody = made.body;
+                        meshWhy = made.why;
                         return made.refused;
                       })
                     : kind === 'drawing'
@@ -279,7 +283,7 @@ export function useTransfer({
                         ? {
                             detail: meshBody
                               ? 'As a body, from its triangles: cut, round and join it like one you drew.'
-                              : 'As a reference mesh to model against: it does not close into a body, or has too many triangles for one.',
+                              : `As a reference mesh to model against: ${meshWhy ?? 'it does not close into a body'}.`,
                           }
                         : kind === 'drawing'
                           ? { detail: 'As a sketch on the XY plane.' }
