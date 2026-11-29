@@ -79,23 +79,15 @@ test('a project with a hole and its screw opens from a backup and still builds',
   await (await chooser).setFiles(path);
   await expectSaid(page, 'Imported');
   await page.getByRole('button', { name: 'Projects' }).click();
-  await expect.poll(() => cards.count()).toBeGreaterThan(before.length);
-  const restored = (
-    await cards.evaluateAll((all) => all.map((card) => card.getAttribute('data-doc-id')))
-  ).filter((id) => !before.includes(id));
-  // The restored copy of the project with the hole.
-  let opened = false;
-  for (const id of restored) {
-    await page.locator(`.library [data-doc-id="${id}"] .tile__face`).click();
-    await expect(page.locator('canvas.viewport')).toBeVisible();
-    await expect(page.locator('html[data-busy]')).toHaveCount(0);
-    await openItems(page);
-    if ((await page.locator('.items-row', { hasText: 'Hole' }).count()) > 0) {
-      await expect(page.locator('.items-row__problem')).toHaveCount(0);
-      opened = true;
-      break;
-    }
-    await page.getByRole('button', { name: 'Projects' }).click();
-  }
-  expect(opened).toBe(true);
+  // The empty project made for the import is removed once it is left; then only the restored
+  // copy is new.
+  await expect.poll(() => cards.count()).toBe(before.length + 1);
+  const ids = await cards.evaluateAll((all) => all.map((card) => card.getAttribute('data-doc-id')));
+  const restored = ids.find((id) => id !== null && !before.includes(id));
+  await page.locator(`.library [data-doc-id="${restored}"] .tile__face`).click();
+  await expect(page.locator('canvas.viewport')).toBeVisible();
+  await expect(page.locator('html[data-busy]')).toHaveCount(0);
+  await openItems(page);
+  await expect(page.locator('.items-row', { hasText: 'Hole' })).toBeVisible();
+  await expect(page.locator('.items-row__problem')).toHaveCount(0);
 });
