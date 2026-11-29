@@ -109,7 +109,7 @@ import { Viewport, type ViewportHandle } from './Viewport.js';
 type Vec3 = { x: number; y: number; z: number };
 
 const CATEGORY_IDS: readonly string[] = Object.keys(CATEGORIES);
-const OWN_RIGHT: readonly string[] = [HISTORY, 'wall-thickness', 'exploded'];
+const OWN_RIGHT: readonly string[] = [HISTORY, 'convert', 'wall-thickness', 'exploded'];
 /** Nothing on show; one shared list so the viewport is not told twice. */
 const NO_SHOWN: readonly ShownSketch[] = [];
 
