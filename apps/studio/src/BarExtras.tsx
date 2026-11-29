@@ -1,12 +1,13 @@
 /**
- * What the editor adds to the title bar before notifications and Export: Share (on the beta
- * channel, where collaboration is) and Report a problem. In one place so the editor passes one
+ * What the editor adds to the title bar before notifications and Export: Comments (in a shared
+ * project), Share (on the beta channel, where collaboration is) and Report a problem. In one place so the editor passes one
  * element.
  */
 
 import { reaches, useChannel } from '@bezier/lessons';
 import { type RefObject, useState } from 'react';
 import { useCollab } from './collab/CollabProvider.js';
+import { CommentsButton } from './collab/Comments.js';
 import { ShareDialog } from './collab/ShareDialog.js';
 import type { LocalProjects } from './collab/shared-projects.js';
 import { ReportButton } from './report/ReportButton.js';
@@ -39,6 +40,7 @@ export function BarExtras({
   const lookingOnly = useCollab().openProject?.readOnly === true;
   return (
     <>
+      {view !== null && <CommentsButton viewportRef={viewportRef} />}
       {beta && view !== null && !lookingOnly && (
         <button
           className="titlebar__export"

@@ -150,3 +150,53 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await carol.context().close();
   await late.context().close();
 });
+
+test('a comment on the model reaches the owner, who answers and resolves it', async ({
+  page,
+  browser,
+}) => {
+  await openApp(page);
+  await addBox(page);
+  await shareFirstTime(page);
+  const link = await makeLink(page, 'Can view and comment');
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  const carol = await device(browser);
+  await carol.goto(handOver(link));
+  await carol
+    .getByRole('dialog', { name: 'A shared project' })
+    .getByTestId('open-shared-link')
+    .click();
+  await expect(carol.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
+  await carol.getByTestId('comments-button').click();
+  // Carol has no account: her name, once, for her comments.
+  await carol.getByLabel('Your name, shown with your comments').fill('Carol');
+  await carol.getByRole('button', { name: 'Go on' }).click();
+  await carol.getByTestId('comment-on-model').click();
+  const box = await carol.locator('canvas.viewport').boundingBox();
+  if (box === null) throw new Error('no view');
+  await carol
+    .getByTestId('comment-pick')
+    .click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await carol.getByLabel('Comment on this spot').fill('Could this wall be 1 mm thicker?');
+  await carol.getByTestId('send-comment').click();
+  await expect(carol.locator('.comment-pin').first()).toBeVisible();
+
+  // Johann sees it arrive, with the count on the button, and answers.
+  await expect(page.getByTestId('comments-button')).toContainText('1', { timeout: 30_000 });
+  await page.getByTestId('comments-button').click();
+  const thread = page.locator('.comment-thread').first();
+  await expect(thread).toContainText('Carol');
+  await expect(thread).toContainText('Could this wall be 1 mm thicker?');
+  await thread.getByRole('button', { name: 'Answer' }).click();
+  await thread.getByLabel('Answer').fill('Done, it is 3 mm now.');
+  await thread.getByTestId('send-comment').click();
+  await thread.getByTestId('resolve-comment').click();
+  await expect(page.getByTestId('comments-button')).not.toContainText('1');
+
+  // Carol sees the answer and the thread resolved.
+  const hers = carol.locator('.comment-thread').first();
+  await expect(hers).toContainText('Done, it is 3 mm now.', { timeout: 30_000 });
+  await expect(hers).toHaveAttribute('data-resolved', '');
+  await carol.context().close();
+});

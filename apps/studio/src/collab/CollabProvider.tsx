@@ -8,7 +8,11 @@ import type { CadDocument, Operation } from '@bezier/core';
 import { reaches, useChannel } from '@bezier/lessons';
 import {
   backupIdentity,
+  type CommentOp,
+  type CommentsDoc,
   Connection,
+  commentChannelId,
+  commentsCodec,
   exportIdentity,
   type Identity,
   importIdentity,
@@ -99,6 +103,10 @@ export interface Collab {
   vaultClient(): VaultClient;
   /** The vault's projects on its main branch. */
   workspace(vault: VaultHandle): Promise<Workspace>;
+  /** A project's comments, via the account or a link (`@bezier/sync` comments.ts). */
+  commentChannel(vault: VaultHandle, project: string): Promise<LiveChannel<CommentsDoc, CommentOp>>;
+  /** Whether comments may be added in this vault: a member, or a link that allows them. */
+  mayComment(vault: string): boolean;
   /** A project's live edits, via the account or a read-only link. */
   liveChannel(vault: VaultHandle, project: string): Promise<LiveChannel<CadDocument, Operation>>;
   readonly openProject: OpenProject | null;
@@ -359,6 +367,14 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     },
     workspace: async (vault) => new Workspace(new Repository(through(vault), vault, store), 'main'),
     liveChannel: (vault, project) => LiveChannel.open(through(vault), vault, project, projectCodec),
+    commentChannel: async (vault, project) =>
+      LiveChannel.byId(
+        through(vault),
+        vault,
+        await commentChannelId(vault, project),
+        commentsCodec,
+      ),
+    mayComment: (id) => vaults.some((v) => v.id === id) || viewOf(id)?.opened.comments === true,
     openProject,
     setOpenProject,
   };
