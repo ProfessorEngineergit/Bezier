@@ -1213,7 +1213,11 @@ test('D7: the Items panel in Visualize lists bodies only, with no history and no
   await addBox(page);
   await page.getByRole('button', { name: /Workspace:/ }).click();
   await page.getByRole('menuitemradio', { name: /^Visualize/ }).click();
-  await page.locator('.rail--left button[title="Items"]:visible').first().click();
+  await page
+    .locator('.rail--left:visible')
+    .getByRole('button', { name: 'Items', exact: true })
+    .first()
+    .click();
   const panel = page.locator('.workspace[data-workspace="visualize"] .items-panel');
   await expect(panel).toContainText('Body 1');
   await expect(panel).not.toContainText('Sketch 1');
