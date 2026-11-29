@@ -4,6 +4,7 @@
  * element.
  */
 
+import { PeopleIcon } from '@bezier/ui';
 import { type RefObject, useState } from 'react';
 import { useCollab } from './collab/CollabProvider.js';
 import { CommentsButton } from './collab/Comments.js';
@@ -46,6 +47,7 @@ export function BarExtras({
           onClick={() => setSharing(view.document.meta.name)}
           type="button"
         >
+          <PeopleIcon />
           Share
         </button>
       )}

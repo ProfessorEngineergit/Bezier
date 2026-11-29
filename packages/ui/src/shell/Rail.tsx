@@ -183,8 +183,9 @@ interface IconProps {
 }
 
 function IconButton({ item, selected, onActivate }: IconProps) {
-  // Disabled commands show the reason as their tooltip.
-  const title = item.disabled === true ? (item.disabledReason ?? item.label) : item.label;
+  // The name is in the label pill beside the icon; a native tooltip would draw a second box over
+  // it. Only a disabled command has a tooltip, with the reason.
+  const title = item.disabled === true ? (item.disabledReason ?? item.label) : undefined;
 
   return (
     <button
