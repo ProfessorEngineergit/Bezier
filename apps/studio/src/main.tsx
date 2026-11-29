@@ -13,6 +13,7 @@ import { installActivityLog } from './report/activity-log.js';
 import { installLogBuffer } from './report/log-buffer.js';
 import { ReportHost } from './report/ReportHost.js';
 import { StudioWiki } from './StudioWiki.js';
+import { WhatsNew } from './whats-new/WhatsNew.js';
 import './styles.css';
 import './dialogs.css';
 import './menu.css';
@@ -62,6 +63,7 @@ createRoot(root).render(
         <NibHost>
           <App />
           <FirstRunFilm />
+          <WhatsNew />
           <ReportHost />
         </NibHost>
       </StudioWiki>

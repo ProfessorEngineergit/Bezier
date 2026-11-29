@@ -8,6 +8,7 @@ import './landing.css';
 import { ChannelTag, reaches, useChannel } from '@bezier/lessons';
 import { type FilmId, replayFilm } from '../intro/film.js';
 import { openExternal } from '../open-external.js';
+import { latestRelease, OPEN_WHATS_NEW, spokenVersion } from '../whats-new/WhatsNew.js';
 import { NEWS, type NewsTarget } from './news.js';
 import { facts, REPOSITORY_URL, useDownloads } from './stats.js';
 
@@ -44,6 +45,7 @@ const FILMS: readonly {
 export function Landing({ go, version }: { go: LandingGo; version: string }) {
   const channel = useChannel();
   const downloads = useDownloads();
+  const release = latestRelease();
   const news = NEWS.filter((item) => item.gate === undefined || reaches(channel, item.gate));
 
   return (
@@ -125,7 +127,18 @@ export function Landing({ go, version }: { go: LandingGo; version: string }) {
       </section>
 
       <section aria-label="What's new" className="landing__news">
-        <h2>What's New?</h2>
+        <div className="landing__news-head">
+          <h2>What's New?</h2>
+          {release !== undefined && (
+            <button
+              className="library__action"
+              onClick={() => window.dispatchEvent(new Event(OPEN_WHATS_NEW))}
+              type="button"
+            >
+              The tour of {spokenVersion(release.version)}
+            </button>
+          )}
+        </div>
         <div className="landing__cards">
           {news.map((item) => (
             <button
