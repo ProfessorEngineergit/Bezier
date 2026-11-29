@@ -29,6 +29,7 @@ import { arrowAcrossPage, arrowThroughGrid } from './arrow-focus.js';
 import type { DocumentInfo } from './boot.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { ContributePage } from './ContributePage.js';
+import { IncomingLink } from './collab/IncomingLink.js';
 import { ShareDialog } from './collab/ShareDialog.js';
 import { type SharedLibrary, SharedVault } from './collab/SharedVault.js';
 import { DashboardCard } from './DashboardCard.js';
@@ -640,11 +641,12 @@ export function Dashboard({
           title={deleting.kind === 'project' ? 'Delete project?' : 'Delete folder?'}
         />
       )}
+      <IncomingLink library={shared} />
       {sharing !== null && (
         <ShareDialog
           doc={sharing}
           onClose={() => setSharing(null)}
-          onShared={shared.refresh}
+          onShared={() => shared.refresh()}
           store={shared.store}
         />
       )}

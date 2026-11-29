@@ -11,11 +11,9 @@ import { useCollab } from './CollabProvider.js';
 
 type Way = 'invite' | 'account' | 'backup';
 
-/**
- * The server anyone may use, run by Bezier's maintainer. It holds only what it cannot read
- * (everything is end-to-end encrypted); the server code is the one in this repository.
- */
-export const SHARED_SERVER = 'sync.bezier-cad.xyz';
+import { SHARED_SERVER } from './share-flow.js';
+
+export { SHARED_SERVER };
 
 const WAYS: readonly (readonly [Way, string, string])[] = [
   ['invite', 'I have an invite link', 'Someone shared a vault with you.'],

@@ -32,10 +32,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { save as saveFile } from '../download.js';
 import { type CollabConfig, readConfig, store, writeConfig } from './collab-store.js';
+import { deviceName, SHARED_SERVER } from './share-flow.js';
 import { type LocalProjects, projectCodec } from './shared-projects.js';
 
 /** The open shared project, as the title bar shows it. */
@@ -80,7 +82,15 @@ export interface Collab {
   setEnabled(on: boolean): Promise<void>;
   setProfile(change: { name?: string; machine?: string }): Promise<void>;
   createAccount(server: string, enrollment: string): Promise<void>;
-  joinWithInvite(link: string): Promise<VaultHandle>;
+  /**
+   * The Share button's way in: an identity and an account on the shared server (or `server`),
+   * collaboration on, the name and this device's name set. Nothing to fill in but a name.
+   */
+  quickStart(name: string, server?: string, enrollment?: string): Promise<void>;
+  /** Joins with an invite; `name` is what the others will see, saved with it. */
+  joinWithInvite(link: string, name?: string): Promise<VaultHandle>;
+  /** Whether this channel lets you work on shared projects (beta), not only look at them. */
+  readonly canCollaborate: boolean;
   restore(server: string, backup: string, passphrase: string): Promise<void>;
   /** Forgets the server on this device; the identity is kept for reconnecting. */
   disconnect(): Promise<void>;
@@ -185,6 +195,13 @@ export function CollabProvider({ children }: { children: ReactNode }) {
         : null,
     [connected, current.server, identity],
   );
+  // The newest connection and links, for a step that follows a join or an opened link at once,
+  // before React has rendered with them (opening a project right after joining its vault).
+  const latestConn = useRef<Connection | null>(null);
+  latestConn.current = conn ?? latestConn.current;
+  if (!connected) latestConn.current = null;
+  const latestViews = useRef(views);
+  latestViews.current = views;
 
   // Update the UI first, then write: a switch waiting on disk feels broken, and the write cannot
   // meaningfully fail where the read worked.
@@ -218,21 +235,23 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     return made;
   }, [identity]);
 
-  const viewOf = (id: string) => views.find((v) => v.opened.vault.id === id);
+  const viewOf = (id: string) => latestViews.current.find((v) => v.opened.vault.id === id);
   // Member vaults go through the account; vaults held only via a read-only link use that link's
   // read-only connection.
   const through = (vault: VaultHandle): Connection => {
     // A just-created vault is not in `vaults` until the list is reloaded; anything not held via a
     // link belongs to the account.
+    const account = latestConn.current;
     const c = vaults.some((v) => v.id === vault.id)
-      ? conn
-      : (viewOf(vault.id)?.opened.conn ?? conn);
+      ? account
+      : (viewOf(vault.id)?.opened.conn ?? account);
     if (c === null || c === undefined) throw new Error('Not connected to a server.');
     return c;
   };
 
   const value: Collab = {
     ready,
+    canCollaborate: beta,
     config: current,
     identity,
     connected,
@@ -244,6 +263,7 @@ export function CollabProvider({ children }: { children: ReactNode }) {
       const opened = await openViewLink(link.trim());
       const others = views.filter((v) => v.opened.vault.id !== opened.vault.id);
       const next = [...others, { link: link.trim(), opened }];
+      latestViews.current = next;
       setViews(next);
       await store.set(
         'views',
@@ -278,16 +298,38 @@ export function CollabProvider({ children }: { children: ReactNode }) {
       await c.register({ enrollment: enrollment.trim() });
       await save({ ...current, enabled: true, server: origin });
     },
-    joinWithInvite: async (link) => {
+    quickStart: async (name, server = SHARED_SERVER, enrollment = '') => {
+      const origin = normalizeServer(server);
+      const id = await ensureIdentity();
+      // Idempotent for the same keys, so a second try after a lost answer is harmless.
+      const started = new Connection(origin, id);
+      await started.register({ enrollment: enrollment.trim() });
+      latestConn.current = started;
+      await save({
+        ...current,
+        enabled: true,
+        server: origin,
+        name: name.trim() || current.name,
+        machine: current.machine || deviceName(),
+      });
+    },
+    joinWithInvite: async (link, name) => {
       const parsed = parseInviteLink(link);
       if (parsed === null) throw new Error('That is not an invite link.');
-      const origin = normalizeServer(new URL(link.trim()).origin);
+      // The link names its server; the page it points at is not the server.
+      const origin = normalizeServer(parsed.server);
       const id = await ensureIdentity();
-      const vault = await new VaultClient(new Connection(origin, id)).join(
-        link,
-        current.name || undefined,
-      );
-      await save({ ...current, enabled: true, server: origin });
+      const shownAs = name?.trim() || current.name;
+      const joined = new Connection(origin, id);
+      const vault = await new VaultClient(joined).join(link, shownAs || undefined);
+      latestConn.current = joined;
+      await save({
+        ...current,
+        enabled: true,
+        server: origin,
+        name: shownAs,
+        machine: current.machine || deviceName(),
+      });
       return vault;
     },
     restore: async (server, backup, passphrase) => {
@@ -311,8 +353,9 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     },
     refresh,
     vaultClient: () => {
-      if (conn === null) throw new Error('Not connected to a server.');
-      return new VaultClient(conn);
+      const account = latestConn.current;
+      if (account === null) throw new Error('Not connected to a server.');
+      return new VaultClient(account);
     },
     workspace: async (vault) => new Workspace(new Repository(through(vault), vault, store), 'main'),
     liveChannel: (vault, project) => LiveChannel.open(through(vault), vault, project, projectCodec),

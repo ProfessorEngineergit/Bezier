@@ -24,6 +24,7 @@ import type { TasksHandle } from './use-tasks.js';
 import { ExtraWorkspaces } from './workspaces/ExtraWorkspaces.js';
 import { type StudioMode, WORKSPACES } from './workspaces/WorkspaceModes.js';
 import './workspaces/workspaces.css';
+import { BarExtras } from './BarExtras.js';
 import { ContactPrompt } from './ContactPrompt.js';
 import { useCollabProject } from './collab/use-collab-project.js';
 import { EdgeGizmo } from './EdgeGizmo.js';
@@ -51,7 +52,6 @@ import { ProjectChrome } from './ProjectChrome.js';
 import { PartsLibrary } from './parts/PartsLibrary.js';
 import { usePartsLibrary } from './parts/use-parts-library.js';
 import { projectFaceEdges, startMove } from './rail-actions.js';
-import { ReportButton } from './report/ReportButton.js';
 import { SceneInspection } from './SceneInspection.js';
 import { SelectionControls } from './SelectionControls.js';
 import { SketchBars } from './SketchBars.js';
@@ -669,7 +669,7 @@ export function App() {
       onActivateRight={(id) => (OWN_RIGHT.includes(id) ? activateLeft(id) : quick.activate(id))}
       dropping={project.transfer.dropping}
       onExport={() => setExportOpen((open) => !open)}
-      titleTrailing={<ReportButton handleRef={viewportRef} view={view} workspace={workspace} />}
+      titleTrailing={<BarExtras {...{ view, workspace, depsRef, viewportRef, documentId, dash }} />}
       onHome={goHomeWhileIdle}
       onRename={project.rename}
       overlay={

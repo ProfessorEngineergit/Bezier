@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
 import { CollabProvider } from './collab/CollabProvider.js';
+import { takeLinkFromAddress } from './collab/IncomingLink.js';
 import { FirstRunFilm } from './intro/FirstRunFilm.js';
 import { mountIsland } from './island/mount.js';
 import { learnMachineMemory } from './machine-memory.js';
@@ -46,6 +47,9 @@ if ('__TAURI_INTERNALS__' in window) {
     document.documentElement.dataset.platform = 'mac';
   }
 }
+
+// A shared link in the address: out of the address bar first, opened once the start page shows.
+takeLinkFromAddress();
 
 // Nib in the title bar, mounted first in his own root, so he can report when the app's root
 // crashes (island/IslandHost.tsx).

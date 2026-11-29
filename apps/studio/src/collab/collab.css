@@ -460,6 +460,21 @@
   overflow: auto;
 }
 
+/* Share's first step: a name, and a server someone runs folded away under it. */
+.collab-share__first {
+  display: grid;
+  gap: var(--pad);
+}
+
+.collab-share__server summary {
+  cursor: pointer;
+  color: var(--text-dim);
+}
+
+.collab-share__server[open] summary {
+  margin-bottom: var(--pad-sm);
+}
+
 /* Settings → Community: another store's address, with its response below. */
 .community-address {
   display: flex;
