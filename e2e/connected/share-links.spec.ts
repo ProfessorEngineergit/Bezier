@@ -157,7 +157,11 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await expectSaid(carol, 'View only');
   // In the browser it is the viewer: the model, and nothing to build with.
   await expect(carol.locator('html')).toHaveAttribute('data-viewer', '');
-  await expect(carol.locator('.rail').first()).toBeHidden();
+  // Only what looks at the model: section and measure, no tools to build with.
+  await expect(carol.getByRole('button', { name: 'Section View' })).toBeVisible();
+  await expect(carol.getByRole('button', { name: 'Measure' })).toBeVisible();
+  await expect(carol.getByRole('button', { name: 'Tools' })).toBeHidden();
+  await expect(carol.getByRole('button', { name: 'Items' })).toBeHidden();
   await expect(carol.getByTestId('share-button')).toBeHidden();
   await expect(carol.getByRole('link', { name: 'Get Bezier' })).toBeVisible();
   // Johann did not allow exports: the menu says so instead.

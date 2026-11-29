@@ -114,7 +114,11 @@ function Group({ group, side, activeId, onActivate, showLabels }: GroupProps) {
   const on = (id: string) =>
     typeof activeId === 'string' || activeId === null ? id === activeId : activeId.includes(id);
   return (
-    <div className="rail__group" data-needed={group.needed === undefined ? undefined : ''}>
+    <div
+      className="rail__group"
+      data-group={group.id}
+      data-needed={group.needed === undefined ? undefined : ''}
+    >
       <div className="rail__icons">
         {group.needed !== undefined && (
           <span
@@ -125,7 +129,7 @@ function Group({ group, side, activeId, onActivate, showLabels }: GroupProps) {
           />
         )}
         {group.items.map((item) => (
-          <div className="rail__slot" key={item.id}>
+          <div className="rail__slot" data-item={item.id} key={item.id}>
             <IconButton item={item} onActivate={onActivate} selected={on(item.id)} />
 
             {on(item.id) && item.popover !== undefined && (
@@ -230,6 +234,7 @@ function Label({
     // biome-ignore lint/a11y/useKeyWithClickEvents: the icon button beside it takes the keys
     <span
       className="rail__label"
+      data-item={item.id}
       data-clickable={onActivate === undefined ? undefined : ''}
       data-disabled={item.disabled === true ? '' : undefined}
       onClick={onActivate}

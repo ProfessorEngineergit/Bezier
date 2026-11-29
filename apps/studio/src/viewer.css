@@ -1,11 +1,18 @@
 /* The viewer (`viewer.ts`): the model, its comments and the way to get Bezier; the tools, the
    project library, the workspaces and sharing are the app's. */
 
-html[data-viewer] .rail,
 html[data-viewer] .titlebar__icon[aria-label="Projects"],
 html[data-viewer] .titlebar__workspace,
 html[data-viewer] [data-testid="share-button"],
 html[data-viewer] .titlebar__report {
+  display: none;
+}
+
+/* Of the rails only what looks at the model stays: section and measure on the left, wall
+   thickness and the exploded view on the right, and the view settings. */
+html[data-viewer]
+.rail__group:not([data-group="inspect"], [data-group="analysis"], [data-group="view"]),
+html[data-viewer] .rail [data-item="convert"] {
   display: none;
 }
 
