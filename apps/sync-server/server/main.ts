@@ -27,9 +27,12 @@
  *   BEZIER_SYNC_OPEN        1 lets anyone make an account, without a code or an invite
  */
 
+import { banner } from './banner.ts';
 import { describe, doctor } from './doctor.ts';
 import { createSyncServer, VERSION } from './http.ts';
+import { REGISTRATIONS_PER_DAY } from './limits.ts';
 import { log } from './log.ts';
+import { diskFree } from './metrics.ts';
 import { pullMirror } from './mirror.ts';
 import { spaceCommand } from './space-cli.ts';
 import { Store } from './store.ts';
@@ -138,6 +141,31 @@ if (command === 'space') {
   });
   server.listen(port, host, () => {
     log('start', { version: VERSION, host, port, copies: store.replicas.length, testMode });
+    // A person at a terminal gets a page to read; a service manager gets the line above.
+    if (process.stdout.isTTY) {
+      const data = env.BEZIER_SYNC_DATA ?? './data';
+      const free = diskFree(data);
+      console.log(
+        banner(
+          {
+            version: VERSION,
+            url: `http://${host.includes(':') ? `[${host}]` : host}:${port}`,
+            accounts:
+              env.BEZIER_SYNC_OPEN === '1'
+                ? 'open'
+                : enrollmentCode !== undefined
+                  ? 'code'
+                  : 'invites',
+            accountsPerDay: REGISTRATIONS_PER_DAY,
+            data,
+            freeGb: free < 0 ? null : free / 1e9,
+            copies: store.replicas.length,
+            testMode,
+          },
+          process.env.NO_COLOR === undefined,
+        ),
+      );
+    }
   });
   const stop = () => server.close(() => process.exit(0));
   process.on('SIGTERM', stop);
