@@ -11,7 +11,7 @@ export {
   newIdentity,
   restoreIdentity,
 } from '../protocol/identity.ts';
-export type { Role } from '../protocol/wire.ts';
+export type { InviteInfo, Role, ServerInfo } from '../protocol/wire.ts';
 export { BrowserStore } from './browser-store.ts';
 export { Connection, SyncError } from './connection.ts';
 export type { DocumentConflict, DocumentLike } from './document-merge.ts';
@@ -19,7 +19,7 @@ export { asDocument, mergeDocuments } from './document-merge.ts';
 export type { Graph, GraphRow } from './graph.ts';
 export { layoutGraph } from './graph.ts';
 export type { Arrived, ArrivedEdit, DocumentCodec } from './live.ts';
-export { LiveChannel, liveChannelId } from './live.ts';
+export { commentChannelId, LiveChannel, liveChannelId } from './live.ts';
 export type { LiveEdit, LiveModel, Sequenced } from './live-state.ts';
 export { LiveState } from './live-state.ts';
 export type { LiveSnapshot, LiveStatus, LiveSyncOptions } from './live-sync.ts';

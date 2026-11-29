@@ -45,6 +45,14 @@ export function liveChannelId(vault: VaultHandle, project: string): Promise<stri
   return refId(vault.keyring, `live:${project}`);
 }
 
+/**
+ * The channel a project's comments go to: keyed the same way, so the server cannot tell which
+ * project it belongs to. Registered as a comment channel when the project is shared.
+ */
+export function commentChannelId(vault: VaultHandle, project: string): Promise<string> {
+  return refId(vault.keyring, `comments:${project}`);
+}
+
 export class LiveChannel<Doc, Op> {
   readonly #conn: Connection;
   readonly #vault: VaultHandle;

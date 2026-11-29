@@ -61,6 +61,7 @@ under Settings, Collaboration.
 | `BEZIER_SYNC_QUOTA_MB` | Space one vault may use, until `space` sets it per person | unlimited |
 | `BEZIER_SYNC_OPEN` | `1` lets anyone make an account, no code or invite; at most ten a day from one address | off |
 | `BEZIER_SYNC_TRUST_PROXY` | `1` behind a proxy that sets `X-Forwarded-For` (the Caddy setup) | off |
+| `BEZIER_SYNC_PUBLIC_RATE` | Requests a minute from one address that need no account (signing up, opening a link). Raise it when many people share one address, as in a school | 60 |
 | `BEZIER_SYNC_ORIGINS` | Origins Bezier may call from, `,`-separated; every call needs a token anyway | any |
 | `BEZIER_SYNC_METRICS_TOKEN` | Lets `/metrics` be read from elsewhere with this bearer token (32+ chars) | this machine only |
 | `BEZIER_SYNC_PUBLIC_URL` | The address people use, so `doctor` can check HTTPS and the clock | none |

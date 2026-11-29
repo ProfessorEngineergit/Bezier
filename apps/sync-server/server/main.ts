@@ -16,6 +16,7 @@
  *   BEZIER_SYNC_ORIGINS     origins Bezier may call from, separated by ','; any if unset
  *   BEZIER_SYNC_QUOTA_MB    space one vault may use, in megabytes  (default unlimited)
  *   BEZIER_SYNC_TRUST_PROXY 1 behind a proxy that sets X-Forwarded-For (the Caddy setup)
+ *   BEZIER_SYNC_PUBLIC_RATE requests a minute per address that need no account (default 60)
  *   BEZIER_SYNC_MIRROR_TOKEN on the first server: lets a mirror copy it (32+ characters).
  *                           on the mirror: the same token, to present
  *   BEZIER_SYNC_MIRROR_FROM on the mirror: the first server's address
@@ -135,6 +136,10 @@ if (command === 'space') {
     ...(quotaBytes === null ? {} : { quotaBytes }),
     openRegistration: env.BEZIER_SYNC_OPEN === '1',
     trustProxy: env.BEZIER_SYNC_TRUST_PROXY === '1',
+    // Many people behind one address (a school, an office) may need more than the default.
+    ...(Number(env.BEZIER_SYNC_PUBLIC_RATE) > 0
+      ? { publicRateLimit: Math.floor(Number(env.BEZIER_SYNC_PUBLIC_RATE)) }
+      : {}),
     ...(mirrorToken === undefined ? {} : { mirrorToken }),
     ...(metricsToken === undefined ? {} : { metricsToken }),
     testMode,
