@@ -111,7 +111,7 @@ test('one button shares, and the link brings Lena into the project', async ({ pa
   const link = await makeLink(page, 'Can edit');
   expect(link).toMatch(/#join=[0-9a-f]{32}\.[\w-]{43}&s=/);
   // The account lives on this device only until it is backed up; the dialog says so once.
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await expect(page.getByText('Save a backup of your account')).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
 
   const lena = await device(browser);

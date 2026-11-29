@@ -127,6 +127,7 @@ export function ShareDialog({
         {!collab.connected ? (
           <FirstTime
             busy={busy}
+            onCancel={onClose}
             onStart={(...args) => void act(() => collab.quickStart(...args))}
           />
         ) : (
@@ -162,11 +163,13 @@ export function ShareDialog({
             )}
           </>
         )}
-        <div className="library-dialog__actions">
-          <button onClick={onClose} type="button">
-            Done
-          </button>
-        </div>
+        {collab.connected && (
+          <div className="library-dialog__actions">
+            <button onClick={onClose} type="button">
+              Done
+            </button>
+          </div>
+        )}
       </div>
     </LibraryDialog>
   );
@@ -176,9 +179,11 @@ export function ShareDialog({
 function FirstTime({
   busy,
   onStart,
+  onCancel,
 }: {
   busy: boolean;
   onStart: (name: string, server?: string, enrollment?: string) => void;
+  onCancel: () => void;
 }) {
   const collab = useCollab();
   const [name, setName] = useState(collab.config.name);
@@ -232,6 +237,9 @@ function FirstTime({
         </Row>
       </details>
       <div className="library-dialog__actions">
+        <button onClick={onCancel} type="button">
+          Cancel
+        </button>
         <button
           disabled={busy || name.trim() === '' || (own && server.trim() === '')}
           type="submit"
@@ -395,17 +403,17 @@ function LinkMaker({
   );
 }
 
-/** Once, while the account lives only on this device. */
+/** Once, while the account lives only on this device: one row, not a section. */
 function BackupNudge() {
   const collab = useCollab();
   const [passphrase, setPassphrase] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   return (
-    <Group
-      label="Your account"
-      note="It lives on this computer only. Save a backup to use it on another one, or after this one is gone; without it, someone has to invite you again."
-    >
-      <Row label="Backup passphrase">
+    <div className="collab-share__backup">
+      <Row
+        label="Save a backup of your account"
+        note="It lives on this computer only; with a backup you can use it on another."
+      >
         <span className="collab-inline">
           <input
             aria-label="Backup passphrase"
@@ -413,6 +421,7 @@ function BackupNudge() {
             className="prefs-select collab-field"
             minLength={10}
             onChange={(event) => setPassphrase(event.target.value)}
+            placeholder="Passphrase, 10 characters or more"
             type="password"
             value={passphrase}
           />
@@ -429,7 +438,7 @@ function BackupNudge() {
             }
             type="button"
           >
-            Save backup
+            Save
           </button>
         </span>
       </Row>
@@ -438,6 +447,6 @@ function BackupNudge() {
           {problem}
         </p>
       )}
-    </Group>
+    </div>
   );
 }

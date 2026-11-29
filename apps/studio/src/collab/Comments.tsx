@@ -311,6 +311,7 @@ function PickLayer({
   onPick: (anchor: CommentAnchor) => void;
   onCancel: () => void;
 }) {
+  const [missed, setMissed] = useState(false);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCancel();
@@ -332,7 +333,7 @@ function PickLayer({
         if (canvas === null || handle === null) return onCancel();
         const box = canvas.getBoundingClientRect();
         const hit = handle.pick(event.clientX - box.left, event.clientY - box.top);
-        if (hit === null) return;
+        if (hit === null) return setMissed(true);
         onPick({
           ref: formatRef(hit.ref),
           point: [hit.point.x, hit.point.y, hit.point.z],
@@ -340,7 +341,11 @@ function PickLayer({
         });
       }}
     >
-      <p className="comment-pick__hint">Click the spot on the model. Escape to stop.</p>
+      <p className="comment-pick__hint">
+        {missed
+          ? 'That was beside the model. Click on the model itself, or Escape to stop.'
+          : 'Click the spot on the model. Escape to stop.'}
+      </p>
     </div>,
     host,
   );

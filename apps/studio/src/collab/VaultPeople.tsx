@@ -169,7 +169,7 @@ export function VaultPeople({
           ))}
         </Group>
       )}
-      {isAdmin && (
+      {isAdmin && makers && (
         <Group
           label={makers ? 'Invite' : 'Add someone directly'}
           note={
@@ -287,17 +287,19 @@ export function VaultPeople({
           ))}
         </Group>
       )}
-      <Group label="Leave">
-        <Row label="Leave this vault" note="Someone has to invite you again to come back.">
-          <button
-            className="prefs-button prefs-button--danger"
-            onClick={() => void act(() => client().removeMember(vault, me ?? '', false))}
-            type="button"
-          >
-            Leave
-          </button>
-        </Row>
-      </Group>
+      {makers && (
+        <Group label="Leave">
+          <Row label="Leave this vault" note="Someone has to invite you again to come back.">
+            <button
+              className="prefs-button prefs-button--danger"
+              onClick={() => void act(() => client().removeMember(vault, me ?? '', false))}
+              type="button"
+            >
+              Leave
+            </button>
+          </Row>
+        </Group>
+      )}
     </div>
   );
 }

@@ -460,6 +460,18 @@
   overflow: auto;
 }
 
+/* Share: the sections apart from each other and from the title. */
+.collab-share {
+  display: grid;
+  gap: var(--pad-lg);
+  margin-top: var(--pad-sm);
+}
+
+.collab-share__backup {
+  border-radius: var(--radius-control);
+  background: var(--surface-control);
+}
+
 /* Share's first step: a name, and a server someone runs folded away under it. */
 .collab-share__first {
   display: grid;
