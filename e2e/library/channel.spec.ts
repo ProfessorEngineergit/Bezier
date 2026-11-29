@@ -21,7 +21,9 @@ async function updates(page: Page): Promise<void> {
   await sections(page).getByRole('button', { name: 'Updates' }).click();
 }
 
-test('the app starts on stable: a wiki, and nothing that reaches a server', async ({ page }) => {
+test('the app starts on stable: a wiki and Collaboration, and no community store', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
   await expect(library(page).getByRole('button', { name: 'Wiki', exact: true })).toBeVisible();
@@ -32,7 +34,8 @@ test('the app starts on stable: a wiki, and nothing that reaches a server', asyn
     .getByRole('navigation', { name: 'More' })
     .getByRole('button', { name: 'Settings' })
     .click();
-  await expect(sections(page).getByRole('button', { name: 'Collaboration' })).toHaveCount(0);
+  // Collaboration is in every channel since 1.5; the community store still only in development.
+  await expect(sections(page).getByRole('button', { name: 'Collaboration' })).toBeVisible();
   await expect(sections(page).getByRole('button', { name: /^Community/ })).toHaveCount(0);
 });
 
@@ -46,9 +49,7 @@ test('the wiki on stable is read and not written', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
 });
 
-test('beta is a channel of its own, with Beta under the logo, and brings Collaboration', async ({
-  page,
-}) => {
+test('beta is a channel of its own, with Beta under the logo', async ({ page }) => {
   await updates(page);
   await expect(page.getByRole('radio', { name: 'Stable' })).toBeChecked();
 
@@ -56,10 +57,8 @@ test('beta is a channel of its own, with Beta under the logo, and brings Collabo
   // No reload: still the same page.
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveText('Beta');
   await expect(library(page).getByRole('button', { name: 'Wiki', exact: true })).toBeVisible();
-  await expect(sections(page).getByRole('button', { name: /^Collaboration/ })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Stable' }).check();
-  await expect(sections(page).getByRole('button', { name: /^Collaboration/ })).toHaveCount(0);
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveCount(0);
 });
 

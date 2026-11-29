@@ -3,7 +3,6 @@ import { define } from '../define.js';
 export const COLLAB = [
   define({
     id: 'collaboration',
-    gate: 'beta',
     title: 'Work on one model together',
     area: 'Learn and Community',
     summary:

@@ -5,7 +5,6 @@
  */
 
 import type { CadDocument, Operation } from '@bezier/core';
-import { reaches, useChannel } from '@bezier/lessons';
 import {
   backupIdentity,
   type CommentOp,
@@ -93,8 +92,6 @@ export interface Collab {
   quickStart(name: string, server?: string, enrollment?: string): Promise<void>;
   /** Joins with an invite; `name` is what the others will see, saved with it. */
   joinWithInvite(link: string, name?: string): Promise<VaultHandle>;
-  /** Whether this channel lets you work on shared projects (beta), not only look at them. */
-  readonly canCollaborate: boolean;
   restore(server: string, backup: string, passphrase: string): Promise<void>;
   /** Forgets the server on this device; the identity is kept for reconnecting. */
   disconnect(): Promise<void>;
@@ -196,7 +193,6 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const beta = reaches(useChannel(), 'beta');
   const stored: CollabConfig = config ?? {
     enabled: false,
     server: null,
@@ -205,9 +201,7 @@ export function CollabProvider({ children }: { children: ReactNode }) {
     device: '',
     backedUp: null,
   };
-  // Collaboration is beta: on stable it is off regardless of the setting, which is kept for when
-  // the user is on beta again.
-  const current: CollabConfig = beta ? stored : { ...stored, enabled: false };
+  const current: CollabConfig = stored;
   const connected = current.enabled && current.server !== null && identity !== null;
 
   const conn = useMemo(
@@ -273,7 +267,6 @@ export function CollabProvider({ children }: { children: ReactNode }) {
 
   const value: Collab = {
     ready,
-    canCollaborate: beta,
     config: current,
     identity,
     connected,

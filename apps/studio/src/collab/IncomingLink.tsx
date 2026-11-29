@@ -156,13 +156,7 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
                 ? 'It is encrypted on the devices; the server cannot read it.'
                 : `It is on a server someone runs themselves, ${server}.`}
             </p>
-            {state.link.kind === 'join' && !collab.canCollaborate && (
-              <p className="library-dialog__note">
-                Working on a project together is in the beta for now. Switch to it in Settings,
-                under Updates, then open the link again.
-              </p>
-            )}
-            {state.link.kind === 'join' && collab.canCollaborate && (
+            {state.link.kind === 'join' && (
               <Group label="You">
                 <Row label="Your name" note="How the others see you.">
                   <input
@@ -190,8 +184,7 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
             <button
               data-testid="open-shared-link"
               disabled={
-                state.step === 'opening' ||
-                (state.link.kind === 'join' && (name.trim() === '' || !collab.canCollaborate))
+                state.step === 'opening' || (state.link.kind === 'join' && name.trim() === '')
               }
               onClick={() => void open()}
               type="button"

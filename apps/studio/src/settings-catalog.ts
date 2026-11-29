@@ -71,7 +71,6 @@ export const CATEGORIES: readonly {
     group: 'Sharing',
     keywords:
       'share sharing server sync team together invite vault backup machine name branch history presence self-hosted proxmox',
-    gate: 'beta',
   },
   {
     id: 'community',

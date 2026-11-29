@@ -278,13 +278,6 @@ export function Dashboard({
   const { offerPage } = wiki;
   useEffect(() => offerPage(() => toWikiPage.current()), [offerPage]);
 
-  // Switching back to stable while viewing a shared project (a beta feature) leaves it.
-  useEffect(() => {
-    if (!reaches(channel, 'beta') && (view === 'shared' || view === 'collaboration')) {
-      setView('projects');
-    }
-  }, [channel, view]);
-
   const changeQuery = (next: string) => {
     setQuery(next);
     if (parseSearch(next).scope === 'settings') changeView('settings');

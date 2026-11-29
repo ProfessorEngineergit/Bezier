@@ -219,8 +219,8 @@ export function LibrarySidebar({
           <span>{alpha ? 'Community' : 'Wiki'}</span>
           {alpha && <ChannelTag gate="alpha" />}
         </button>
-        {/* Working together, beside Learn and the wiki rather than inside Settings (beta). */}
-        {reaches(channel, 'beta') && (
+        {/* Working together, beside Learn and the wiki rather than inside Settings. */}
+        {
           <button
             className="library-nav__item"
             data-active={view === 'collaboration' ? '' : undefined}
@@ -230,7 +230,7 @@ export function LibrarySidebar({
             <PeopleIcon />
             <span>Collaboration</span>
           </button>
-        )}
+        }
         {/* Contribute gets its own entry: the app is unfinished and this is where to report it. */}
         <button
           className="library-nav__item"

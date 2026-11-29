@@ -6,10 +6,9 @@ import { settingsMatching, settingsOf } from './settings-catalog.js';
 const ids = (channel: 'stable' | 'beta' | 'alpha') => settingsOf(channel).map((s) => s.id);
 
 describe('stable, beta and alpha', () => {
-  it('shows Collaboration from beta on, and Community only in development builds', () => {
-    expect(ids('stable')).not.toContain('collaboration');
-    expect(ids('beta')).toContain('collaboration');
+  it('shows Collaboration on every channel since 1.5, and Community only in development builds', () => {
     for (const channel of ['stable', 'beta'] as const) {
+      expect(ids(channel)).toContain('collaboration');
       expect(ids(channel)).not.toContain('community');
       expect(ids(channel)).toContain('updates');
     }
@@ -41,8 +40,6 @@ describe('stable, beta and alpha', () => {
   it('names what is held back once, and every name is unique', () => {
     const named = CHANNEL_FEATURES.map((feature) => feature.id);
     expect(new Set(named).size).toBe(named.length);
-    expect(named).toEqual(
-      expect.arrayContaining(['community', 'plugins', 'collaboration', 'self-hosting']),
-    );
+    expect(named).toEqual(expect.arrayContaining(['community', 'plugins', 'self-hosting']));
   });
 });

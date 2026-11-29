@@ -1,10 +1,9 @@
 /**
  * What the editor adds to the title bar before notifications and Export: Comments (in a shared
- * project), Share (on the beta channel, where collaboration is) and Report a problem. In one place so the editor passes one
+ * project), Share and Report a problem. In one place so the editor passes one
  * element.
  */
 
-import { reaches, useChannel } from '@bezier/lessons';
 import { type RefObject, useState } from 'react';
 import { useCollab } from './collab/CollabProvider.js';
 import { CommentsButton } from './collab/Comments.js';
@@ -35,13 +34,12 @@ export function BarExtras({
   // The name at the time Share was pressed: sharing reopens the project under its new id, and the
   // dialog stays open while it loads.
   const [sharing, setSharing] = useState<string | null>(null);
-  const beta = reaches(useChannel(), 'beta');
   // Someone who may only look at a shared project has nothing to share from it.
   const lookingOnly = useCollab().openProject?.readOnly === true;
   return (
     <>
       {view !== null && <CommentsButton viewportRef={viewportRef} />}
-      {beta && view !== null && !lookingOnly && (
+      {view !== null && !lookingOnly && (
         <button
           className="titlebar__export"
           data-testid="share-button"
