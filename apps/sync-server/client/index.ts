@@ -36,6 +36,8 @@ export {
 } from './presence.ts';
 export type { Branch, Commit, MergeOutcome, ObjectCache, PushResult } from './repository.ts';
 export { Repository } from './repository.ts';
+export type { LinkKind, LinkNote, LinkPreview, ShareLink } from './share-links.ts';
+export { LINK_PAGE, parseShareLink, previewLink, shareLink } from './share-links.ts';
 export type { Member, VaultHandle, VaultInfo } from './vault-client.ts';
 export { parseInviteLink, VaultClient } from './vault-client.ts';
 export type { OpenedView, ViewLink } from './view-links.ts';
@@ -44,6 +46,7 @@ export {
   listViewLinks,
   openViewLink,
   parseViewLink,
+  registerCommentChannel,
   withdrawViewLink,
 } from './view-links.ts';
 export type { BranchState, ChangeResult } from './workspace.ts';

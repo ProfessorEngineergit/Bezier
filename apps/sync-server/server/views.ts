@@ -18,7 +18,7 @@ import { clock } from './clock.ts';
 import { checkSealed, type Vaults, type View } from './vaults.ts';
 
 /** Links stop working after this even if asked to last longer. */
-const MAX_VIEW_DAYS = 90;
+export const MAX_VIEW_DAYS = 90;
 
 export class Views {
   readonly #vaults: Vaults;
@@ -30,6 +30,7 @@ export class Views {
   async create(vault: string, user: string, req: ViewRequest): Promise<void> {
     if (!isHexId(req.tokenHash, 64)) throw new HttpError(400, 'That link is malformed.');
     checkSealed(req.payload, req.label);
+    if (req.note !== undefined) checkSealed(req.note);
     const latest = clock.now() + MAX_VIEW_DAYS * 86_400_000;
     const expires = Math.min(Date.parse(req.expiresAt) || latest, latest);
     await this.#vaults.update(vault, user, 'writer', (record) => {
@@ -43,6 +44,8 @@ export class Views {
         createdAt: clock.iso(),
         expiresAt: new Date(expires).toISOString(),
         label: req.label,
+        ...(req.comments === true ? { comments: true } : {}),
+        ...(req.note === undefined ? {} : { note: req.note }),
       };
     });
   }
@@ -57,6 +60,19 @@ export class Views {
    * The link behind a token, or a 404. The same answer whether the vault does not exist or
    * the token is wrong, so a guess learns nothing about which vaults are there.
    */
+  /**
+   * For a link that allows comments and a channel the vault has for comments: a short id for the
+   * link to stand as the author, never the token itself. Anything else is refused.
+   */
+  async commenter(vault: string, token: string, channel: string): Promise<string> {
+    const view = await this.require(vault, token);
+    const record = await this.#vaults.load(vault);
+    if (view.comments !== true || record?.commentChannels?.includes(channel) !== true) {
+      throw new HttpError(403, 'This link is for looking only.');
+    }
+    return toHex(await sha256(fromB64(token))).slice(0, 16);
+  }
+
   async require(vault: string, token: string): Promise<View> {
     const record = isHexId(vault, 32) ? await this.#vaults.load(vault) : null;
     let hash = '';

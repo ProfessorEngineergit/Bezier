@@ -23,7 +23,11 @@ editing works this way: [ADR 0015](../../docs/adr/0015-live-collaboration.md).
   it.
 - **Vaults** hold shared projects and their people: invite by link, or add someone by
   their id. Roles: can view, can edit, admin. **Read-only links** let someone look, live,
-  without an account.
+  without an account, and if the link allows it, comment.
+- **Links end** after the days they were made for (invites at most 30, links to look at most
+  90), an invite after its number of uses, and any link at once when it is stopped. A link
+  leads to a page on bezier-cad.xyz that hands it on to Bezier; its secret stays in the part of
+  the address browsers never send, so neither that page nor this server sees it.
 - **Removing someone changes the vault key**, so what is written afterwards is sealed
   with a key they never had.
 - **Backups of your identity**, protected by a passphrase, to restore on another device.
@@ -39,9 +43,14 @@ cd sync
 BEZIER_SYNC_ENROLLMENT='a-long-random-code-for-accounts' node server/main.ts serve
 ```
 
-Then in Bezier: Settings → Collaboration → switch it on → Create an account, with
+Started in a terminal it says where it listens, who may join and what to run next. Then in
+Bezier: Settings → Collaboration → switch it on → Create an account, with
 `http://localhost:8787` and the code. Anywhere but this machine, Bezier only talks to a
 server over **HTTPS** (below).
+
+`GET /v1/server` tells anyone what the server allows: edits a second, comments a minute,
+accounts a day from one address, room per project, how long links may last. Bezier shows it
+under Settings, Collaboration.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |

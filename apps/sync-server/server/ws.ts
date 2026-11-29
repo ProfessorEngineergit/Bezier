@@ -35,6 +35,7 @@ import {
 import type { LivePoll } from '../protocol/wire.ts';
 import { type Auth, HttpError } from './auth.ts';
 import { clock } from './clock.ts';
+import { EDIT_BURST, EDIT_RATE } from './limits.ts';
 import type { Live } from './live.ts';
 import { log, network } from './log.ts';
 import { metrics } from './metrics.ts';
@@ -51,12 +52,6 @@ const MAX_PER_PERSON = 20;
 const MAX_SUBSCRIPTIONS = 50;
 /** Behind this many unread bytes a connection is closed; the client resumes from its last number. */
 const MAX_BEHIND = 8 * 1024 * 1024;
-/**
- * Edits per second, and how many may come at once. Generous on purpose: a device back from a
- * long offline stretch sends everything it did in one go. The load tests tune these.
- */
-const EDIT_RATE = 50;
-const EDIT_BURST = 1000;
 
 export interface SocketOptions {
   auth: Auth;
@@ -326,7 +321,8 @@ class Connection {
       throw new HttpError(429, 'Too many edits at once.');
     }
     this.#tokens -= 1;
-    await this.#options.vaults.require(vault, this.#user ?? '', 'writer');
+    // Writers anywhere; readers only into a comment channel.
+    await this.#options.vaults.mayAppend(vault, this.#user ?? '', channel);
     const seq = await this.#options.live.append(vault, channel, this.#user ?? '', {
       id,
       ...(sealed === undefined ? {} : { sealed }),

@@ -34,6 +34,8 @@ interface Invite {
   payload: string;
   expiresAt: string;
   uses: number;
+  /** Who invites to what, sealed with the link's secret: shown before an account exists. */
+  note?: string;
 }
 
 export interface View {
@@ -42,6 +44,10 @@ export interface View {
   createdAt: string;
   expiresAt: string;
   label: string;
+  /** Who shared what, sealed with the link's secret (see `Invite.note`). */
+  note?: string;
+  /** Whoever holds the link may add to the vault's comment channels, and to nothing else. */
+  comments?: boolean;
 }
 
 export interface VaultRecord {
@@ -51,6 +57,11 @@ export interface VaultRecord {
   epoch: number;
   members: Record<string, Member>;
   invites: Record<string, Invite>;
+  /**
+   * Live channels that hold comments, not edits: readers and links that allow comments may add
+   * to these. Registered by a writer when a project is shared.
+   */
+  commentChannels?: string[];
   protected: string[];
   usage: number;
   /** Read-only links. Absent in vaults made before there were any. */
@@ -60,7 +71,10 @@ export interface VaultRecord {
 }
 
 /** Invites stop working after this even if asked to last longer. Links leak. */
-const MAX_INVITE_DAYS = 30;
+export const MAX_INVITE_DAYS = 30;
+export const MAX_INVITE_USES = 100;
+/** Comment channels a vault may name; a vault is usually one project with one. */
+const MAX_COMMENT_CHANNELS = 64;
 
 /**
  * A sealed value the server keeps for a client. Bounded so a vault record stays small;
@@ -169,6 +183,34 @@ export class Vaults {
     return member.role;
   }
 
+  /**
+   * Whether `userId` may add to `channel`: writers anywhere, readers only to comment channels.
+   * Says which it is, so comments can be limited on their own.
+   */
+  async mayAppend(vault: string, userId: string, channel: string): Promise<{ comment: boolean }> {
+    const record = isHexId(vault, 32) ? await this.load(vault) : null;
+    const member = record?.members[userId];
+    if (record === null || member === undefined) throw new HttpError(404, 'No such vault.');
+    const comment = record.commentChannels?.includes(channel) === true;
+    if (!comment && !atLeast(member.role, 'writer')) {
+      throw new HttpError(403, `This needs writer access; you have ${member.role}.`);
+    }
+    return { comment };
+  }
+
+  /** Marks a live channel as the place for comments (see `commentChannels`). */
+  async registerComments(vault: string, writer: string, channel: string) {
+    if (!isHexId(channel, 32)) throw new HttpError(400, 'That is not a channel id.');
+    await this.update(vault, writer, 'writer', (record) => {
+      const channels = new Set(record.commentChannels ?? []);
+      channels.add(channel);
+      if (channels.size > MAX_COMMENT_CHANNELS) {
+        throw new HttpError(429, 'This vault has as many comment channels as it may.');
+      }
+      record.commentChannels = [...channels];
+    });
+  }
+
   async setMeta(vault: string, admin: string, meta: string) {
     checkSealed(meta);
     await this.update(vault, admin, 'admin', (record) => {
@@ -259,6 +301,7 @@ export class Vaults {
       throw new HttpError(400, 'That invite is malformed.');
     }
     checkSealed(req.payload);
+    if (req.note !== undefined) checkSealed(req.note);
     const latest = clock.now() + MAX_INVITE_DAYS * 86_400_000;
     const expires = Math.min(Date.parse(req.expiresAt) || latest, latest);
     await this.update(vault, admin, 'admin', (record) => {
@@ -269,7 +312,8 @@ export class Vaults {
         role: req.role,
         payload: req.payload,
         expiresAt: new Date(expires).toISOString(),
-        uses: Math.max(1, Math.min(req.uses, 100)),
+        uses: Math.max(1, Math.min(req.uses, MAX_INVITE_USES)),
+        ...(req.note === undefined ? {} : { note: req.note }),
       };
     });
   }
