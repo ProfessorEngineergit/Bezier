@@ -29,10 +29,11 @@ edges, and when you later change a dimension, everything after it follows along.
 history of steps, so going back and changing your mind is never a problem.
 
 Bezier runs on your own computer. There is no account to create and nothing gets uploaded: your
-projects stay with you, and the app keeps working without an internet connection.
+projects stay with you, and the app keeps working without an internet connection. Only when you
+share a project does it leave your machine, encrypted on your devices before it goes.
 
-Bezier is in **alpha**. It is already useful for real work, and it will still surprise you now
-and then. If it does, I'd love to hear about it.
+Bezier is at **1.5**. It is useful for real work, and it will still surprise you now and then. If
+it does, I'd love to hear about it.
 
 ## What you can do with it
 
@@ -44,7 +45,19 @@ different material on every face. If you want to know whether it will hold, ther
 **simulation** of static stress.
 
 Bezier opens and saves **STEP, IGES, STL, OBJ, 3MF, DXF and SVG**, and it handles big assemblies
-too: every picture here is a complete Voron 2.4 3D printer.
+too: the Voron pictures here are a complete Voron 2.4 3D printer. **Convert files** turns any of
+STEP, IGES, STL, OBJ, PLY, 3MF and glTF into another, and brings a mesh into a project as a solid.
+
+You can **work on a model together**: Share makes a link, and whoever opens it is in the project
+with you, live. Comments sit on the part they are about. Everything is end-to-end encrypted; the
+shared server only passes it on, and you can run your own (`apps/sync-server/`).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/marketing/share-a-project.webp" alt="Johann shares the pen holder: the Share dialog with a link to edit"></td>
+    <td width="50%"><img src="docs/assets/marketing/comments-on-the-part.webp" alt="Lena's comment on the pen holder's wall, with Johann's answer below it"></td>
+  </tr>
+</table>
 
 New to CAD? There are **lessons inside the app** that you can follow step by step, and you can
 record your own. Coming from another program? Pick its **keymap** and your hands already know
