@@ -80,6 +80,16 @@ export class LiveChannel<Doc, Op> {
     return new LiveChannel(conn, vault, await liveChannelId(vault, project), codec);
   }
 
+  /** A channel by its id, such as a project's comments (`commentChannelId`). */
+  static byId<Doc, Op>(
+    conn: Connection,
+    vault: VaultHandle,
+    channel: string,
+    codec: DocumentCodec<Doc>,
+  ): LiveChannel<Doc, Op> {
+    return new LiveChannel(conn, vault, channel, codec);
+  }
+
   get #path(): string {
     return `/v1/vaults/${this.#vault.id}/live/${this.#channel}`;
   }

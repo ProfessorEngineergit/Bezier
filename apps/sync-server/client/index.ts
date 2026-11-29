@@ -13,6 +13,15 @@ export {
 } from '../protocol/identity.ts';
 export type { InviteInfo, Role, ServerInfo } from '../protocol/wire.ts';
 export { BrowserStore } from './browser-store.ts';
+export type { Comment, CommentAnchor, CommentOp, CommentsDoc } from './comments.ts';
+export {
+  commentsCodec,
+  commentsModel,
+  emptyComments,
+  MAX_COMMENT,
+  readComment,
+  threads,
+} from './comments.ts';
 export { Connection, SyncError } from './connection.ts';
 export type { DocumentConflict, DocumentLike } from './document-merge.ts';
 export { asDocument, mergeDocuments } from './document-merge.ts';

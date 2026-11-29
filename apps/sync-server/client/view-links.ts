@@ -53,6 +53,8 @@ export interface OpenedView {
   readonly vault: VaultHandle;
   readonly branch: string | null;
   readonly project: string | null;
+  /** Whether the link may add comments, as well as look. */
+  readonly comments: boolean;
 }
 
 /**
@@ -145,15 +147,18 @@ export async function openViewLink(
   const conn = new Connection(parsed.server, await newIdentity(), fetchImpl, {
     view: { vault: parsed.vault, token },
   });
-  const { payload } = (await conn.call('POST', `/v1/vaults/${parsed.vault}/views/open`, {})) as {
-    payload: string;
-  };
+  const { payload, comments } = (await conn.call(
+    'POST',
+    `/v1/vaults/${parsed.vault}/views/open`,
+    {},
+  )) as { payload: string; comments?: boolean };
   const keyring = await parseKeyring(await openInvite(parsed.secret, fromB64(payload)));
   return {
     conn,
     vault: { id: parsed.vault, name: 'Shared with you', role: 'reader', keyring },
     branch: parsed.branch,
     project: parsed.project,
+    comments: comments === true,
   };
 }
 
