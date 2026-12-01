@@ -23,6 +23,7 @@ import {
   type SectionCut,
   type ShownSketch,
   type SketchAreaHit,
+  type SurfacePoint,
   type ViewName,
   type ViewPlane,
 } from '@bezier/renderer';
@@ -159,6 +160,7 @@ export interface ViewportHandle {
   /** The centroid of a face, averaged over its vertices, for anchoring a gizmo on the surface. */
   faceCentroid(ref: StableRef): { x: number; y: number; z: number } | null;
   faceNormal(ref: StableRef): { x: number; y: number; z: number } | null;
+  surfaceNear(x: number, y: number, z: number): SurfacePoint | null;
   /** A PNG of the frame, optionally scaled and without a background. */
   capture(options?: { scale?: number; transparent?: boolean }): Promise<Blob | null>;
   /** Sizes the drawing buffer in CSS pixels (the stage's observer calls this itself). */

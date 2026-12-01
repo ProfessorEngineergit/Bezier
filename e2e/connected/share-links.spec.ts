@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
-import { addBox, expectSaid, onBeta, openApp } from '../app.js';
+import { addBox, doubleClickAt, expectSaid, onBeta, openApp } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** One server per running worker: Chromium and WebKit run at once and must not share one. */
@@ -219,6 +219,30 @@ test('a comment on the model reaches the owner, who answers and resolves it', as
   const thread = page.locator('.comment-thread').first();
   await expect(thread).toContainText('Carol');
   await expect(thread).toContainText('Could this wall be 1 mm thicker?');
+  // The pin goes with the body when Johann moves it, here and on Carol's screen.
+  const pin = page.locator('.comment-pin').first();
+  await expect(pin).toBeVisible();
+  const before = await pin.boundingBox();
+  const hersBefore = await carol.locator('.comment-pin').first().boundingBox();
+  await doubleClickAt(page, { x: 20, y: 10, z: 12 });
+  await page.getByRole('button', { name: 'Move X', exact: true }).click();
+  const distance = page.getByRole('spinbutton', { name: 'Move distance' });
+  await distance.fill('30');
+  await distance.press('Enter');
+  await expect(page.locator('html[data-busy]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect
+    .poll(async () => ((await pin.boundingBox())?.x ?? 0) - (before?.x ?? 0))
+    .toBeGreaterThan(40);
+  await expect
+    .poll(
+      async () =>
+        ((await carol.locator('.comment-pin').first().boundingBox())?.x ?? 0) -
+        (hersBefore?.x ?? 0),
+      { timeout: 30_000 },
+    )
+    .toBeGreaterThan(40);
+  await expect(thread.locator('.comment__place')).toHaveCount(0);
   await thread.getByRole('button', { name: 'Answer' }).click();
   await thread.getByLabel('Answer').fill('Done, it is 3 mm now.');
   await thread.getByTestId('send-comment').click();
