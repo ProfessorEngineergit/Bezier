@@ -41,7 +41,7 @@ export function ViewerLink({
       <section
         aria-label="A shared project"
         aria-modal="true"
-        className="viewer-link"
+        className="viewer-link viewer-glass"
         role="dialog"
       >
         <h2>{title}</h2>
@@ -73,22 +73,22 @@ export function ViewerLink({
           </p>
         )}
         <div className="viewer-link__actions">
-          <button className="viewer-button" onClick={onClose} type="button">
+          <button className="viewer-pill" onClick={onClose} type="button">
             {incoming.step === 'ended' ? 'Close' : 'Not now'}
           </button>
           {join && incoming.step === 'ready' && (
             <>
-              <a className="viewer-button" href={GET_BEZIER} rel="noreferrer" target="_blank">
+              <a className="viewer-pill" href={GET_BEZIER} rel="noreferrer" target="_blank">
                 Get Bezier
               </a>
-              <a className="viewer-button viewer-button--primary" href={appLink(incoming.text)}>
+              <a className="viewer-pill viewer-get" href={appLink(incoming.text)}>
                 Open in Bezier
               </a>
             </>
           )}
           {!join && (incoming.step === 'ready' || incoming.step === 'opening') && (
             <button
-              className="viewer-button viewer-button--primary"
+              className="viewer-pill viewer-get"
               data-testid="open-shared-link"
               disabled={incoming.step === 'opening'}
               onClick={onOpen}

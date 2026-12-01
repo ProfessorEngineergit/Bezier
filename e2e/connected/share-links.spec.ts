@@ -157,7 +157,7 @@ test('a link to look opens without an account, changes nothing, and ends when st
   // In the browser it is the viewer, a page of its own: the model, who shared it, the comments
   // beside it, and none of the editor.
   await expect(carol.locator('html')).toHaveAttribute('data-viewer', '');
-  await expect(carol.locator('.viewer-bar__title')).toContainText('shared by Johann');
+  await expect(carol.locator('.viewer-title__from')).toContainText('Johann');
   await expect(carol.getByRole('complementary', { name: 'Comments' })).toBeVisible();
   await expect(carol.locator('.rail, .titlebar, .items-panel')).toHaveCount(0);
   await expect(carol.getByTestId('share-button')).toHaveCount(0);

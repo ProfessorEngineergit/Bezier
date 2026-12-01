@@ -7,7 +7,7 @@
 
 import { previewLink } from '@bezier/sync';
 import { CommentIcon, ExportIcon } from '@bezier/ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishLoading } from '../boot-loader.js';
 import { useCollab } from '../collab/CollabProvider.js';
 import { CommentsPanel } from '../collab/Comments.js';
@@ -42,6 +42,16 @@ export function ViewerApp() {
   const [fatal, setFatal] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [from, setFrom] = useState<string | null>(null);
+  /** Frames the model once it is drawn; the hint goes after the first drag. */
+  const [fit, setFit] = useState(0);
+  const [moved, setMoved] = useState(false);
+  const sheet = useSheet();
+
+  // The viewer is Bezier's dark room, whatever the visitor's system is set to: the model is the
+  // light in it. Set before the first paint, so the view cube and canvas draw dark from the start.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = 'dark';
+  }, []);
 
   useEffect(() => {
     bootOnce()
@@ -82,6 +92,8 @@ export function ViewerApp() {
     sessionRef.current = session;
     setSessionId(localId);
     setView(built);
+    // Two frames: one for the geometry to reach the scene, one to draw it; then frame it.
+    requestAnimationFrame(() => requestAnimationFrame(() => setFit((n) => n + 1)));
   }, []);
 
   const open = async () => {
@@ -111,6 +123,31 @@ export function ViewerApp() {
     }
   };
 
+  // Arriving: the camera stands back from the framed model, then glides in to leave it room
+  // around it, rather than touching the edges.
+  useEffect(() => {
+    if (fit === 0) return;
+    const id = requestAnimationFrame(() => {
+      const handle = viewportRef.current;
+      if (handle === null) return;
+      const framed = handle.cameraView();
+      const back = (k: number) => ({
+        ...framed,
+        position: framed.position.map(
+          (p, i) => (framed.target[i] ?? 0) + (p - (framed.target[i] ?? 0)) * k,
+        ) as unknown as typeof framed.position,
+        zoom: framed.zoom / k,
+      });
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // On a phone the canvas runs far above the screen (under the comments' share of it), so the
+      // framing is for a taller picture than the one seen: stand further back.
+      const room = matchMedia('(max-width: 760px)').matches ? 1.9 : 1.4;
+      if (!calm) handle.showCameraView(back(room * 1.4), false);
+      handle.showCameraView(back(room), !calm);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [fit]);
+
   // Changes made in the app arrive while it is open; the viewer only ever shows them.
   useCollabProject({
     sessionId,
@@ -129,27 +166,58 @@ export function ViewerApp() {
   const shared = collab.openProject;
   const mayExport = shared !== null && collab.mayExport(shared.vault);
   const name = view?.document.meta.name ?? null;
-  const running = tasks.tasks[0]?.label ?? tasks.notices.at(-1)?.title ?? null;
+  // Only work that runs (an export); "View only" and the like are the app's to say.
+  const running = tasks.tasks[0]?.label ?? null;
 
   return (
-    <div className="viewer" data-state={view === null ? 'home' : 'model'}>
-      <header className="viewer-bar">
-        <a className="viewer-bar__brand" href="https://bezier-cad.xyz/" aria-label="Bezier">
-          <img alt="" height="22" src="/brand/bezier-dark.png" width="22" />
-          <span>bezier</span>
-        </a>
-        {name !== null && (
-          <p className="viewer-bar__title">
-            <b>{name}</b>
-            {from !== null && <span>shared by {from}</span>}
-          </p>
-        )}
-        <div className="viewer-bar__end">
+    <div
+      className="viewer"
+      data-moved={moved ? '' : undefined}
+      data-state={view === null ? 'home' : 'model'}
+    >
+      {view !== null && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: the hint only listens for the first drag
+        <div className="stage viewer-stage" onPointerDown={() => setMoved(true)}>
+          <Viewport
+            {...(sessionId === null ? {} : { documentId: sessionId })}
+            fitSignal={fit}
+            geometry={view.display}
+            bodies={view.bodies}
+            handleRef={viewportRef}
+            onPick={() => undefined}
+            onSelectBody={() => undefined}
+            picking="face"
+            selected={NOTHING}
+          />
+        </div>
+      )}
+      {/* Outside the stage, whose right edge fades out under the comments. */}
+      {view !== null && <ViewCube animate handleRef={viewportRef} />}
+
+      <header className="viewer-top">
+        <div className="viewer-glass viewer-title">
+          <a className="viewer-title__brand" href="https://bezier-cad.xyz/" aria-label="Bezier">
+            <img alt="" height="20" src="/brand/bezier-dark.png" width="20" />
+            {name === null && <span>bezier</span>}
+          </a>
+          {name !== null && (
+            <p className="viewer-title__name">
+              <b>{name}</b>
+              {from !== null && (
+                <span className="viewer-title__from">
+                  <i aria-hidden="true">{from.slice(0, 1).toUpperCase()}</i>
+                  {from}
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+        <div className="viewer-top__end">
           {view !== null && (
             <span className="viewer-anchor">
               <button
                 aria-expanded={exportOpen}
-                className="viewer-button"
+                className="viewer-pill viewer-glass"
                 onClick={() => setExportOpen((o) => !o)}
                 type="button"
               >
@@ -183,14 +251,14 @@ export function ViewerApp() {
             </span>
           )}
           <a
-            className="viewer-get"
+            className="viewer-pill viewer-get"
             data-testid="get-bezier"
             href={GET_BEZIER}
             rel="noreferrer"
             target="_blank"
           >
-            <span className="viewer-get__label">Get Bezier</span>
-            <span className="viewer-get__note">free, for Mac, Windows and Linux</span>
+            Get Bezier
+            <small>Free and OSS</small>
           </a>
         </div>
       </header>
@@ -207,7 +275,7 @@ export function ViewerApp() {
       {opening !== null && (
         <div className="viewer-opening" role="status">
           <span className="viewer-opening__bar" />
-          Opening “{opening}”…
+          Opening “{opening}”
         </div>
       )}
       {fatal !== null && (
@@ -217,30 +285,24 @@ export function ViewerApp() {
       )}
 
       {view !== null && (
-        <main className="viewer-main">
-          <div className="stage viewer-stage">
-            <Viewport
-              {...(sessionId === null ? {} : { documentId: sessionId })}
-              fitSignal={0}
-              geometry={view.display}
-              bodies={view.bodies}
-              handleRef={viewportRef}
-              onPick={() => undefined}
-              onSelectBody={() => undefined}
-              picking="face"
-              selected={NOTHING}
-            />
-            <ViewCube animate handleRef={viewportRef} />
-            <p className="viewer-stage__keys">
-              Drag to turn · right-drag to pan · scroll to zoom · the cube for a side
+        <>
+          <p className="viewer-glass viewer-hint">
+            <span>Drag to turn</span>
+            <span>Right-drag to pan</span>
+            <span>Scroll to zoom</span>
+          </p>
+          {running !== null && (
+            <p className="viewer-glass viewer-status" role="status">
+              {running}
             </p>
-            {running !== null && (
-              <p className="viewer-stage__status" role="status">
-                {running}
-              </p>
-            )}
-          </div>
-          <aside aria-label="Comments" className="viewer-comments">
+          )}
+          <aside
+            aria-label="Comments"
+            className="viewer-glass viewer-comments"
+            data-sheet={sheet.stop}
+            style={sheet.dragging === null ? undefined : { height: sheet.dragging }}
+          >
+            <Grip sheet={sheet} />
             <h2 className="viewer-comments__title">
               <CommentIcon />
               Comments
@@ -254,8 +316,69 @@ export function ViewerApp() {
               </p>
             )}
           </aside>
-        </main>
+        </>
       )}
     </div>
+  );
+}
+
+type Stop = 'low' | 'mid' | 'high';
+/** Where the comments sheet rests on a phone, as a share of the window's height. */
+const STOPS: Record<Stop, number> = { low: 0.12, mid: 0.5, high: 0.86 };
+
+/** The comments sheet on a phone: where it rests, and its height while it is dragged. */
+function useSheet() {
+  const [stop, setStop] = useState<Stop>('mid');
+  const [dragging, setDragging] = useState<number | null>(null);
+  return { stop, setStop, dragging, setDragging };
+}
+
+/**
+ * The bar at the top of the comments sheet on a phone: drag it up or down and it settles at the
+ * nearest stop; a tap opens it fully, or brings it back halfway.
+ */
+function Grip({ sheet }: { sheet: ReturnType<typeof useSheet> }) {
+  const from = useRef<{ y: number; height: number; moved: boolean } | null>(null);
+  const settle = (height: number) => {
+    const share = height / innerHeight;
+    const nearest = (Object.keys(STOPS) as Stop[]).reduce((a, b) =>
+      Math.abs(STOPS[b] - share) < Math.abs(STOPS[a] - share) ? b : a,
+    );
+    sheet.setStop(nearest);
+    sheet.setDragging(null);
+  };
+  return (
+    <button
+      aria-label={sheet.stop === 'high' ? 'Make the comments smaller' : 'Make the comments larger'}
+      className="viewer-comments__grip"
+      onClick={() => {
+        if (from.current?.moved === true) return;
+        sheet.setStop(sheet.stop === 'high' ? 'mid' : 'high');
+      }}
+      onPointerCancel={() => sheet.setDragging(null)}
+      onPointerDown={(event) => {
+        const box = event.currentTarget.parentElement?.getBoundingClientRect();
+        if (box === undefined) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        from.current = { y: event.clientY, height: box.height, moved: false };
+      }}
+      onPointerMove={(event) => {
+        const start = from.current;
+        if (start === null || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dy) > 4) start.moved = true;
+        if (!start.moved) return;
+        const low = STOPS.low * innerHeight;
+        const high = STOPS.high * innerHeight;
+        sheet.setDragging(Math.min(high, Math.max(low, start.height - dy)));
+      }}
+      onPointerUp={(event) => {
+        const start = from.current;
+        if (start?.moved === true) settle(start.height - (event.clientY - start.y));
+      }}
+      type="button"
+    >
+      <span />
+    </button>
   );
 }
