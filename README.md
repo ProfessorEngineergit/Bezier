@@ -6,7 +6,7 @@
 
 <p align="center">
   Parametric CAD that runs on your own machine.<br>
-  In the browser, and as a desktop app for macOS, Linux and Windows.
+  A desktop app for macOS, Linux and Windows; a shared model opens in the browser to look at and comment on.
 </p>
 
 <p align="center">
