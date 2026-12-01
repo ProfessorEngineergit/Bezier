@@ -30,6 +30,7 @@ import {
 import type { Sketch, SketchId } from '@bezier/solver';
 import { SNAP_DISTANCE } from '@bezier/ui';
 import { type RefObject, useEffect, useRef } from 'react';
+import { facesCentredIn } from './area-centred.js';
 import { PickThrough } from './PickThrough.js';
 import { SketchConstraintMarks } from './SketchConstraintMarks.js';
 import { SketchDimensions } from './SketchDimensions.js';
@@ -235,8 +236,12 @@ export interface ViewportProps {
    * area to the current offer.
    */
   onSketchAreaClick?: (hit: SketchAreaHit, additive: boolean) => void;
-  /** The faces inside a Shift-drag rectangle. */
-  onAreaSelect?: (faces: readonly StableRef[], additive: boolean) => void;
+  /** The faces inside a drag rectangle, and the drawn faces whose middle is in it (`area-centred.ts`). */
+  onAreaSelect?: (
+    faces: readonly StableRef[],
+    additive: boolean,
+    centred: readonly StableRef[],
+  ) => void;
   sketchSelected?: readonly SketchId[];
   /** Draft elements fully constrained. */
   sketchDefined?: ReadonlySet<SketchId>;
@@ -689,6 +694,12 @@ export function Viewport({
             onAreaSelectRef.current?.(
               scene.facesInRect(area.x0, area.y0, area.x1, area.y1, mode),
               area.additive,
+              facesCentredIn(
+                geometryRef.current?.faceRefs ?? [],
+                area,
+                (ref) => scene.faceCentroid(ref),
+                (x, y, z) => scene.project(x, y, z),
+              ),
             );
             return;
           }
