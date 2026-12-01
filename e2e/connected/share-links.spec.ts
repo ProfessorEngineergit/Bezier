@@ -154,16 +154,14 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await expect(shared).toContainText('look at it and comment');
   await shared.getByTestId('open-shared-link').click();
   await expect(carol.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
-  await expectSaid(carol, 'View only');
-  // In the browser it is the viewer: the model, and nothing to build with.
+  // In the browser it is the viewer, a page of its own: the model, who shared it, the comments
+  // beside it, and none of the editor.
   await expect(carol.locator('html')).toHaveAttribute('data-viewer', '');
-  // Only what looks at the model: section and measure, no tools to build with.
-  await expect(carol.getByRole('button', { name: 'Section View' })).toBeVisible();
-  await expect(carol.getByRole('button', { name: 'Measure' })).toBeVisible();
-  await expect(carol.getByRole('button', { name: 'Tools' })).toBeHidden();
-  await expect(carol.getByRole('button', { name: 'Items' })).toBeHidden();
-  await expect(carol.getByTestId('share-button')).toBeHidden();
-  await expect(carol.getByRole('link', { name: 'Get Bezier' })).toBeVisible();
+  await expect(carol.locator('.viewer-bar__title')).toContainText('shared by Johann');
+  await expect(carol.getByRole('complementary', { name: 'Comments' })).toBeVisible();
+  await expect(carol.locator('.rail, .titlebar, .items-panel')).toHaveCount(0);
+  await expect(carol.getByTestId('share-button')).toHaveCount(0);
+  await expect(carol.getByTestId('get-bezier')).toBeVisible();
   // Johann did not allow exports: the menu says so instead.
   await carol.getByRole('button', { name: 'Export' }).click();
   await expect(carol.getByText('has not allowed exporting it')).toBeVisible();
@@ -199,7 +197,6 @@ test('a comment on the model reaches the owner, who answers and resolves it', as
     .getByTestId('open-shared-link')
     .click();
   await expect(carol.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
-  await carol.getByTestId('comments-button').click();
   // Carol has no account: her name, once, for her comments.
   await carol.getByLabel('Your name, shown with your comments').fill('Carol');
   await carol.getByRole('button', { name: 'Go on' }).click();
