@@ -1,7 +1,8 @@
 /**
  * The card a shared link opens with in the viewer: who shares what, what can be done with it, and
- * one button. A link to look opens here; a link to work together leads to the app, because working
- * on a project is the app's.
+ * one button. A link to look opens here, and so does an invite to look and comment by name (a
+ * reader's, what the Share dialog makes by default). An invite to edit leads to the app first,
+ * because working on a project is the app's; it can still be looked at here.
  */
 
 import type { LinkPreview, ShareLink } from '@bezier/sync';
@@ -14,12 +15,16 @@ export type Incoming =
 
 export function ViewerLink({
   incoming,
+  name,
   problem,
+  onName,
   onOpen,
   onClose,
 }: {
   incoming: Incoming;
+  name: string;
   problem: string | null;
+  onName: (name: string) => void;
   onOpen: () => void;
   onClose: () => void;
 }) {
@@ -27,6 +32,9 @@ export function ViewerLink({
   const who = preview?.from ?? 'Someone';
   const what = preview?.project ?? 'a project';
   const join = incoming.link.kind === 'join';
+  // An invite to edit offers the app first; a reader's invite is the viewer's own.
+  const toApp = join && preview?.role !== 'reader';
+  const ready = incoming.step === 'ready' || incoming.step === 'opening';
   const server = incoming.link.server.replace(/^https:\/\//, '');
   const title =
     incoming.step === 'ended'
@@ -54,17 +62,31 @@ export function ViewerLink({
         {preview !== null && (
           <>
             <p>
-              {join
-                ? 'Working on a project together happens in the Bezier app. Open the link there, or get Bezier first: it is free.'
-                : preview.comments
-                  ? 'You can look at it and comment. Changing it needs an invite to edit.'
-                  : 'You can look at it. Changing it needs an invite to edit.'}
+              {toApp
+                ? 'Working on a project together happens in the Bezier app. Open the link there, or get Bezier first: it is free. Here in the browser you can look at it and comment.'
+                : join
+                  ? 'You can look at it and comment, with your name. Changing it needs an invite to edit.'
+                  : preview.comments
+                    ? 'You can look at it and comment. Changing it needs an invite to edit.'
+                    : 'You can look at it. Changing it needs an invite to edit.'}
             </p>
             <p className="viewer-link__quiet">
               {server === 'sync.bezier-cad.xyz'
                 ? 'It is encrypted on the devices; the server cannot read it.'
                 : `It is on a server someone runs themselves, ${server}.`}
             </p>
+            {join && (
+              <label className="viewer-link__name">
+                Your name
+                <input
+                  autoComplete="name"
+                  maxLength={60}
+                  onChange={(event) => onName(event.target.value)}
+                  placeholder="How the others see you"
+                  value={name}
+                />
+              </label>
+            )}
           </>
         )}
         {problem !== null && (
@@ -76,25 +98,25 @@ export function ViewerLink({
           <button className="viewer-pill" onClick={onClose} type="button">
             {incoming.step === 'ended' ? 'Close' : 'Not now'}
           </button>
-          {join && incoming.step === 'ready' && (
+          {toApp && incoming.step === 'ready' && (
             <>
               <a className="viewer-pill" href={GET_BEZIER} rel="noreferrer" target="_blank">
                 Get Bezier
               </a>
-              <a className="viewer-pill viewer-get" href={appLink(incoming.text)}>
+              <a className="viewer-pill" href={appLink(incoming.text)}>
                 Open in Bezier
               </a>
             </>
           )}
-          {!join && (incoming.step === 'ready' || incoming.step === 'opening') && (
+          {ready && (
             <button
               className="viewer-pill viewer-get"
               data-testid="open-shared-link"
-              disabled={incoming.step === 'opening'}
+              disabled={incoming.step === 'opening' || (join && name.trim() === '')}
               onClick={onOpen}
               type="button"
             >
-              {incoming.step === 'opening' ? 'Opening…' : 'Open'}
+              {incoming.step === 'opening' ? 'Opening…' : toApp ? 'Look at it here' : 'Open'}
             </button>
           )}
         </div>

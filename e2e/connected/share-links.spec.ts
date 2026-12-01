@@ -307,6 +307,33 @@ test('in the browser, a link to work on a project leads to the app', async ({ pa
     /^bezier:\/\/open#join=/,
   );
   await expect(invite.getByRole('link', { name: 'Get Bezier' })).toBeVisible();
-  await expect(invite.getByTestId('open-shared-link')).toHaveCount(0);
+  // It can still be looked at and commented on here, read-only.
+  await invite.getByLabel('Your name').fill('Someone');
+  await invite.getByRole('button', { name: 'Look at it here' }).click();
+  await expect(someone.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
+  await expect(someone.locator('html')).toHaveAttribute('data-viewer', '');
+  await expect(someone.locator('.move-gizmo, .rail')).toHaveCount(0);
   await someone.context().close();
+});
+
+test('in the browser, an invite to look by name opens in the viewer', async ({ page, browser }) => {
+  await openApp(page);
+  await addBox(page);
+  await shareFirstTime(page);
+  // What the Share dialog makes when nothing is changed: to look and comment, people let in.
+  const link = await makeLink(page, 'Can view and comment', 'Only people I let in');
+  expect(link).toMatch(/#join=/);
+
+  const erin = await device(browser);
+  await erin.goto(handOver(link));
+  const invite = erin.getByRole('dialog', { name: 'A shared project' });
+  await expect(invite).toContainText('look at it and comment, with your name');
+  await expect(invite).not.toContainText('happens in the Bezier app');
+  await expect(invite.getByTestId('open-shared-link')).toBeDisabled();
+  await invite.getByLabel('Your name').fill('Erin');
+  await invite.getByTestId('open-shared-link').click();
+  await expect(erin.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
+  await expect(erin.locator('html')).toHaveAttribute('data-viewer', '');
+  await expect(erin.getByRole('complementary', { name: 'Comments' })).toBeVisible();
+  await erin.context().close();
 });

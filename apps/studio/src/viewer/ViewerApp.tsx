@@ -38,6 +38,7 @@ export function ViewerApp() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [incoming, setIncoming] = useState<Incoming | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [yourName, setYourName] = useState('');
   const [opening, setOpening] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -108,7 +109,9 @@ export function ViewerApp() {
         incoming.link,
         preview,
         () => depsRef.current?.store ?? null,
-        '',
+        yourName.trim(),
+        // The viewer only looks, whatever the link would allow in the app.
+        true,
       );
       if (taken === null) throw new Error('This link is to a whole folder; open it in Bezier.');
       setIncoming(null);
@@ -266,7 +269,9 @@ export function ViewerApp() {
       {incoming !== null && (
         <ViewerLink
           incoming={incoming}
+          name={yourName}
           onClose={() => setIncoming(null)}
+          onName={setYourName}
           onOpen={() => void open()}
           problem={problem}
         />

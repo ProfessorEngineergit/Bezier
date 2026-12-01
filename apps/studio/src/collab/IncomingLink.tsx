@@ -71,6 +71,7 @@ export async function takeShared(
   preview: LinkPreview,
   store: () => LocalProjects | null,
   name: string,
+  readOnly = link.kind === 'view',
 ): Promise<{ localId: string; added: boolean } | null> {
   // A link opened as the app starts can come before the projects are read; wait for them.
   let local = store();
@@ -88,7 +89,7 @@ export async function takeShared(
     await collab.workspace(vault),
     local,
     links,
-    { vault: vault.id, project: link.project, readOnly: link.kind === 'view' },
+    { vault: vault.id, project: link.project, readOnly },
   );
 }
 

@@ -339,6 +339,24 @@ button.viewer-pill:not(.viewer-get):hover {
   font-size: 13px;
 }
 
+.viewer-link__name {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.viewer-link__name input {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-control);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
 .viewer-link__problem {
   color: var(--fail);
 }
