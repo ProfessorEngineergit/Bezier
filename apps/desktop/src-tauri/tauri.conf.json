@@ -41,7 +41,7 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIzMTk3N0JBQjZFQkMwMTMKUldRVHdPdTJ1bmNaSTFuajh2b3pqN1M1NE91Z2NmNm9WRUQ4ejUya3dnTzBBWURIdHVrWllXUEsK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZENDhEMkExQUFDNjkyNDIKUldSQ2tzYXFvZEpJYlMvS2h2Um5TTXd2Rkt3VmkwZEVJeERTYTZNa210aUtsNUJVYnpXN3N4a3IK",
       "endpoints": [
         "https://github.com/ProfessorEngineergit/Bezier/releases/latest/download/latest.json"
       ]
