@@ -4,8 +4,8 @@
  *   RELEASES_TOKEN=… node website/deploy/releases.mjs            mirror the files into dist/downloads
  *   RELEASES_TOKEN=… node website/deploy/releases.mjs --link     link to GitHub instead
  *
- * Channels map to repositories (docs/repositories.md): stable is the newest release of
- * `bezier-app` (tag v1.2.3). The beta is a setting in the app, not a download.
+ * Stable is the newest release of `Bezier` that is not a pre-release (tag v1.2.3,
+ * docs/repositories.md). The beta is a setting in the app, not a download.
  *
  * Files are mirrored by default because private repositories cannot serve public downloads, and to
  * avoid GitHub rate limits. A channel without a release is written as null.
@@ -22,7 +22,7 @@ const link = process.argv.includes('--link');
 
 const CHANNELS = {
   stable: {
-    repository: process.env.STABLE_REPOSITORY ?? 'ProfessorEngineergit/bezier-app',
+    repository: process.env.STABLE_REPOSITORY ?? 'ProfessorEngineergit/Bezier',
     prerelease: false,
   },
 };

@@ -138,8 +138,6 @@ function main(): number {
   for (const file of walk(ROOT)) {
     const rel = fromRoot(file);
     if (VENDORED.some((prefix) => rel.startsWith(prefix))) continue;
-    // Links are relative to the main repository's root; promote-stable.sh checks them there.
-    if (rel.startsWith('scripts/main-repo/')) continue;
     const here = isPrivate(rel);
     for (const { target, line } of linksIn(readFileSync(file, 'utf8'))) {
       const path = fileOf(target);

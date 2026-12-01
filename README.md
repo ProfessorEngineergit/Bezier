@@ -35,6 +35,17 @@ share a project does it leave your machine, encrypted on your devices before it 
 Bezier is at **1.5**. It is useful for real work, and it will still surprise you now and then. If
 it does, I'd love to hear about it.
 
+## Download
+
+Get it for macOS, Linux or Windows from [the download page](https://bezier-cad.xyz/download/), or
+take the files straight from [the releases here](https://github.com/ProfessorEngineergit/Bezier/releases/latest).
+The apps are not signed yet, so your system may ask you to confirm before it opens them.
+
+**Using 1.5.1 or older?** Downloads and updates used to come from a second repository and now come
+from this one. Those versions still look for updates in the old place, so they will not find a new
+version by themselves. Download it once and install it over the old one; your projects stay where
+they are, and from then on updates arrive as before.
+
 ## What you can do with it
 
 You can **model** with sketches, extrudes, revolves, lofts, sweeps, fillets, chamfers, shells,

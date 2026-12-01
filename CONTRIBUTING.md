@@ -149,7 +149,7 @@ To `beta` of this repository. From there a change goes through two channels of t
 | Channel | Who runs it | What it is |
 | --- | --- | --- |
 | **Beta** | anyone who opts in | the `beta` branch, where pull requests land |
-| **Stable** | everyone | `main` of this repository and the [app repository](https://github.com/ProfessorEngineergit/bezier-app): `beta` once it has held up; the downloads come from it |
+| **Stable** | everyone | `main` of this repository: `beta` once it has held up; the downloads are this repository's releases |
 
 ### Pull requests
 

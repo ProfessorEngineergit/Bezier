@@ -12,7 +12,7 @@ on:
     types: [beta-released]
   push:
     branches: [main]
-    # Site, docs and app: bezier-app's main is the stable line served at app.bezier-cad.xyz.
+    # Site, docs and app: this repository's main is the stable line served at app.bezier-cad.xyz.
     paths:
       - 'website/**'
       - 'docs/sdk/**'
@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'ProfessorEngineergit/bezier-app'
+    if: github.repository == 'ProfessorEngineergit/Bezier'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -47,10 +47,10 @@ jobs:
       - name: Build
         run: node website/build/build.mjs
 
-      # RELEASES_TOKEN: fine-grained token with Contents: read on bezier-app and bezier.
+      # The releases are in this repository, which is public: the workflow's own token reads them.
       - name: Newest builds
         env:
-          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          RELEASES_TOKEN: ${{ github.token }}
         run: node website/deploy/releases.mjs
 
       - name: Upload to the web space
@@ -79,7 +79,7 @@ jobs:
 
   # The viewer at app.bezier-cad.xyz: the app's build, opened only as the viewer.
   app:
-    if: github.repository == 'ProfessorEngineergit/bezier-app' && github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
+    if: github.repository == 'ProfessorEngineergit/Bezier' && github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

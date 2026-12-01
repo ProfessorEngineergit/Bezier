@@ -42,7 +42,7 @@ in. The attestation names the workflow and the commit, so a file can be traced t
 was built from:
 
 ```bash
-gh attestation verify Bezier_0.2.0_x64-setup.exe --repo ProfessorEngineergit/bezier-app
+gh attestation verify Bezier_0.2.0_x64-setup.exe --repo ProfessorEngineergit/Bezier
 ```
 
 It proves the origin, not that the code is harmless, and it does not take the warning away. Builds

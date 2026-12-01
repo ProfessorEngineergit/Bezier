@@ -7,7 +7,7 @@ Website landet.
 | --- | --- | --- | --- |
 | `https://bezier-cad.xyz` | Website: Produkt, Download, Learn, Developers (mit Wiki) | `/bezier-site` | `website/` → `website/dist` |
 | `https://bezier-cad.xyz/downloads/…` | Installer der neuesten stabilen und Beta-Version | `/bezier-site/downloads` | GitHub-Releases, gespiegelt |
-| `https://app.bezier-cad.xyz` | Bezier im Browser | `/bezier-app` | `pnpm build` → `apps/studio/dist` |
+| `https://app.bezier-cad.xyz` | Der Viewer für geteilte Modelle | `/bezier-app` | `pnpm build` → `apps/studio/dist` |
 
 Alles ist statisch. Der IONOS-Webspace (Apache) liefert es aus, es läuft kein Server-Code. Gebaut
 und hochgeladen wird es von GitHub Actions: `.github/workflows/website.yml`.
@@ -18,10 +18,10 @@ und hochgeladen wird es von GitHub Actions: `.github/workflows/website.yml`.
 | --- | --- | --- | --- |
 | dev | the private development repository · `dev` | keiner | nie (privat, darf rot sein) |
 | beta | `bezier` · `beta` | `v0.3.0-beta.1`, als Pre-Release | Download → Beta |
-| stable | `bezier` · `main` und `bezier-app` · `main` | `v0.3.0`, als Latest | Download → Stable (Standard) |
+| stable | `bezier` · `main` | `v0.3.0`, als Latest | Download → Stable (Standard) |
 
 Eine Version wandert so: `dev` → `pnpm promote:beta` → `bezier` `beta` (Beta-Release) → hält sie,
-`pnpm promote:stable` → `bezier` `main` und `bezier-app` `main` (stabiles Release). Was einen Server
+`pnpm promote:stable` → `bezier` `main` (stabiles Release). Was einen Server
 braucht, steckt nur in Entwicklungs-Builds (`channel: alpha`), nie in einem veröffentlichten.
 
 ## 1. IONOS einmal einrichten
@@ -104,55 +104,39 @@ GitHub). Zusammen sind das gut 1 GB; im Kundenbereich unter dem Paket den freien
 
 ## 2. GitHub einrichten
 
-Im Repository **`bezier-app`** (dort läuft der Website-Workflow): *Settings* → *Secrets and
-variables* → *Actions*.
+Im Repository **`bezier`** (dort laufen der Website- und der Release-Workflow): *Settings* →
+*Secrets and variables* → *Actions*.
 
 | Art | Name | Wert |
 | --- | --- | --- |
 | Secret | `IONOS_SFTP_HOST` | der Host aus Schritt 6 |
 | Secret | `IONOS_SFTP_USER` | der SFTP-Benutzer |
 | Secret | `IONOS_SFTP_PASSWORD` | sein Passwort |
-| Secret | `RELEASES_TOKEN` | Fine-grained Token, Zugriff auf `bezier-app` und `bezier`, Berechtigung *Contents: Read* |
+| Secret | `TAURI_SIGNING_PRIVATE_KEY`, `…_PASSWORD` | der Schlüssel, mit dem die Updates signiert werden |
+| Secret | `VT_API_KEY` | optional: VirusTotal, für die Ergebnisse der Windows-Installer am Release |
 | Variable | `IONOS_SITE_PATH` | `/bezier-site` (Standard, wenn leer) |
 | Variable | `IONOS_APP_PATH` | `/bezier-app` (Standard, wenn leer) |
 
-Im Repository **`bezier`** (Beta), optional:
+Die Releases liest der Workflow mit seinem eigenen Token; `bezier` ist öffentlich.
 
-| Art | Name | Wert |
-| --- | --- | --- |
-| Secret | `WEBSITE_DISPATCH_TOKEN` | Fine-grained Token für `bezier-app`, *Contents: Read and write*. Damit erscheint eine neue Beta sofort; ohne ihn beim nächsten Lauf (zweimal täglich). |
-
-Im Repository **`bezier-app`** außerdem, damit stabile Releases auch in `bezier` erscheinen:
-
-| Art | Name | Wert |
-| --- | --- | --- |
-| Secret | `RELEASES_MIRROR_TOKEN` | Fine-grained Token, Zugriff auf `bezier`, Berechtigung *Contents: Read and write* |
-
-Ohne ihn warnt der Workflow und das Release bleibt nur in `bezier-app`.
-
-Den Token für `RELEASES_TOKEN` gibt es unter GitHub → *Settings* → *Developer settings* →
-*Fine-grained tokens*: Ablaufdatum setzen und im Kalender vermerken.
-
-Der Workflow muss auf `main` von `bezier-app` liegen. Er kommt mit dem nächsten
-`pnpm promote:stable` dorthin, weil `.github/` und `website/` zum Baum gehören.
+Bis 1.5.1 lief beides in `bezier-app`. Dieses Repository ist stillgelegt; seine Releases bleiben
+als Downloads erreichbar.
 
 ## 3. Eine Version veröffentlichen
 
 **Beta** (im Repository `bezier`, Branch `beta`): *Actions* → *Release build* → *Run workflow*: Version
 `0.3.0-beta.1`, publish `beta`. Der Workflow baut auf Mac, Windows und Linux, legt das
-Pre-Release `v0.3.0-beta.1` mit allen Installern und Prüfsummen an und meldet es der Website.
+Pre-Release `v0.3.0-beta.1` mit allen Installern und Prüfsummen an und baut die Website neu.
 
-**Stabil** (im Repository `bezier-app`, nach `pnpm promote:stable`): dasselbe mit Version `0.3.0` und
-publish `stable`. Das Release wird *Latest*, und die Website zieht es sofort. Dieselben Dateien
-legt der Workflow zusätzlich als Release in `bezier` an, damit die Installer auch auf der normalen
-Releases-Seite des Hauptrepositories liegen.
+**Stabil** (im Repository `bezier`, Branch `main`, nach `pnpm promote:stable`): dasselbe mit Version
+`0.3.0` und publish `stable`. Das Release wird *Latest*; dort suchen die installierten Apps nach
+Updates, und die Website zieht es sofort.
 
-Der Workflow lehnt eine Beta in `bezier-app` und eine stabile Version in `bezier` ab. Eine Version
-landet nur auf der Linie, die sie getestet hat.
+Der Workflow lehnt eine Beta mit Versionsnummer ohne `-beta.` ab und eine stabile mit Bindestrich.
 
 ## 4. Erster Lauf und Prüfung
 
-1. In `bezier-app`: *Actions* → *Website* → *Run workflow*. Das baut die Website und die App,
+1. In `bezier`: *Actions* → *Website* → *Run workflow*. Das baut die Website und den Viewer,
    spiegelt die Releases und lädt beides hoch. Der erste Lauf überträgt etwa 300 MB und dauert
    je nach Verbindung zehn bis zwanzig Minuten; die späteren übertragen nur, was sich geändert hat.
    **Der Workflow löscht im Zielordner alles, was nicht in der Website beziehungsweise der App
@@ -161,7 +145,7 @@ landet nur auf der Linie, die sie getestet hat.
 2. `https://bezier-cad.xyz` öffnen, dann *Download*. Ohne Release steht dort „The first release is on
    its way“, das ist richtig. Mit Release zeigt die Seite die Datei für den eigenen Rechner als
    Hauptknopf.
-3. `https://app.bezier-cad.xyz` öffnen und ein Projekt anlegen. Lädt der Geometrie-Kern nicht, fehlt
+3. Einen geteilten Link im Browser öffnen. Lädt der Geometrie-Kern nicht, fehlt
    meist der WASM-Typ: Prüfen, ob `/bezier-app/.htaccess` hochgeladen ist (versteckte Dateien zeigt
    der IONOS-Dateimanager erst nach Umschalten).
 

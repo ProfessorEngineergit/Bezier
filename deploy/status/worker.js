@@ -37,7 +37,7 @@ const SERVICES = [
     name: 'Updates',
     phrase: 'the update check',
     what: 'What the app reads to offer a new version',
-    url: 'https://github.com/ProfessorEngineergit/Bezier-app/releases/latest/download/latest.json',
+    url: 'https://github.com/ProfessorEngineergit/Bezier/releases/latest/download/latest.json',
     expect: (res, body) => res.status === 200 && body.includes('"version"'),
   },
   {
@@ -53,7 +53,7 @@ const SERVICES = [
     name: 'Downloads',
     phrase: 'the downloads',
     what: 'The installers on GitHub',
-    url: 'https://github.com/ProfessorEngineergit/Bezier-app/releases/latest',
+    url: 'https://github.com/ProfessorEngineergit/Bezier/releases/latest',
     expect: (res) => res.status === 200,
   },
   {
