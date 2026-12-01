@@ -184,6 +184,8 @@ test('a comment on the model reaches the owner, who answers and resolves it', as
   page,
   browser,
 }) => {
+  // Two browsers, a move and live sync in both: past the default minute when WebKit runs beside.
+  test.setTimeout(120_000);
   await openApp(page);
   await addBox(page);
   await shareFirstTime(page);
