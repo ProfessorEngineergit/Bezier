@@ -18,6 +18,7 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "vitest run",
+    "tokens": "UPDATE_TOKENS=1 vitest run apps/studio/src/system-tokens.test.ts",
     "test:watch": "vitest",
     "check": "pnpm run check:structure && pnpm run check:links && pnpm run lint && pnpm run typecheck && pnpm run test",
     "check:structure": "node --experimental-strip-types scripts/check-structure.ts",

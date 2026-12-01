@@ -1725,12 +1725,8 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   margin: auto;
 }
 
-/* Below about 820 px the sixteen sketch tool rows hit the bottom zone; tighten the rows instead. */
-@media (max-height: 820px) {
-  .rail--left {
-    --rail-item-height: 28px;
-  }
-}
+/* Below 820 px the left rail takes compact rows: height, pitch and column together, generated with
+   the other sizes (`system/tokens.ts`, SHORT_WINDOW). */
 
 /* While a project loads under the loading screen, hide workspace switcher, Export and the report
    button (boot-loader.ts). */

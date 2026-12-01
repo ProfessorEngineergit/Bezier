@@ -1423,22 +1423,8 @@ span.sketch-dimension__value {
   font-weight: 600;
 }
 
-:root[data-density="compact"] {
-  --pad: 7px;
-  --pad-lg: 12px;
-  --rail-item-height: 28px;
-  --rail-pitch: 31px;
-}
-:root[data-interface-scale="small"] {
-  --text-size: 12px;
-  --text-size-sm: 11px;
-  --text-size-badge: 9px;
-}
-:root[data-interface-scale="large"] {
-  --text-size: 15px;
-  --text-size-sm: 14px;
-  --text-size-badge: 12px;
-}
+/* Density and interface scale: every size for each combination comes from the design system
+   (`@bezier/ui` system/tokens.ts), so nothing here scales on its own. */
 :root[data-glass="reduced"] {
   --glass-blur: blur(12px) saturate(120%);
   --glass-bg: rgb(34 34 36 / 88%);

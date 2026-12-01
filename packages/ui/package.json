@@ -9,6 +9,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./system": "./src/system/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./shell.css": "./src/shell/shell.css"
   },
