@@ -1,8 +1,8 @@
 /**
  * How the design system's floating parts behave, on the gallery (`/?system`): the menu by keyboard
  * and pointer, the submenu's safe triangle, Escape closing only the topmost layer, flipping at the
- * window's edge, tooltips, a right-click menu from the actions registry, the dropdown and the
- * command search.
+ * window's edge, tooltips, a right-click menu from the actions registry and the dropdown. ⌘K
+ * is the wiki's search with the app's commands (command-search.spec.ts).
  */
 
 import type { Page } from '@playwright/test';
@@ -175,17 +175,4 @@ test('a dropdown ticks the current value and changes it', async ({ page }) => {
   );
   await menu.getByRole('menuitemradio', { name: 'Inches' }).click();
   await expect(dropdown).toHaveAccessibleName('Units: Inches');
-});
-
-test('the command search finds by any words, with what is selected first', async ({ page }) => {
-  await open(page);
-  await overlays(page).getByRole('button', { name: 'Search ⌘K' }).click();
-  const search = page.getByRole('dialog', { name: 'Search commands' });
-  await expect(search).toBeVisible();
-  await expect(search.getByRole('option').first()).toHaveText(/Duplicate · Lid/);
-  await page.keyboard.type('stl exp');
-  await expect(search.getByRole('option')).toHaveText(['Export as STL']);
-  await page.keyboard.press('Enter');
-  await expect(search).toBeHidden();
-  await expect(said(page)).toHaveText('Ran export-stl');
 });

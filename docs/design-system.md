@@ -60,7 +60,6 @@ anything but colours, lengths, fonts, blurs and shadows. `applyLook(document, lo
 | `Menu`, `useMenu` | Every menu: title bar, right-click, a row's "…", dropdowns, submenus |
 | `Dialog` | A panel over a scrim, with the main action last |
 | `HintPill`, `BottomBar` | One line over the canvas, and the one bar at its foot |
-| `CommandSearch` | ⌘K: every command and what can be done with the selection |
 
 Look at all of them in every state at `/?system` (add `&density=compact`, `&scale=large`,
 `&theme=light`).

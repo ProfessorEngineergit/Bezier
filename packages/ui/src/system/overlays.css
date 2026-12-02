@@ -1,6 +1,5 @@
 /*
- * What floats: menus, tooltips, dialogs, the dropdown, the hint pill, the bottom bar and the command
- * search. Same grid as the panels (system.css). A menu has the panel's radius, as in the brand; its
+ * What floats: menus, tooltips, dialogs, the dropdown, the hint pill and the bottom bar. Same grid as the panels (system.css). A menu has the panel's radius, as in the brand; its
  * items are concentric inside it: the menu's radius minus its padding.
  */
 
@@ -278,12 +277,6 @@
   padding: var(--edge);
 }
 
-/* The command search sits high, under the title bar, where the eye already is. */
-.bz-dialog-layer--top {
-  align-items: start;
-  padding-top: calc(var(--bar-height) + var(--edge) * 4);
-}
-
 .bz-scrim {
   position: absolute;
   inset: 0;
@@ -318,19 +311,6 @@
   padding: 0 calc(var(--grid-inset) + var(--grid-pad));
   color: var(--text-dim);
   line-height: 1.45;
-}
-
-.bz-command-search {
-  position: relative;
-  width: calc(var(--panel-width) * 2);
-  max-width: 100%;
-  max-height: min(60vh, calc(var(--grid-row) * 16));
-  box-shadow: var(--shadow-popover);
-  animation: bz-grow var(--fast) var(--ease);
-}
-
-.bz-command-search__field {
-  padding-top: var(--grid-inset);
 }
 
 /* ------------------------------------------------------- pill and bottom bar */

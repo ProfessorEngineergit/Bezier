@@ -1,14 +1,13 @@
 /**
  * The floating parts in the gallery: a menu with groups, a submenu, a tick, a reason for a grey item
  * and a red delete; a right-click menu read from the actions registry; a dropdown; a dialog with a
- * dropdown inside (for the Escape order); the command search; tooltips; a menu at the window's edge.
+ * dropdown inside (for the Escape order); tooltips; a menu at the window's edge.
  * `#gallery-said` shows what the last choice ran, for the tests.
  */
 
 import { FolderIcon, MoreIcon, SolidBoxIcon } from '@bezier/ui';
 import {
   Button,
-  CommandSearch,
   Dialog,
   Dropdown,
   IconButton,
@@ -70,7 +69,6 @@ export function GalleryOverlays() {
   const [menuAt, setMenuAt] = useState<DOMRect | null>(null);
   const [edgeAt, setEdgeAt] = useState<DOMRect | null>(null);
   const [dialog, setDialog] = useState(false);
-  const [search, setSearch] = useState(false);
   const [units, setUnits] = useState<'mm' | 'cm' | 'in'>('mm');
   const [inDialog, setInDialog] = useState<'a3' | 'a4'>('a3');
   const more = useRef<HTMLButtonElement>(null);
@@ -103,37 +101,6 @@ export function GalleryOverlays() {
       ]),
     [],
   );
-  useEffect(
-    () =>
-      registerActions('app', () => [
-        {
-          id: 'export-stl',
-          label: 'Export as STL',
-          group: 'file',
-          keywords: 'mesh print',
-          run: () => setSaid('export-stl'),
-        },
-        {
-          id: 'new-sketch',
-          label: 'New sketch',
-          group: 'edit',
-          shortcut: 'S',
-          run: () => setSaid('new-sketch'),
-        },
-        { id: 'section', label: 'Section view', group: 'view', run: () => setSaid('section') },
-      ]),
-    [],
-  );
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        setSearch(true);
-      }
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, []);
 
   return (
     <Panel
@@ -175,7 +142,6 @@ export function GalleryOverlays() {
         <Button onClick={() => setDialog(true)} ref={dialogOpener}>
           Open dialog
         </Button>
-        <Button onClick={() => setSearch(true)}>Search ⌘K</Button>
       </div>
       <p className="bz-panel__foot" id="gallery-said">
         {said === '' ? 'Nothing chosen yet' : `Ran ${said}`}
@@ -236,12 +202,6 @@ export function GalleryOverlays() {
             value={inDialog}
           />
         </Dialog>
-      )}
-      {search && (
-        <CommandSearch
-          context={[{ kind: 'body', name: 'Lid', target: { name: 'Lid' } }]}
-          onClose={() => setSearch(false)}
-        />
       )}
     </Panel>
   );

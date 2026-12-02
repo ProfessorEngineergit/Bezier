@@ -37,7 +37,6 @@ export {
   NATIVE,
   refusal,
 } from './looks.js';
-export { CommandSearch, type SearchContext } from './parts/CommandSearch.js';
 export {
   Button,
   type ButtonProps,
