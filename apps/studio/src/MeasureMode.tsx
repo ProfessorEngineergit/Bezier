@@ -215,7 +215,7 @@ export function MeasureMode({
                       <span>
                         Distance {item.id}
                         {item.stale === true && (
-                          <small title="The model has changed since this was pinned.">
+                          <small data-tip="The model has changed since this was pinned.">
                             {' '}
                             · may be out of date
                           </small>

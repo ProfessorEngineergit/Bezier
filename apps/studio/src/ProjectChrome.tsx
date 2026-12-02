@@ -8,10 +8,9 @@
 
 import type { Notice } from '@bezier/ui';
 import { useNotificationSource } from '@bezier/ui';
-import { Button } from '@bezier/ui/system';
 import { useCollab } from './collab/CollabProvider.js';
 import { ProjectPeople } from './collab/ProjectPeople.js';
-import { type ExportBody, ExportMenu } from './ExportMenu.js';
+import { type ExportBody, ExportMenu, ExportRefused } from './ExportMenu.js';
 import type { ExportFormat } from './use-export.js';
 
 export interface ProjectChromeProps {
@@ -64,14 +63,8 @@ export function ProjectChrome({
           startKeys={exportStart}
         />
       )}
-      {exportOpen && !exportsAllowed && (
-        // Anchored to the right edge, under the button that opened it.
-        <div className="menu__anchor menu__anchor--right">
-          <div className="menu export-refused" role="status">
-            <p>Whoever shared this project has not allowed exporting it.</p>
-            <Button onClick={onCloseExport}>Close</Button>
-          </div>
-        </div>
+      {exportOpen && !exportsAllowed && exportButton() !== null && (
+        <ExportRefused anchor={exportButton() as HTMLElement} onClose={onCloseExport} />
       )}
     </>
   );

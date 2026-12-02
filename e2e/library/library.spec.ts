@@ -193,21 +193,21 @@ test('folder menus are compact, contextual, and fully keyboard reachable', async
   await openLibrary(page);
   await page.locator('.library-sidebar__section > header button').first().click();
 
-  const sidebar = page.locator('.library-sidebar');
   const folder = page.locator('.library-folder').first();
   await folder.click({ button: 'right', position: { x: 96, y: 15 } });
 
   const menu = page.getByRole('menu', { name: 'Folder actions for New Folder' });
   await expect(menu).toBeVisible();
   await expect(menu).toBeFocused();
+  // The system's menu: it opens at the pointer and stays inside the window, like every menu.
   const menuBounds = await menu.boundingBox();
-  const sidebarBounds = await sidebar.boundingBox();
-  if (menuBounds === null || sidebarBounds === null) throw new Error('Folder menu has no bounds');
-  expect(menuBounds.width).toBe(152);
-  expect(menuBounds.x).toBeGreaterThanOrEqual(sidebarBounds.x + 8);
-  expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(
-    sidebarBounds.x + sidebarBounds.width,
-  );
+  // The click was 96 px into the folder row, so that is where the menu starts.
+  const folderBounds = await folder.boundingBox();
+  const viewport = page.viewportSize();
+  if (menuBounds === null || folderBounds === null || viewport === null)
+    throw new Error('Folder menu has no bounds');
+  expect(Math.abs(menuBounds.x - (folderBounds.x + 96))).toBeLessThanOrEqual(8);
+  expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(viewport.width - 8);
 
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('menuitem', { name: 'Rename…' })).toBeFocused();

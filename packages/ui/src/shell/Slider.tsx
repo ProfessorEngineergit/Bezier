@@ -251,7 +251,7 @@ export function Slider({
                 setEditing(true);
               }}
               tabIndex={-1}
-              title="Type a value"
+              data-tip="Type a value"
               type="button"
             >
               {format(value)}

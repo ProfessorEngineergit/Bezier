@@ -47,11 +47,15 @@ export interface MenuItem {
    * export). Several can be ticked one after another, in a submenu too.
    */
   keepOpen?: boolean | undefined;
+  /** The item became the lit one, by pointer or keyboard: to preview what it would pick. */
+  onFocus?: (() => void) | undefined;
 }
 
 export interface MenuGroup {
   /** A quiet heading over the group, not clickable. */
   label?: string;
+  /** One of its ticked items is the current choice (a workspace, a unit), not several on at once. */
+  radio?: boolean;
   items: readonly MenuItem[];
 }
 
@@ -86,6 +90,7 @@ const EDGE = 8;
 const MOVES_TO_CLOSE = 2;
 
 const usable = (item: MenuItem) => !item.disabled;
+const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
 
 export function Menu({
   label,
@@ -188,11 +193,14 @@ export function Menu({
   useEffect(() => {
     const down = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest('.bz-menu') !== null) return;
+      // A press on the trigger is left to its click, which closes the menu: closing it here
+      // would let that click open it again.
+      if (event.target instanceof Node && trigger?.contains(event.target) === true) return;
       onClose();
     };
     window.addEventListener('pointerdown', down, true);
     return () => window.removeEventListener('pointerdown', down, true);
-  }, [onClose]);
+  }, [onClose, trigger]);
 
   const items = useCallback(
     () => [
@@ -323,7 +331,13 @@ export function Menu({
         data-left={place?.left ? '' : undefined}
         data-parent={submenuOf === undefined ? undefined : 'sub'}
         data-up={place?.up ? '' : undefined}
+        // Drawn into the body, but React still bubbles its events to the component that opened it:
+        // a card or row that starts a drag on a press would take the click from the item.
+        onClick={stop}
+        onContextMenu={stop}
+        onDoubleClick={stop}
         onKeyDown={onKeyDown}
+        onPointerDown={stop}
         ref={root}
         role="menu"
         style={{
@@ -355,6 +369,7 @@ export function Menu({
               {group.items.map((item) => (
                 <MenuButton
                   checked={item.checked}
+                  radio={group.radio === true}
                   disabled={!usable(item)}
                   expanded={item.items === undefined ? undefined : sub?.id === item.id}
                   item={item}
@@ -394,10 +409,11 @@ export function Menu({
   );
 }
 
-/** One item: a checkbox item when it carries a tick, a plain item otherwise. */
+/** One item: a radio or checkbox item when it carries a tick, a plain item otherwise. */
 function MenuButton({
   item,
   checked,
+  radio,
   disabled,
   expanded,
   onChoose,
@@ -406,6 +422,7 @@ function MenuButton({
 }: {
   item: MenuItem;
   checked: boolean | undefined;
+  radio: boolean;
   disabled: boolean;
   expanded: boolean | undefined;
   onChoose: (element: HTMLElement) => void;
@@ -425,6 +442,7 @@ function MenuButton({
     onPointerLeave: (event: ReactPointerEvent<HTMLButtonElement>) =>
       onLeave({ x: event.clientX, y: event.clientY }),
     onPointerMove: onMove,
+    onFocus: item.onFocus,
     tabIndex: -1,
     type: 'button' as const,
   };
@@ -449,8 +467,15 @@ function MenuButton({
       {item.items !== undefined && <span className="bz-chevron" />}
     </>
   );
-  return checked === undefined ? (
-    <button role="menuitem" {...shared}>
+  if (checked === undefined) {
+    return (
+      <button role="menuitem" {...shared}>
+        {content}
+      </button>
+    );
+  }
+  return radio ? (
+    <button aria-checked={checked} role="menuitemradio" {...shared}>
       {content}
     </button>
   ) : (
@@ -500,17 +525,33 @@ export function useMenu(label: string) {
     trigger: Element;
     label: string;
   } | null>(null);
+  /** The button the menu is open from, so a second click on it closes the menu. */
+  const opened = useRef<Element | null>(null);
+  opened.current = state?.trigger ?? null;
   const open = useCallback(
     (
-      event: { clientX: number; clientY: number; currentTarget: Element; detail?: number },
+      event: {
+        clientX: number;
+        clientY: number;
+        currentTarget: Element;
+        detail?: number;
+        type?: string;
+      },
       groups: readonly MenuGroup[],
       /** Names this opening, when the menu belongs to one thing ("Extrude in the history"). */
       named?: string,
     ) => {
+      // A second click on the button that opened it closes it.
+      if (event.type === 'click' && opened.current === event.currentTarget) {
+        setState(null);
+        return;
+      }
       const fromKeyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0;
-      const anchor = fromKeyboard
-        ? event.currentTarget.getBoundingClientRect()
-        : { x: event.clientX, y: event.clientY };
+      // A right-click opens at the pointer; a button ("…") opens from the button, as a dropdown does.
+      const anchor =
+        fromKeyboard || event.type !== 'contextmenu'
+          ? event.currentTarget.getBoundingClientRect()
+          : { x: event.clientX, y: event.clientY };
       setState({
         groups,
         anchor,

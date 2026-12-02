@@ -94,6 +94,7 @@ export function Dropdown<T extends string>({
           focusFirst={open.keyboard}
           groups={groupsOf(options).map((group) => ({
             ...(group.label === undefined ? {} : { label: group.label }),
+            radio: true,
             items: group.options.map((option) => ({
               id: option.value,
               label: option.label,

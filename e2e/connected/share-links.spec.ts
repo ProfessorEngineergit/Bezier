@@ -164,8 +164,11 @@ test('a link to look opens without an account, changes nothing, and ends when st
   await expect(carol.getByTestId('get-bezier')).toBeVisible();
   // Johann did not allow exports: the menu says so instead.
   await carol.getByRole('button', { name: 'Export' }).click();
-  await expect(carol.getByText('has not allowed exporting it')).toBeVisible();
-  await carol.getByRole('button', { name: 'Close' }).click();
+  // The export menu itself says why, and closes like every menu.
+  const refused = carol.getByRole('menu', { name: 'Export' });
+  await expect(refused.getByText('has not allowed exporting it')).toBeVisible();
+  await carol.keyboard.press('Escape');
+  await expect(refused).toHaveCount(0);
 
   // Johann stops it: the next one to open it is told, and gets nothing.
   const dialog = page.getByRole('dialog', { name: 'Share project' });

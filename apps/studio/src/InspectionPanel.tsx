@@ -179,7 +179,7 @@ export function InspectionPanel({
           onLostPointerCapture={() => {
             drag.current = null;
           }}
-          title="Drag to move · arrow keys when focused"
+          data-tip="Drag to move · arrow keys when focused"
           type="button"
         >
           <span aria-hidden="true">⠿</span>

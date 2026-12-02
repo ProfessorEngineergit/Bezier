@@ -9,8 +9,8 @@
 
 import type { BodySummary, FeatureId, FeatureRecord, FeatureStatus } from '@bezier/core';
 import { FolderPlusIcon } from '@bezier/ui';
-import { IconButton, Panel } from '@bezier/ui/system';
-import { useEffect, useRef, useState } from 'react';
+import { Dropdown, IconButton, Panel } from '@bezier/ui/system';
+import { useState } from 'react';
 import { BodyList } from './BodyList.js';
 import { HistorySteps } from './HistorySteps.js';
 import './history.css';
@@ -30,13 +30,6 @@ const FILTERS: readonly { id: ItemsFilter; label: string }[] = [
   { id: 'sketches', label: 'Sketches' },
   { id: 'bodies', label: 'Bodies' },
 ];
-
-/** What the filter button reads, for a filter that is always one of the three. */
-const LABELS: Record<ItemsFilter, string> = {
-  all: 'All Items',
-  sketches: 'Sketches',
-  bodies: 'Bodies',
-};
 
 export interface ItemsPanelProps {
   features: readonly FeatureRecord[];
@@ -120,8 +113,6 @@ export function ItemsPanel({
 }: ItemsPanelProps) {
   const [chosenFilter, setFilter] = useState<ItemsFilter>('all');
   const filter: ItemsFilter = only ?? chosenFilter;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const filterRef = useRef<HTMLButtonElement | null>(null);
 
   const shown = features.filter((feature) =>
     filter === 'all' ? true : filter === 'sketches' ? isSketch(feature) : !isSketch(feature),
@@ -129,18 +120,6 @@ export function ItemsPanel({
   const bodiesShown = filter === 'sketches' ? [] : bodies;
   // Headings only when there are two lists to tell apart.
   const headed = bodiesShown.length > 0 && shown.length > 0;
-
-  // Dismiss on a press anywhere else, like other menus.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const dismiss = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (filterRef.current?.parentElement?.contains(event.target) === true) return;
-      setMenuOpen(false);
-    };
-    window.addEventListener('pointerdown', dismiss);
-    return () => window.removeEventListener('pointerdown', dismiss);
-  }, [menuOpen]);
 
   const [newFolder, setNewFolder] = useState(0);
   const systemList = !showHistory || only !== undefined;
@@ -204,41 +183,13 @@ export function ItemsPanel({
       ) : (
         <>
           <div className="items-panel__filter-wrap" hidden={only !== undefined}>
-            <button
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
+            <Dropdown
               className="items-panel__filter"
-              onClick={() => setMenuOpen((open) => !open)}
-              ref={filterRef}
-              type="button"
-            >
-              <span>{LABELS[filter]}</span>
-              <span aria-hidden="true" className="items-panel__chevron">
-                ⌄
-              </span>
-            </button>
-
-            {menuOpen && (
-              <div className="items-panel__menu" role="menu">
-                {FILTERS.map((entry) => (
-                  <button
-                    aria-checked={entry.id === filter}
-                    className="items-panel__menu-item"
-                    key={entry.id}
-                    onClick={() => {
-                      setFilter(entry.id);
-                      setMenuOpen(false);
-                      filterRef.current?.focus();
-                    }}
-                    role="menuitemradio"
-                    type="button"
-                  >
-                    <span className="items-panel__tick">{entry.id === filter ? '✓' : ''}</span>
-                    {entry.label}
-                  </button>
-                ))}
-              </div>
-            )}
+              label="Show"
+              onChange={setFilter}
+              options={FILTERS.map((entry) => ({ value: entry.id, label: entry.label }))}
+              value={filter}
+            />
           </div>
 
           <div className="items-panel__body">

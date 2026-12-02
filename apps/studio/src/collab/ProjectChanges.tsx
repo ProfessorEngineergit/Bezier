@@ -125,7 +125,7 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
   return (
     <div
       aria-label="Changes"
-      className="menu collab-changes"
+      className="bz-panel collab-changes"
       data-testid="project-changes"
       role="dialog"
     >

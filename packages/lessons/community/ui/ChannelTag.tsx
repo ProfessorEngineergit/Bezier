@@ -8,7 +8,7 @@ const MEANING: Record<Gate, string> = {
 
 export function ChannelTag({ gate }: { gate: Gate }) {
   return (
-    <span className="beta-tag" data-gate={gate} title={MEANING[gate]}>
+    <span className="beta-tag" data-gate={gate} data-tip={MEANING[gate]}>
       Beta
     </span>
   );

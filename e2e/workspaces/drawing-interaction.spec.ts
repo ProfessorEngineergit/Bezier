@@ -136,6 +136,10 @@ test('isometric measurements show real 3D lengths and top controls share one bas
   expect([15, 20, 40]).toContain(value);
   await page.getByRole('button', { name: 'Dimension', exact: true }).click();
   await page.getByRole('button', { name: 'Export Sheet', exact: true }).click();
+  // The menu grows in; both entries are measured once it stands still.
+  await page
+    .getByRole('menu', { name: /Export/ })
+    .evaluate((menu) => Promise.all(menu.getAnimations().map((a) => a.finished)));
   const pdf = await page.getByRole('menuitem', { name: /^PDF/ }).boundingBox(),
     dxf = await page.getByRole('menuitem', { name: /^DXF/ }).boundingBox();
   expect(pdf?.x).toBe(dxf?.x);

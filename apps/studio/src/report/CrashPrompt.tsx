@@ -57,7 +57,7 @@ export function CrashPrompt({ hidden }: { hidden: boolean }) {
         aria-label="Not now"
         className="crash-prompt__close"
         onClick={() => setCrash(null)}
-        title="Not now"
+        data-tip="Not now"
         type="button"
       >
         ×

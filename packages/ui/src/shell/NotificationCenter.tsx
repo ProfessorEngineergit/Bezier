@@ -62,7 +62,7 @@ export function NotificationCenter({ tasks }: NotificationCenterProps) {
           if (document.documentElement.hasAttribute('data-loading-below-bar')) return;
           setOpen((was) => !was);
         }}
-        title={running.label}
+        data-tip={running.label}
         type="button"
       >
         <span className="work-chip__phase">{running.phase ?? running.label}</span>

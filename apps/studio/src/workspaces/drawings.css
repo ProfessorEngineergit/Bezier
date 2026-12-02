@@ -52,8 +52,7 @@
 .dwg-inspector,
 .dwg__error,
 .dwg__hint,
-.dwg__loading,
-.dwg-export__menu {
+.dwg__loading {
   position: absolute;
   z-index: 5;
   border-radius: var(--radius-lg);
@@ -141,37 +140,6 @@
 
 .dwg-toolbar .dwg-primary:hover:not(:disabled) {
   background: var(--accent-hover);
-}
-
-.dwg-export {
-  position: relative;
-}
-
-.dwg-export__menu {
-  top: calc(100% + 10px);
-  right: -5px;
-  display: grid;
-  width: 240px;
-  padding: 5px;
-}
-
-.dwg-toolbar .dwg-export__menu button {
-  display: grid;
-  height: auto;
-  gap: 1px;
-  justify-items: start;
-  justify-content: stretch;
-  align-content: start;
-  width: 100%;
-  padding: 8px 10px;
-  text-align: left;
-  white-space: normal;
-}
-
-.dwg-export__menu small {
-  color: var(--text-faint);
-  font-size: var(--text-size-sm);
-  font-weight: 400;
 }
 
 /* inspector */

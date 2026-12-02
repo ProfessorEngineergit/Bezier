@@ -153,7 +153,7 @@ export function Toggle({
   hint?: string;
 }) {
   return (
-    <label className="toggle" title={hint}>
+    <label className="toggle" data-tip={hint}>
       <input
         checked={checked}
         disabled={disabled === true}

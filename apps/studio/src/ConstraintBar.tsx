@@ -63,7 +63,7 @@ export function ConstraintBar({
           onClick={() => onConstrain(tool.id)}
           // Keep the sketch selection: a press here must not reach the canvas.
           onPointerDown={(event) => event.stopPropagation()}
-          title={tool.label}
+          data-tip={tool.label}
           type="button"
         >
           <span aria-hidden="true" className="constraint-bar__mark">

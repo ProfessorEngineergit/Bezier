@@ -18,7 +18,6 @@ import { ViewerApp } from './viewer/ViewerApp.js';
 import { isViewer, markViewer } from './viewer.js';
 import { WhatsNew } from './whats-new/WhatsNew.js';
 import './styles.css';
-import './menu.css';
 import './library.css';
 
 const root = document.getElementById('root');

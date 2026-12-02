@@ -52,7 +52,7 @@ export function BubbleBar({ anchor, items }: { anchor: Anchor; items: readonly B
           className="wiki-bubble__button"
           key={item.id}
           onClick={item.run}
-          title={item.title}
+          data-tip={item.title}
           type="button"
         >
           {item.label}

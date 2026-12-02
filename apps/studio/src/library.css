@@ -571,18 +571,6 @@ body:has(> .library) .workspace {
   color: inherit;
 }
 
-.library-folder__menu {
-  position: fixed;
-  z-index: 220;
-  box-sizing: border-box;
-  width: 152px;
-  min-width: 152px;
-}
-
-.library-folder__menu:focus {
-  outline: none;
-}
-
 .library-sidebar__spacer {
   min-height: 12px;
   flex: 1;
@@ -1106,20 +1094,7 @@ body[data-carrying] .tile {
   color: var(--text);
 }
 
-/* After a right-click the menu itself holds focus; it is not a control and shows no ring. */
-.tile__menu:focus {
-  outline: none;
-}
-
-.tile__menu {
-  position: fixed;
-  z-index: 220;
-  min-width: var(--library-menu-width);
-}
-
 /* menus and dialogs on the start page */
-
-/* Menus here match the editor's (menu.css): same rounding, padding and glass edge. */
 
 /* unfinished destination, kept quiet */
 

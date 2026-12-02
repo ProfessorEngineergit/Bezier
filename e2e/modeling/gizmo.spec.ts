@@ -29,7 +29,7 @@ async function selectEdge(page: import('@playwright/test').Page) {
 /** Opens the operation menu and picks an option. The pill shows the mode; it does not toggle. */
 async function choose(page: import('@playwright/test').Page, option: 'Fillet' | 'Chamfer') {
   await page.locator('.edge-gizmo__kind').click();
-  await page.locator('.edge-gizmo__menu-item', { hasText: option }).click();
+  await page.getByRole('menuitemradio', { name: option, exact: true }).click();
 }
 
 test('selecting an edge raises the gizmo, defaulting to Fillet', async ({ page }) => {
@@ -126,7 +126,7 @@ test('the menu closes without committing anything', async ({ page }) => {
 
   // Choosing Chamfer sets what the next commit will be; it must not create a feature by itself.
   await choose(page, 'Chamfer');
-  await expect(page.locator('.edge-gizmo__menu')).toHaveCount(0);
+  await expect(page.getByRole('menu', { name: 'Chamfer/Fillet' })).toHaveCount(0);
 
   await openItems(page);
   await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);

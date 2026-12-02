@@ -50,7 +50,7 @@ export function Inspector(props: Props) {
             className={small}
             disabled={!under}
             onClick={() => onChange((m) => splitClip(m, time))}
-            title={under ? undefined : 'Move the playhead into this clip first'}
+            data-tip={under ? undefined : 'Move the playhead into this clip first'}
             type="button"
           >
             <Icon name="split" /> Split at playhead <Key>C</Key>
@@ -72,7 +72,7 @@ export function Inspector(props: Props) {
               onChange((m) => deleteClip(m, selection.index));
               onSelect(null);
             }}
-            title={clips.length < 2 ? 'The lesson has to play something' : undefined}
+            data-tip={clips.length < 2 ? 'The lesson has to play something' : undefined}
             type="button"
           >
             <Icon name="trash" /> Delete clip <Key>⌫</Key>
@@ -129,7 +129,7 @@ export function Inspector(props: Props) {
               onChange((m) => removeChapter(m, chapter.index));
               onSelect(null);
             }}
-            title={
+            data-tip={
               chapter.index === 0
                 ? 'The first chapter is the model the lesson starts from'
                 : undefined

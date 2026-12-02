@@ -59,7 +59,7 @@ export function EditChapters({ manifest, chapters, current, time, onSeek, onChan
               className="lessons-button lessons-button--quiet lessons-button--icon lessons-button--small"
               disabled={!canRemoveChapter(manifest, chapter.index)}
               onClick={() => onChange((m) => removeChapter(m, chapter.index))}
-              title={
+              data-tip={
                 chapter.index === 0
                   ? 'The first chapter is the model the lesson starts from'
                   : 'Remove this chapter'

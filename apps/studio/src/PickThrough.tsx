@@ -10,8 +10,8 @@
 import type { BodySummary, StableRef } from '@bezier/core';
 import { formatRef } from '@bezier/core';
 import type { Viewport } from '@bezier/renderer';
+import { Menu } from '@bezier/ui/system';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import './menu.css';
 
 /** How far the pointer may travel between press and release and still be a click. */
 const CLICK_SLOP_PX = 4;
@@ -72,43 +72,28 @@ export function PickThrough({ canvasRef, sceneRef, bodies, onSelectBody }: Props
     };
   }, [canvasRef, sceneRef]);
 
-  useEffect(() => {
-    if (open === null) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(null);
-    };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
-
   if (open === null) return null;
   const done = () => {
     sceneRef.current?.setHighlighted([]);
     setOpen(null);
   };
   return (
-    <div className="pick-through" style={{ left: open.x, top: open.y }}>
-      <button aria-label="Close menu" className="menu__scrim" onClick={done} type="button" />
-      <div aria-label="Select through this point" className="menu" role="menu">
-        <div className="menu__heading">Select through this point</div>
-        {open.bodies.map((body, index) => (
-          <button
-            className="menu__item"
-            key={body.key}
-            onClick={() => {
-              done();
-              onSelectBody(body.faces[0] ?? null, false);
-            }}
-            onFocus={() => sceneRef.current?.setHighlighted(body.faces)}
-            onMouseEnter={() => sceneRef.current?.setHighlighted(body.faces)}
-            role="menuitem"
-            type="button"
-          >
-            {body.label}
-            {index === 0 ? <span className="menu__hint">nearest</span> : null}
-          </button>
-        ))}
-      </div>
-    </div>
+    <Menu
+      anchor={{ x: open.x, y: open.y }}
+      groups={[
+        {
+          label: 'Select through this point',
+          items: open.bodies.map((body, index) => ({
+            id: body.key,
+            label: body.label,
+            shortcut: index === 0 ? 'nearest' : undefined,
+            onFocus: () => sceneRef.current?.setHighlighted(body.faces),
+            run: () => onSelectBody(body.faces[0] ?? null, false),
+          })),
+        },
+      ]}
+      label="Select through this point"
+      onClose={done}
+    />
   );
 }

@@ -135,7 +135,7 @@ test('the filter says what it shows and narrows the list', async ({ page }) => {
   const filter = panel(page).getByRole('button', { name: /^Show:/ });
   await expect(filter).toHaveAccessibleName('Show: All items');
   await filter.click();
-  await page.getByRole('menuitemcheckbox', { name: 'Sketches' }).click();
+  await page.getByRole('menuitemradio', { name: 'Sketches' }).click();
   await expect(filter).toHaveAccessibleName('Show: Sketches');
   await expect(panel(page).locator('.tree-row[data-kind="body"]')).toHaveCount(0);
   await expect(panel(page).getByRole('searchbox')).toHaveAttribute('placeholder', 'Find a sketch');

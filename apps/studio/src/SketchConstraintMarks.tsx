@@ -123,7 +123,7 @@ export function SketchConstraintMarks({
                 aria-label={`Change ${uncapitalise(mark.title)}`}
                 onClick={() => setEditing(mark.id)}
                 onPointerDown={(event) => event.stopPropagation()}
-                title={`${mark.title}. Click to change.`}
+                data-tip={`${mark.title}. Click to change.`}
                 type="button"
               >
                 {edit.noun === 'angle' ? `∠ ${round(edit.value)}°` : `${round(edit.value)}×`}
@@ -148,7 +148,7 @@ export function SketchConstraintMarks({
             onClick={() => onRemove(mark.id)}
             onPointerDown={(event) => event.stopPropagation()}
             ref={bind(mark.id)}
-            title={`${mark.title}. Click to remove.`}
+            data-tip={`${mark.title}. Click to remove.`}
             type="button"
           >
             {mark.glyph}

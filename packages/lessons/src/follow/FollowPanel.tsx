@@ -138,7 +138,7 @@ export function FollowPanel() {
             aria-pressed={pip.size === 'large'}
             className="lessons-button lessons-button--quiet lessons-button--icon lessons-button--small"
             onClick={pip.toggleSize}
-            title={
+            data-tip={
               pip.size === 'small'
                 ? 'Give the video the room (V)'
                 : 'Give the room back to the editor (V)'

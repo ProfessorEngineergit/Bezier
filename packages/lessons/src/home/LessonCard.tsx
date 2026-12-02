@@ -91,7 +91,7 @@ export function LessonCard({
 
       <div className="tile__foot">
         <span className="tile__text">
-          <span className="lessons-tile__name" title={lesson.title}>
+          <span className="lessons-tile__name" data-tip={lesson.title}>
             {lesson.title}
           </span>
           <span className="tile__when">

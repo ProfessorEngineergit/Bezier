@@ -79,7 +79,7 @@ export function StudyBrowser({
                         <button
                           aria-label={`Delete ${titleOf(placement)}`}
                           onClick={() => sim.removePlacement(placement.id)}
-                          title="Delete"
+                          data-tip="Delete"
                           type="button"
                         >
                           <DeleteIcon />

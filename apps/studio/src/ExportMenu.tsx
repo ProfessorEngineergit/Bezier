@@ -133,6 +133,7 @@ export function ExportMenu({
     },
     {
       label: 'Mesh for STL and 3MF',
+      radio: true,
       items: (Object.keys(MESH_QUALITIES) as MeshQuality[]).map((key) => ({
         id: `quality:${key}`,
         label: MESH_QUALITIES[key].label,
@@ -155,6 +156,31 @@ export function ExportMenu({
       groups={groups}
       label="Export"
       minWidth={320}
+      onClose={onClose}
+      trigger={anchor}
+    />
+  );
+}
+
+/** Export on a shared project whose link does not allow it: the same menu, saying why. */
+export function ExportRefused({ anchor, onClose }: { anchor: HTMLElement; onClose: () => void }) {
+  return (
+    <Menu
+      anchor={anchor.getBoundingClientRect()}
+      groups={[
+        {
+          items: [
+            {
+              id: 'refused',
+              label: 'Exporting is off',
+              note: 'Whoever shared this project has not allowed exporting it.',
+              disabled: 'Whoever shared this project has not allowed exporting it.',
+              run: () => {},
+            },
+          ],
+        },
+      ]}
+      label="Export"
       onClose={onClose}
       trigger={anchor}
     />

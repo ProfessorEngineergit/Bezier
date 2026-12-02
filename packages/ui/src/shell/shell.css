@@ -60,7 +60,6 @@
 .rail__label,
 .popover,
 .dropzone__label,
-.menu,
 .items-panel,
 .history-panel,
 .inspection-panel,
@@ -70,7 +69,6 @@
 .dwg__error,
 .dwg__hint,
 .dwg__loading,
-.dwg-export__menu,
 .sim-bar,
 .sim-hint,
 .sim-inspector,
@@ -88,7 +86,6 @@
   .rail__label,
   .popover,
   .dropzone__label,
-  .menu,
   .items-panel,
   .history-panel,
   .inspection-panel,
@@ -98,7 +95,6 @@
   .dwg__error,
   .dwg__hint,
   .dwg__loading,
-  .dwg-export__menu,
   .sim-bar,
   .sim-hint,
   .sim-inspector,
@@ -1654,49 +1650,9 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   background: var(--control-hover);
 }
 
-.titlebar__workspaceButton > svg:first-child {
+.titlebar__workspaceButton > svg {
   width: 16px;
   height: 16px;
-}
-
-.titlebar__workspaceButton > svg:last-child {
-  color: var(--text-dim);
-}
-
-/* Two classes: menu.css loads later and its `.menu { position: relative }` would otherwise win and
-   push the menu out of the window. */
-.menu.titlebar__workspaceMenu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 40;
-  min-width: 280px;
-}
-
-.titlebar__workspaceItem .menu__itemLabel {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.titlebar__workspaceItem .menu__itemLabel svg {
-  width: 16px;
-  height: 16px;
-}
-
-.titlebar__workspaceItem[aria-checked="true"] {
-  background: var(--control-press);
-}
-
-.titlebar__workspaceItem small {
-  padding: 1px 5px;
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  color: var(--text-faint);
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  font-weight: 600;
 }
 
 /* Front leaf of the folder icon (Icons.tsx `FolderIcon`): flat when shut, tips forward from its

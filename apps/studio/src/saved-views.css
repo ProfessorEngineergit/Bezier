@@ -1,0 +1,28 @@
+/* Saved camera views, in the quick settings below the standard ones. */
+.saved-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pad-xs);
+  margin-top: var(--pad-sm);
+}
+
+.saved-views__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.saved-views__remove {
+  padding: 0 6px;
+  color: var(--text-faint);
+}
+
+.saved-views__save {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--pad-xs);
+}
+
+.saved-views__save input {
+  flex: 1;
+  min-width: 0;
+}

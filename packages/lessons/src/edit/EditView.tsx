@@ -146,7 +146,7 @@ function Editing({ lesson }: { lesson: StoredLesson }) {
             className="lessons-button lessons-button--quiet lessons-button--icon lessons-button--small"
             disabled={!canUndo}
             onClick={undo}
-            title={isMac() ? 'Undo (⌘Z)' : 'Undo (Ctrl+Z)'}
+            data-tip={isMac() ? 'Undo (⌘Z)' : 'Undo (Ctrl+Z)'}
             type="button"
           >
             <Icon name="undo" />
@@ -156,7 +156,7 @@ function Editing({ lesson }: { lesson: StoredLesson }) {
             className="lessons-button lessons-button--quiet lessons-button--icon lessons-button--small"
             disabled={!canRedo}
             onClick={redo}
-            title={isMac() ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl+Shift+Z)'}
+            data-tip={isMac() ? 'Redo (⇧⌘Z)' : 'Redo (Ctrl+Shift+Z)'}
             type="button"
           >
             <Icon name="redo" />
@@ -239,7 +239,7 @@ function Editing({ lesson }: { lesson: StoredLesson }) {
             aria-pressed={skipCuts}
             className="lessons-button lessons-button--quiet lessons-button--small"
             onClick={() => setSkipCuts((on) => !on)}
-            title="Play it as the learner will see it, skipping the stretches you cut"
+            data-tip="Play it as the learner will see it, skipping the stretches you cut"
             type="button"
           >
             <Icon name="scissors" /> Play with cuts
@@ -247,7 +247,7 @@ function Editing({ lesson }: { lesson: StoredLesson }) {
           <button
             className="lessons-button lessons-button--quiet lessons-button--small"
             onClick={() => change((m) => splitClip(m, time))}
-            title="Split the clip at the playhead (C)"
+            data-tip="Split the clip at the playhead (C)"
             type="button"
           >
             <Icon name="split" /> Split
@@ -255,7 +255,7 @@ function Editing({ lesson }: { lesson: StoredLesson }) {
           <button
             className="lessons-button lessons-button--quiet lessons-button--small"
             onClick={() => change((m) => addChapterAt(m, time, `Chapter at ${clock(time)}`))}
-            title="Add a chapter at the playhead (M)"
+            data-tip="Add a chapter at the playhead (M)"
             type="button"
           >
             <Icon name="flag" /> Chapter

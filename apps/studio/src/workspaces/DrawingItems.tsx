@@ -58,7 +58,7 @@ export function DrawingItems({
           <button
             type="button"
             aria-label="Add sheet from Items"
-            title="New blank sheet"
+            data-tip="New blank sheet"
             onClick={book.add}
             disabled={!book.ready}
           >

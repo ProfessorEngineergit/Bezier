@@ -77,7 +77,7 @@ async function roundEdge(
   await expect(page.locator('.edge-gizmo__bar')).toBeVisible();
   if (kind === 'Chamfer') {
     await page.locator('.edge-gizmo__kind').click();
-    await page.locator('.edge-gizmo__menu-item', { hasText: 'Chamfer' }).click();
+    await page.getByRole('menuitemradio', { name: 'Chamfer', exact: true }).click();
   }
   await page.locator('.edge-gizmo__value').click();
   const field = page.locator('.edge-gizmo__value--input');

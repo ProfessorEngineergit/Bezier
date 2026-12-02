@@ -144,7 +144,7 @@ function More({ children }: { children: ReactNode }) {
         aria-label="More settings"
         className="param-more__button"
         onClick={() => setOpen((was) => !was)}
-        title="More settings"
+        data-tip="More settings"
         type="button"
       >
         <BrandIcon name="param-more" />
@@ -445,7 +445,7 @@ function NumberField({
         onPointerDown={startScrub}
         onPointerMove={moveScrub}
         onPointerUp={endScrub}
-        title="Drag to change"
+        data-tip="Drag to change"
       >
         <BrandIcon name={paramIcon(control)} />
       </span>
@@ -519,7 +519,7 @@ function ReferenceList({ control, nameOf, onChange, onPickGeometry }: ReferenceL
       ) : (
         <ul>
           {control.value.map((ref) => (
-            <li key={formatRef(ref)} title={formatRef(ref)}>
+            <li key={formatRef(ref)} data-tip={formatRef(ref)}>
               <span>{refLabel(ref, nameOf)}</span>
               <button
                 aria-label={`Remove ${refLabel(ref, nameOf)}`}

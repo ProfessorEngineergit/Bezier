@@ -7,7 +7,6 @@
 
 import { previewLink } from '@bezier/sync';
 import { CommentIcon, ExportIcon } from '@bezier/ui';
-import { Button } from '@bezier/ui/system';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishLoading } from '../boot-loader.js';
 import { useCollab } from '../collab/CollabProvider.js';
@@ -15,7 +14,7 @@ import { CommentsPanel } from '../collab/Comments.js';
 import { onLink, takeShared } from '../collab/IncomingLink.js';
 import { useCollabProject } from '../collab/use-collab-project.js';
 import { useComments } from '../collab/use-comments.js';
-import { ExportMenu } from '../ExportMenu.js';
+import { ExportMenu, ExportRefused } from '../ExportMenu.js';
 import { Session, type SessionDeps, type SessionView } from '../session.js';
 import { bootOnce } from '../use-bootstrap.js';
 import { useExport } from '../use-export.js';
@@ -248,13 +247,8 @@ export function ViewerApp() {
                   selectedKeys={[]}
                 />
               )}
-              {exportOpen && !mayExport && (
-                <div className="menu__anchor menu__anchor--right">
-                  <div className="menu export-refused" role="status">
-                    <p>Whoever shared this project has not allowed exporting it.</p>
-                    <Button onClick={() => setExportOpen(false)}>Close</Button>
-                  </div>
-                </div>
+              {exportOpen && !mayExport && exportButton.current !== null && (
+                <ExportRefused anchor={exportButton.current} onClose={() => setExportOpen(false)} />
               )}
             </span>
           )}

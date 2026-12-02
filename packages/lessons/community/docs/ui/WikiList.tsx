@@ -51,7 +51,7 @@ export function WikiList({ compact }: { compact: boolean }) {
             type="search"
             value={query}
           />
-          <kbd title="From anywhere in Bezier">⌘K</kbd>
+          <kbd data-tip="From anywhere in Bezier">⌘K</kbd>
         </label>
         {wiki.editable && (
           <button className="wiki-button" onClick={() => wiki.write()} type="button">

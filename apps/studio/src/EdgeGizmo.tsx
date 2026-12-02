@@ -15,6 +15,7 @@
 /// <reference lib="dom" />
 
 import type { EdgeFrame } from '@bezier/renderer';
+import { Dropdown } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { px, setAttr, setStyle } from './dom-writes.js';
 import { GizmoArrow } from './GizmoArrow.js';
@@ -87,7 +88,6 @@ export function EdgeGizmo({
   const barElRef = useRef<HTMLDivElement | null>(null);
   const [kind, setKind] = useState<EdgeOp>(initialKind);
   const [size, setSize] = useState(initialSize);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   /** Set on handle press. `from` is the signed offset the drag started at. */
@@ -130,7 +130,6 @@ export function EdgeGizmo({
     onStart: () => {
       drag.current = null;
       setDragging(false);
-      setMenuOpen(false);
     },
     onPreview: (value) => {
       setSize(value);
@@ -296,16 +295,13 @@ export function EdgeGizmo({
   // Escape cancels without committing.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // An open menu takes Escape first (the system's layers); this only sees what is left.
       if (event.key !== 'Escape') return;
-      if (menuOpen) {
-        setMenuOpen(false);
-        return;
-      }
       onDismiss?.();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen, onDismiss]);
+  }, [onDismiss]);
 
   const label = kind === 'fillet' ? `R${trim(size)}` : trim(size);
 
@@ -338,7 +334,6 @@ export function EdgeGizmo({
           // size a previous drag left behind.
           lastSize.current = size;
           setDragging(true);
-          setMenuOpen(false);
           event.preventDefault();
         }}
         ref={handleElRef}
@@ -348,50 +343,26 @@ export function EdgeGizmo({
       </button>
 
       <div className="edge-gizmo__bar" ref={barElRef}>
-        <div className="edge-gizmo__kind-wrap">
-          <button
-            className="edge-gizmo__kind"
-            disabled={lockKind}
-            onClick={() => setMenuOpen((open) => !open)}
-            type="button"
-          >
-            {kind === 'fillet' ? 'Fillet' : 'Chamfer'}
-            <span aria-hidden="true" className="edge-gizmo__chevron">
-              ⌄
-            </span>
-          </button>
-
-          {menuOpen && (
-            <div
-              className="edge-gizmo__menu"
-              // Near the foot of the window it opens upward, or its choices are out of reach.
-              ref={(menu) => {
-                if (menu !== null && menu.getBoundingClientRect().bottom > window.innerHeight)
-                  menu.dataset.up = '';
-              }}
-              role="menu"
-            >
-              <p className="edge-gizmo__menu-title">Chamfer/Fillet</p>
-              {(['fillet', 'chamfer'] as const).map((option) => (
-                <button
-                  className="edge-gizmo__menu-item"
-                  key={option}
-                  onClick={() => {
-                    setKind(option);
-                    setMenuOpen(false);
-                    if (size > 0) onPreview?.(option, size);
-                  }}
-                  role="menuitemradio"
-                  aria-checked={kind === option}
-                  type="button"
-                >
-                  <span className="edge-gizmo__tick">{kind === option ? '✓' : ''}</span>
-                  {option === 'fillet' ? 'Fillet' : 'Chamfer'}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <Dropdown
+          className="edge-gizmo__kind"
+          disabled={lockKind}
+          face={
+            <>
+              {kind === 'fillet' ? 'Fillet' : 'Chamfer'}
+              <span className="bz-chevron" data-open="" />
+            </>
+          }
+          label="Chamfer/Fillet"
+          onChange={(option) => {
+            setKind(option);
+            if (size > 0) onPreview?.(option, size);
+          }}
+          options={[
+            { value: 'fillet', label: 'Fillet' },
+            { value: 'chamfer', label: 'Chamfer' },
+          ]}
+          value={kind}
+        />
 
         {number.editing ? (
           <input

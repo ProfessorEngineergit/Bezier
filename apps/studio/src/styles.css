@@ -379,76 +379,9 @@ body {
   letter-spacing: 0;
 }
 
-/* The filter, styled as a raised control. */
+/* The filter: the system's dropdown, on the panel's inset. */
 .items-panel__filter-wrap {
-  position: relative;
-  margin: 0 var(--pad) var(--pad-sm);
-}
-
-.items-panel__filter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0 var(--pad-sm);
-  height: 28px;
-  border: none;
-  border-radius: var(--radius-control);
-  background: var(--panel-control);
-  color: var(--text);
-  font: var(--text-size-sm) / 1 var(--font);
-}
-
-.items-panel__filter:hover {
-  background: var(--control-hover);
-}
-
-/*
- * The "⌄" glyph sits on the baseline and hangs below the button's middle; lifted to the optical
- * centre, since nothing else in the row has a descender to align with.
- */
-.items-panel__chevron {
-  display: block;
-  color: var(--text-dim);
-  line-height: 1;
-  transform: translateY(-0.18em);
-}
-
-.items-panel__menu {
-  position: absolute;
-  top: calc(100% + var(--pad-xs));
-  right: 0;
-  left: 0;
-  z-index: 5;
-  padding: var(--pad-xs);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-control);
-  background: var(--surface-popover, var(--panel-control));
-  box-shadow: var(--shadow-popover);
-}
-
-.items-panel__menu-item {
-  display: flex;
-  gap: var(--pad-xs);
-  align-items: center;
-  width: 100%;
-  padding: var(--pad-xs) var(--pad-sm);
-  border: none;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--text);
-  font: var(--text-size-sm) / 1 var(--font);
-  text-align: left;
-}
-
-.items-panel__menu-item:hover {
-  background: var(--control-hover);
-}
-
-/* A fixed column for the tick, so labels line up whether ticked or not. */
-.items-panel__tick {
-  width: 1em;
-  color: var(--text-dim);
+  margin-bottom: var(--grid-row-gap);
 }
 
 .items-panel__body {
@@ -696,10 +629,6 @@ body {
   align-items: center;
 }
 
-.edge-gizmo__kind-wrap {
-  position: relative;
-}
-
 .edge-gizmo__kind {
   display: flex;
   gap: 2px;
@@ -712,9 +641,10 @@ body {
   color: var(--gizmo-text);
   font: 600 var(--text-size-sm) / 1 var(--font);
   box-shadow: none;
+  cursor: default;
 }
 
-.edge-gizmo__chevron {
+.edge-gizmo__kind .bz-chevron {
   color: var(--gizmo-text-dim);
 }
 
@@ -995,53 +925,6 @@ span.sketch-dimension__value {
 .sketch-dimension__unit {
   font-size: var(--text-size-badge);
   font-weight: 600;
-}
-
-/* The operation menu, opened from the pill. */
-.edge-gizmo__menu {
-  position: absolute;
-  top: calc(100% + var(--pad-xs));
-  left: 0;
-  z-index: 1;
-  min-width: 148px;
-  padding: var(--pad-xs);
-  border-radius: var(--radius-lg);
-  background: var(--surface-popover);
-  box-shadow: var(--gizmo-edge);
-}
-
-.edge-gizmo__menu[data-up] {
-  top: auto;
-  bottom: calc(100% + var(--pad-xs));
-}
-
-.edge-gizmo__menu-title {
-  padding: var(--pad-xs) var(--pad-sm);
-  color: var(--text-faint);
-  font-size: var(--text-size-sm);
-}
-
-.edge-gizmo__menu-item {
-  display: flex;
-  gap: var(--pad-xs);
-  align-items: center;
-  width: 100%;
-  padding: var(--pad-xs) var(--pad-sm);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text);
-  font: var(--text-size) / 1.4 var(--font);
-  text-align: left;
-}
-
-.edge-gizmo__menu-item:hover {
-  background: var(--surface-control);
-}
-
-.edge-gizmo__tick {
-  width: 1em;
-  color: var(--text);
 }
 
 /*

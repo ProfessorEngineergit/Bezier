@@ -241,7 +241,7 @@ export function FirstRunFilm() {
           className="film__skip"
           disabled={playing.first}
           onClick={() => close(true)}
-          title={playing.first ? 'Skipping opens once you have seen it' : 'Skip the film'}
+          data-tip={playing.first ? 'Skipping opens once you have seen it' : 'Skip the film'}
           type="button"
         >
           Skip

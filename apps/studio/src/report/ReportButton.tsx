@@ -63,7 +63,7 @@ export function ReportButton({
       aria-label="Report a problem"
       className={className ?? 'titlebar__report'}
       onClick={() => openReport()}
-      title={`Report a problem (${shortcutLabel('Shift+Cmd+R')})`}
+      data-tip={`Report a problem (${shortcutLabel('Shift+Cmd+R')})`}
       type="button"
     >
       {MARK}

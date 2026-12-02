@@ -278,7 +278,7 @@ export function ReportWindow({
                 className="image-panel__action"
                 disabled={taking}
                 onClick={() => void take()}
-                title="The window stays open: change the view, then take the picture again"
+                data-tip="The window stays open: change the view, then take the picture again"
                 type="button"
               >
                 {taking ? 'Taking…' : 'Take it again'}
@@ -428,7 +428,7 @@ export function ReportWindow({
                   .then(() => setNote('The whole process log is copied.'))
                   .catch(() => setNote('Could not copy.'));
               }}
-              title="Everything done in this session, to read or keep; nothing is sent"
+              data-tip="Everything done in this session, to read or keep; nothing is sent"
               type="button"
             >
               Copy process log

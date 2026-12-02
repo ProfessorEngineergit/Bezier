@@ -85,7 +85,7 @@ export function RecordingBar({ session }: { session: RecordingSession }) {
                   lessons.complain(problem, 'The checkpoint could not be taken.', 'editor'),
                 )
             }
-            title="Keep the model as it is now, as a chapter"
+            data-tip="Keep the model as it is now, as a chapter"
             type="button"
           >
             <Icon name="checkpoint" />

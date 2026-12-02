@@ -167,7 +167,7 @@ export const MODELING: Record<string, State> = {
   'fillet-menu': async (page) => {
     await roundedEdge(page);
     await page.locator('.edge-gizmo__kind').click();
-    const chamfer = page.locator('.edge-gizmo__menu-item').filter({ hasText: 'Chamfer' });
+    const chamfer = page.getByRole('menuitemradio', { name: 'Chamfer', exact: true });
     await expect(chamfer).toBeVisible();
     await rest(page);
     return { points: [chamfer], whole: true };

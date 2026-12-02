@@ -304,7 +304,7 @@ function Card({
             aria-label="Fold away"
             className="nib-island__icon"
             onClick={onFold}
-            title="Fold away (Esc). It stays up here, a click away."
+            data-tip="Fold away (Esc). It stays up here, a click away."
             type="button"
           >
             <svg aria-hidden="true" height="10" viewBox="0 0 10 10" width="10">
@@ -324,7 +324,7 @@ function Card({
             aria-label={card.close}
             className="nib-island__icon"
             onClick={onClose}
-            title={card.close}
+            data-tip={card.close}
             type="button"
           >
             <svg aria-hidden="true" height="10" viewBox="0 0 10 10" width="10">

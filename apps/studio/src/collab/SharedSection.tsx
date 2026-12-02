@@ -36,7 +36,7 @@ export function SharedSection({
         <button
           aria-label="Open a shared link"
           onClick={() => setPasting((p) => !p)}
-          title="Open a shared link"
+          data-tip="Open a shared link"
           type="button"
         >
           <ImportIcon />

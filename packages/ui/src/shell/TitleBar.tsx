@@ -5,6 +5,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { ExportIcon, HomeIcon } from '../icons/Icons.js';
+import { Menu } from '../system/parts/Menu.js';
 import { NotificationCenter } from './NotificationCenter.js';
 import { useNotificationFeed } from './notification-feed.js';
 import { PerformanceGraph } from './PerformanceGraph.js';
@@ -184,7 +185,7 @@ function ProjectName({ name, onRename }: ProjectNameProps) {
         setDraft(name);
         setEditing(true);
       }}
-      title="Rename"
+      data-tip="Rename"
       type="button"
     >
       {name}
@@ -204,8 +205,8 @@ export interface WorkspaceMode {
 }
 
 /**
- * Switches between workspaces (Design, Simulation, ...) at the start of the bar, as in Fusion.
- * Workspaces not built yet are listed as disabled rather than hidden.
+ * Switches between workspaces (Modeling, Simulation, ...) at the start of the bar, on the system's
+ * menu. Workspaces not built yet are listed as disabled rather than hidden.
  */
 function WorkspaceSwitcher({
   modes,
@@ -216,89 +217,54 @@ function WorkspaceSwitcher({
   current: string;
   onChange: ((id: string) => void) | undefined;
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<{ keyboard: boolean } | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const active = modes.find((mode) => mode.id === current) ?? (modes[0] as WorkspaceMode);
 
-  useEffect(() => {
-    if (!open) return;
-    root.current
-      ?.querySelector<HTMLButtonElement>('[role="menuitemradio"]:not(:disabled)')
-      ?.focus();
-    const dismiss = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      event.preventDefault();
-      const items = [
-        ...(root.current?.querySelectorAll<HTMLButtonElement>(
-          '[role="menuitemradio"]:not(:disabled)',
-        ) ?? []),
-      ];
-      const at = items.indexOf(document.activeElement as HTMLButtonElement);
-      const next = (at + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
-      items[next]?.focus();
-    };
-    window.addEventListener('pointerdown', dismiss);
-    window.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('pointerdown', dismiss);
-      window.removeEventListener('keydown', key);
-    };
-  }, [open]);
-
   return (
-    <div className="titlebar__workspace" ref={root}>
+    <div className="titlebar__workspace">
       <button
-        aria-expanded={open}
+        aria-expanded={open !== null}
         aria-haspopup="menu"
         aria-label={`Workspace: ${active.label}`}
         className="titlebar__workspaceButton"
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => setOpen(open === null ? { keyboard: event.detail === 0 } : null)}
+        onPointerDown={(event) => {
+          // A press on the open switcher closes it, rather than closing and opening again.
+          if (open !== null) event.stopPropagation();
+        }}
+        ref={button}
         type="button"
       >
         {active.icon}
         <span>{active.label}</span>
-        <svg aria-hidden="true" height="10" viewBox="0 0 10 10" width="10">
-          <path
-            d="M2.5 4 5 6.5 7.5 4"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeWidth="1.4"
-          />
-        </svg>
+        <span className="bz-chevron" data-open="" />
       </button>
-      {open && (
-        <div
-          aria-label="Workspaces"
-          className="menu menu--wide titlebar__workspaceMenu"
-          role="menu"
-        >
-          {modes.map((mode) => (
-            <button
-              aria-checked={mode.id === active.id}
-              className="menu__item menu__item--stacked titlebar__workspaceItem"
-              disabled={!mode.available}
-              key={mode.id}
-              onClick={() => {
-                setOpen(false);
-                if (mode.id !== active.id) onChange?.(mode.id);
-              }}
-              role="menuitemradio"
-              type="button"
-            >
-              <span className="menu__itemLabel">
-                {mode.icon}
-                {mode.label}
-                {!mode.available && <small>Soon</small>}
-              </span>
-              <span className="menu__itemNote">{mode.note}</span>
-            </button>
-          ))}
-        </div>
+      {open !== null && button.current !== null && (
+        <Menu
+          anchor={button.current.getBoundingClientRect()}
+          focusFirst={open.keyboard}
+          groups={[
+            {
+              radio: true,
+              items: modes.map((mode) => ({
+                id: mode.id,
+                label: mode.label,
+                note: mode.note,
+                icon: mode.icon,
+                checked: mode.id === active.id,
+                disabled: mode.available ? undefined : 'Not in Bezier yet.',
+                run: () => {
+                  if (mode.id !== active.id) onChange?.(mode.id);
+                },
+              })),
+            },
+          ]}
+          label="Workspaces"
+          minWidth={button.current.offsetWidth}
+          onClose={() => setOpen(null)}
+          trigger={button.current}
+        />
       )}
     </div>
   );

@@ -68,7 +68,7 @@ export function StudyBar({ sim }: { sim: SimulationHandle }) {
         value={sim.study.resolution}
       />
       {optimising && (
-        <div className="sim-range" title="Share of the material to keep">
+        <div className="sim-range" data-tip="Share of the material to keep">
           <Slider
             format={(v) => `${v} %`}
             label="Keep"
@@ -92,7 +92,7 @@ export function StudyBar({ sim }: { sim: SimulationHandle }) {
         <button
           className="sim-solve"
           onClick={sim.solve}
-          title={`Solve (${shortcutLabel('Cmd+↩')})`}
+          data-tip={`Solve (${shortcutLabel('Cmd+↩')})`}
           type="button"
         >
           <SolveIcon />

@@ -31,7 +31,7 @@ export function WikiPage({
           <button
             className="wiki-button"
             onClick={wiki.collapse}
-            title="Float the wiki over the app"
+            data-tip="Float the wiki over the app"
             type="button"
           >
             Collapse

@@ -6,7 +6,8 @@
  */
 
 import { MoreIcon, PartIcon } from '@bezier/ui';
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useMenu } from '@bezier/ui/system';
+import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from './boot.js';
 import { type CardDragHandlers, watchCardDrag } from './card-drag.js';
 import { useCollab } from './collab/CollabProvider.js';
@@ -49,14 +50,11 @@ export function DashboardCard({
 }: DashboardCardProps) {
   const collab = useCollab();
   const shared = isSharedId(doc.id);
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const menu = useMenu(`Actions for ${doc.name}`);
   const [editing, setEditing] = useState(false);
   /** What is in the name field, so the field can be as wide as its text. */
   const [draft, setDraft] = useState(doc.name);
-  /** Whether the menu was opened from the keyboard: only then does its first entry take the ring. */
-  const keyboardMenu = useRef(false);
   const card = useRef<HTMLDivElement | null>(null);
-  const menu = useRef<HTMLDivElement | null>(null);
   const more = useRef<HTMLButtonElement | null>(null);
   const field = useRef<HTMLInputElement | null>(null);
   /**
@@ -76,28 +74,49 @@ export function DashboardCard({
     field.current?.select();
   }, [editing, doc.name]);
 
-  useEffect(() => {
-    if (menuAt === null) return;
-    // Opened with the pointer, the menu itself takes focus: arrow keys work, and no entry is
-    // ringed before one is chosen.
-    if (keyboardMenu.current) menu.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    else menu.current?.focus();
-    const dismiss = (event: Event) => {
-      if (card.current?.contains(event.target as Node) === true) return;
-      setMenuAt(null);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMenuAt(null);
-      more.current?.focus();
-    };
-    window.addEventListener('pointerdown', dismiss);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('pointerdown', dismiss);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [menuAt]);
+  // The project's actions on the system's menu; the order and the red Delete come from
+  // `project-menu.ts`. An action that animates from the card starts from where the menu opened.
+  const openMenu = (event: {
+    clientX: number;
+    clientY: number;
+    currentTarget: Element;
+    detail?: number;
+    type?: string;
+  }) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    // From the keyboard there is no pointer: the button's middle.
+    const from =
+      event.clientX === 0 && event.clientY === 0
+        ? { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        : { x: event.clientX, y: event.clientY };
+    const items = projectMenu(isLessonProject(doc.id), collab.connected && !shared);
+    menu.open(event, [
+      {
+        items: items
+          .filter((item) => item.destructive !== true)
+          .map((item) => ({
+            id: item.action,
+            label: item.label,
+            run: () => act(item.action, from),
+          })),
+      },
+      {
+        items: items
+          .filter((item) => item.destructive === true)
+          .map((item) => ({
+            id: item.action,
+            label: item.label,
+            danger: true,
+            run: () => act(item.action, from),
+          })),
+      },
+    ]);
+  };
+  const act = (action: ProjectAction, from: { x: number; y: number }) => {
+    if (action === 'open') onOpen();
+    else if (action === 'rename') setEditing(true);
+    else onAction(action, from);
+  };
 
   const commit = (value: string) => {
     if (settled.current) return;
@@ -129,19 +148,18 @@ export function DashboardCard({
       onContextMenu={(event) => {
         event.preventDefault();
         if (editing) return;
-        keyboardMenu.current = false;
-        setMenuAt(menuPoint(event.clientX, event.clientY));
+        openMenu(event);
       }}
       // Not while renaming (a text-selection drag would pick up the card) and not from the card's
       // own controls. Touch keeps scrolling the page.
       onPointerDown={(event) => {
         if (editing || event.button !== 0 || event.pointerType === 'touch') return;
-        if ((event.target as HTMLElement).closest('.tile__more, .tile__menu, input') !== null) {
+        if ((event.target as HTMLElement).closest('.tile__more, input') !== null) {
           return;
         }
         const tile = card.current;
         if (tile === null) return;
-        setMenuAt(null);
+        menu.close();
         abandonDrag.current?.();
         abandonDrag.current = watchCardDrag(event.nativeEvent, tile, drag);
       }}
@@ -198,29 +216,24 @@ export function DashboardCard({
             <button
               className="tile__name"
               onClick={() => setEditing(true)}
-              title="Rename"
+              data-tip="Rename"
               type="button"
             >
               {doc.name}
             </button>
           )}
           {(when !== '' || shared) && (
-            <span className="tile__when" title={fullDate(doc.modifiedAt)}>
+            <span className="tile__when" data-tip={fullDate(doc.modifiedAt)}>
               {shared ? (when === '' ? 'Shared' : `Shared · ${when}`) : when}
             </span>
           )}
         </span>
         <button
-          aria-expanded={menuAt !== null}
+          aria-expanded={menu.isOpen}
           aria-haspopup="menu"
           aria-label="More options"
           className="tile__more"
-          onClick={(event) => {
-            const here = event.currentTarget.getBoundingClientRect();
-            // A click that came from Return or Space has no pointer position.
-            keyboardMenu.current = event.detail === 0;
-            setMenuAt(menuAt === null ? menuPoint(here.right - 184, here.bottom + 4) : null);
-          }}
+          onClick={(event) => (menu.isOpen ? menu.close() : openMenu(event))}
           ref={more}
           type="button"
         >
@@ -228,71 +241,13 @@ export function DashboardCard({
         </button>
       </div>
 
-      {menuAt !== null && (
-        <div
-          aria-label={`Actions for ${doc.name}`}
-          className="menu tile__menu"
-          onKeyDown={navigateMenu}
-          ref={menu}
-          role="menu"
-          style={{ left: menuAt.x, top: menuAt.y }}
-          tabIndex={-1}
-        >
-          {projectMenu(isLessonProject(doc.id), collab.connected && !shared).map((item) => (
-            <button
-              className="menu__item"
-              data-destructive={item.destructive === true ? '' : undefined}
-              key={item.action}
-              onClick={(event) => {
-                const bounds = event.currentTarget.getBoundingClientRect();
-                setMenuAt(null);
-                if (item.action === 'open') onOpen();
-                else if (item.action === 'rename') setEditing(true);
-                else
-                  onAction(item.action, {
-                    x: bounds.x + bounds.width / 2,
-                    y: bounds.y + bounds.height / 2,
-                  });
-              }}
-              role="menuitem"
-              type="button"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {menu.element}
     </div>
   );
 }
 
-function navigateMenu(event: ReactKeyboardEvent<HTMLDivElement>): void {
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-  event.preventDefault();
-  const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
-  const current = items.indexOf(document.activeElement as HTMLButtonElement);
-  const next =
-    event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? items.length - 1
-        : event.key === 'ArrowDown'
-          ? (current + 1) % items.length
-          : current < 0
-            ? items.length - 1
-            : (current - 1 + items.length) % items.length;
-  items[next]?.focus();
-}
-
 function projectPath(location: string): string {
   return location === 'Projects' ? location : `Projects / ${location}`;
-}
-
-function menuPoint(x: number, y: number): { x: number; y: number } {
-  return {
-    x: Math.max(8, Math.min(x, window.innerWidth - 196)),
-    y: Math.max(8, Math.min(y, window.innerHeight - 236)),
-  };
 }
 
 /** A short last-modified label: time for today, day and month this year, else with the year. */

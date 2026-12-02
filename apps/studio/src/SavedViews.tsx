@@ -7,7 +7,7 @@ import type { SavedView } from '@bezier/core';
 import { type MutableRefObject, useState } from 'react';
 import type { Session, SessionView } from './session.js';
 import type { ViewportHandle } from './Viewport.js';
-import './menu.css';
+import './saved-views.css';
 
 export type Run = (change: (session: Session) => Promise<SessionView>) => void;
 

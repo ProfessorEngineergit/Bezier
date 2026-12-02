@@ -780,7 +780,7 @@ export function VisualizeWorkspace({
                       onDragStart={(e) =>
                         e.dataTransfer.setData('application/bezier-material', m.name)
                       }
-                      title={`${m.finish} ${m.name}`}
+                      data-tip={`${m.finish} ${m.name}`}
                       type="button"
                     >
                       <span className="viz-ball" style={swatch(m, m.surface)} />

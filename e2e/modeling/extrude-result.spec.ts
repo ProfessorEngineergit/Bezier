@@ -60,9 +60,9 @@ test('a circle on a block pushed in cuts into it, by the distance or right throu
   await expect(result).toHaveAccessibleName('Extrude result: Add to body');
   await result.click();
   await expect(
-    page.getByRole('menu', { name: 'Extrude result' }).getByRole('menuitemcheckbox'),
+    page.getByRole('menu', { name: 'Extrude result' }).getByRole('menuitemradio'),
   ).toHaveText(['Add to body', 'Cut from body', 'Cut through all', 'New body']);
-  await page.getByRole('menuitemcheckbox', { name: 'Cut through all' }).click();
+  await page.getByRole('menuitemradio', { name: 'Cut through all' }).click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
   await expect(page.locator('.history-step')).toHaveText([

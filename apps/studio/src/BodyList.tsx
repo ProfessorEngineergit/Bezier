@@ -115,7 +115,7 @@ export function BodyList({
             }
             // Rename in place, like the history rows.
             onDoubleClick={() => setRenaming(body.key)}
-            title={body.hidden ? 'Hidden' : 'Select'}
+            data-tip={body.hidden ? 'Hidden' : 'Select'}
             type="button"
           >
             <span aria-hidden="true" className="items-row__icon">
@@ -132,7 +132,7 @@ export function BodyList({
                 if (event.altKey && onIsolate !== undefined) onIsolate(body.key);
                 else onToggleVisible(body.key, body.hidden);
               }}
-              title={`${body.hidden ? 'Show' : 'Hide'} (Alt-click: show only this)`}
+              data-tip={`${body.hidden ? 'Show' : 'Hide'} (Alt-click: show only this)`}
               type="button"
             >
               {body.hidden ? <EyeOffIcon /> : <EyeIcon />}
@@ -140,7 +140,7 @@ export function BodyList({
             <button
               aria-label={`Remove ${body.label}`}
               onClick={() => onRemove(body.key)}
-              title="Remove"
+              data-tip="Remove"
               type="button"
             >
               <DeleteIcon />
@@ -199,7 +199,7 @@ export function BodyList({
                   <button
                     aria-label={`${allHidden ? 'Show' : 'Hide'} folder ${name}`}
                     onClick={() => onFolderVisible(name, allHidden)}
-                    title={allHidden ? 'Show all' : 'Hide all'}
+                    data-tip={allHidden ? 'Show all' : 'Hide all'}
                     type="button"
                   >
                     {allHidden ? <EyeOffIcon /> : <EyeIcon />}

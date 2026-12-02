@@ -96,7 +96,7 @@ export function LessonCard({
         aria-label={`${saved === null ? 'Download' : 'Open'} ${entry.title}`}
         className="tile__face lessons-tile__face"
         onClick={act}
-        title={entry.description}
+        data-tip={entry.description}
         type="button"
       >
         <span className="lessons-poster lessons-poster--empty">
@@ -124,7 +124,7 @@ export function LessonCard({
 
       <div className="tile__foot">
         <span className="tile__text">
-          <span className="lessons-tile__name" title={entry.title}>
+          <span className="lessons-tile__name" data-tip={entry.title}>
             {entry.title}
           </span>
           <span className="tile__when">{kind}</span>

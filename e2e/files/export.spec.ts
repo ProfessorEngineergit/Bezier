@@ -80,8 +80,8 @@ test('the mesh fineness for STL and 3MF shows which is chosen, and the menu stay
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const menu = page.getByRole('menu', { name: 'Export' });
   await expect(menu).toContainText('Mesh for STL and 3MF');
-  const fine = menu.getByRole('menuitemcheckbox', { name: /^Fine/ });
-  const coarse = menu.getByRole('menuitemcheckbox', { name: /^Coarse/ });
+  const fine = menu.getByRole('menuitemradio', { name: /^Fine/ });
+  const coarse = menu.getByRole('menuitemradio', { name: /^Coarse/ });
   await fine.click();
   await expect(fine).toHaveAttribute('aria-checked', 'true');
   await expect(coarse).toHaveAttribute('aria-checked', 'false');

@@ -34,7 +34,7 @@ export function Controls({ playback, fullscreen, onFullscreen, onHelp, compact }
       aria-pressed={pressed}
       className="lessons-button lessons-button--quiet lessons-button--icon"
       onClick={onClick}
-      title={label}
+      data-tip={label}
       type="button"
     >
       <Icon name={icon} />

@@ -126,7 +126,7 @@ function Group({ group, side, activeId, onActivate, showLabels }: GroupProps) {
             className="rail__needed"
             role="status"
             aria-label={group.needed}
-            title={group.needed}
+            data-tip={group.needed}
           />
         )}
         {group.items.map((item) => (
@@ -201,7 +201,7 @@ function IconButton({ item, selected, onActivate }: IconProps) {
       data-opens-palette={item.opensPalette === true ? '' : undefined}
       disabled={item.disabled === true}
       onClick={() => onActivate(item.id)}
-      title={title}
+      data-tip={title}
       type="button"
     >
       <span aria-hidden="true">{item.icon}</span>

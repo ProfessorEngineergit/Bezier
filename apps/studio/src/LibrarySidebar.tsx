@@ -246,7 +246,7 @@ export function LibrarySidebar({
       <section aria-label="Folders" className="library-sidebar__section">
         <header>
           <span>Folders</span>
-          <button aria-label="New folder" onClick={onNewFolder} title="New folder" type="button">
+          <button aria-label="New folder" onClick={onNewFolder} data-tip="New folder" type="button">
             <FolderPlusIcon />
           </button>
         </header>

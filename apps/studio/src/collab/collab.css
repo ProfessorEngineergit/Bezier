@@ -345,7 +345,6 @@
   max-height: min(560px, 70vh);
   padding: 14px;
   overflow: auto;
-  border-radius: var(--radius-lg);
   font: var(--text-size-sm) / 1.4 var(--font);
 }
 

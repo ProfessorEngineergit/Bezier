@@ -580,6 +580,7 @@ export function ItemsList({
         trail={
           onFilter === undefined ? undefined : (
             <button
+              aria-expanded={filterMenu !== null}
               aria-haspopup="menu"
               aria-label={`Show: ${FILTER_LABELS[filter]}`}
               className="bz-icon-button items-list__filter"
@@ -612,6 +613,7 @@ export function ItemsList({
           anchor={filterMenu}
           groups={[
             {
+              radio: true,
               items: (['all', 'bodies', 'sketches'] as const).map((id) => ({
                 id,
                 label: FILTER_LABELS[id],

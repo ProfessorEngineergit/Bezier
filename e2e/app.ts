@@ -262,6 +262,6 @@ export async function choose(dropdown: Locator, option: string | RegExp): Promis
     .page()
     .getByRole('menu')
     .last()
-    .getByRole('menuitemcheckbox', { name: option, exact: typeof option === 'string' })
+    .getByRole('menuitemradio', { name: option, exact: typeof option === 'string' })
     .click();
 }

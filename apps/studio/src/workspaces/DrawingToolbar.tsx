@@ -1,6 +1,7 @@
 /** Drawing tools and a visible sheet creation action on a shared top alignment. */
 
-import type { ReactNode } from 'react';
+import { Menu } from '@bezier/ui/system';
+import { type ReactNode, useRef } from 'react';
 
 interface Props {
   /** Drawing sheets or physics drawings, first in the bar (`PhysicsDesk.tsx`). */
@@ -59,6 +60,7 @@ export function DrawingToolbar({
   kindToggle,
   physics = false,
 }: Props) {
+  const exportButton = useRef<HTMLButtonElement>(null);
   return (
     <div className="dwg-top-tools">
       <div aria-label="Drawing tools" className="dwg-toolbar" role="toolbar">
@@ -69,7 +71,7 @@ export function DrawingToolbar({
               aria-label="Dimension"
               aria-pressed={dimensioning}
               onClick={toggleDimension}
-              title="Dimension (D)"
+              data-tip="Dimension (D)"
               type="button"
             >
               <svg aria-hidden="true" {...ICON}>
@@ -86,7 +88,7 @@ export function DrawingToolbar({
                 setSection((s) => (s === null ? 0.5 : null));
                 invalidate();
               }}
-              title="Section view A–A"
+              data-tip="Section view A–A"
               type="button"
             >
               <svg aria-hidden="true" {...ICON}>
@@ -100,7 +102,7 @@ export function DrawingToolbar({
               aria-pressed={detailOn}
               disabled={!hasViews}
               onClick={toggleDetail}
-              title="Detail view B"
+              data-tip="Detail view B"
               type="button"
             >
               <svg aria-hidden="true" {...ICON}>
@@ -115,7 +117,7 @@ export function DrawingToolbar({
           <button
             aria-label="Zoom out"
             onClick={() => zoomBy(0.8)}
-            title="Zoom out (−)"
+            data-tip="Zoom out (−)"
             type="button"
           >
             −
@@ -124,7 +126,7 @@ export function DrawingToolbar({
             aria-label="Fit sheet"
             className="dwg-zoom"
             onClick={fit}
-            title="Fit sheet (F)"
+            data-tip="Fit sheet (F)"
             type="button"
           >
             {percent}%
@@ -132,7 +134,7 @@ export function DrawingToolbar({
           <button
             aria-label="Zoom in"
             onClick={() => zoomBy(1.25)}
-            title="Zoom in (+)"
+            data-tip="Zoom in (+)"
             type="button"
           >
             +
@@ -143,7 +145,7 @@ export function DrawingToolbar({
             <>
               <button
                 aria-label="Add sheet"
-                title="New blank sheet · choose its items separately"
+                data-tip="New blank sheet · choose its items separately"
                 onClick={addSheet}
                 type="button"
               >
@@ -153,7 +155,7 @@ export function DrawingToolbar({
                 aria-label="Update from model"
                 disabled={!canUpdate || loading}
                 onClick={update}
-                title="Project the model again"
+                data-tip="Project the model again"
                 type="button"
               >
                 <svg aria-hidden="true" {...ICON}>
@@ -162,13 +164,7 @@ export function DrawingToolbar({
               </button>
             </>
           )}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: closes the menu when focus leaves it */}
-          <div
-            className="dwg-export"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setExportOpen(false);
-            }}
-          >
+          <div className="dwg-export">
             <button
               aria-label="Export Sheet"
               aria-expanded={exportOpen}
@@ -176,6 +172,11 @@ export function DrawingToolbar({
               className="dwg-primary"
               disabled={!hasViews}
               onClick={() => setExportOpen((o) => !o)}
+              onPointerDown={(event) => {
+                // A press on the open button closes the menu, rather than closing and reopening it.
+                if (exportOpen) event.stopPropagation();
+              }}
+              ref={exportButton}
               type="button"
             >
               <svg aria-hidden="true" {...ICON}>
@@ -186,17 +187,31 @@ export function DrawingToolbar({
                 <path d="m4 6 4 4 4-4" strokeWidth="1.8" />
               </svg>
             </button>
-            {exportOpen && (
-              <div aria-label="Export" className="dwg-export__menu" role="menu">
-                <button onClick={() => save('pdf')} role="menuitem" type="button">
-                  <strong>PDF</strong>
-                  <small>Vector, for print and review</small>
-                </button>
-                <button onClick={() => save('dxf')} role="menuitem" type="button">
-                  <strong>DXF</strong>
-                  <small>R2013, millimetres, for CAD and CAM</small>
-                </button>
-              </div>
+            {exportOpen && exportButton.current !== null && (
+              <Menu
+                anchor={exportButton.current.getBoundingClientRect()}
+                groups={[
+                  {
+                    items: [
+                      {
+                        id: 'pdf',
+                        label: 'PDF',
+                        note: 'Vector, for print and review',
+                        run: () => save('pdf'),
+                      },
+                      {
+                        id: 'dxf',
+                        label: 'DXF',
+                        note: 'R2013, millimetres, for CAD and CAM',
+                        run: () => save('dxf'),
+                      },
+                    ],
+                  },
+                ]}
+                label="Export"
+                onClose={() => setExportOpen(false)}
+                trigger={exportButton.current}
+              />
             )}
           </div>
         </div>

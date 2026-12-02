@@ -16,6 +16,7 @@ import {
   reaches,
   useChannel,
 } from '@bezier/lessons';
+import { Button, Dialog, IconButton, Menu } from '@bezier/ui/system';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { modelSummary } from '../automation/answers.js';
 import { live } from '../automation/live.js';
@@ -51,7 +52,8 @@ export function PluginLayer(props: PluginLayerProps) {
   const latest = useRef(props);
   latest.current = props;
   const [commands, setCommands] = useState<Command[]>([]);
-  const [menu, setMenu] = useState(false);
+  /** The rail button while its menu is open. The menu follows the commands as plugins reload. */
+  const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const panels = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -157,75 +159,62 @@ export function PluginLayer(props: PluginLayerProps) {
 
   useDevPlugin(latest.current.say);
 
-  // The menu closes on a press elsewhere, like every other menu.
-  useEffect(() => {
-    if (!menu) return;
-    const close = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || event.target.closest('.plugin-rail') === null)
-        setMenu(false);
-    };
-    window.addEventListener('pointerdown', close);
-    return () => window.removeEventListener('pointerdown', close);
-  }, [menu]);
-
   const names = [...new Set(commands.map((command) => command.plugin))];
 
   return (
     <div className="plugin-layer">
       {commands.length > 0 && (
         <div className="plugin-rail">
-          <button
-            aria-expanded={menu}
+          <IconButton
+            aria-expanded={menuAt !== null}
             aria-haspopup="menu"
-            aria-label="Plugin commands"
             className="plugin-rail__button"
-            onClick={() => setMenu((open) => !open)}
-            title="Plugins"
-            type="button"
+            label="Plugin commands"
+            onClick={(event) => {
+              const button = event.currentTarget;
+              setMenuAt((open) => (open === null ? button : null));
+            }}
           >
             <PluginIcon />
-          </button>
-          {menu && (
-            <div aria-label="Plugin commands" className="menu plugin-rail__menu" role="menu">
-              {names.map((name) => (
-                <div key={name}>
-                  <p className="plugin-rail__name">{name}</p>
-                  {commands
-                    .filter((command) => command.plugin === name)
-                    .map((command) => (
-                      <button
-                        className="menu__item"
-                        key={command.key}
-                        onClick={() => {
-                          setMenu(false);
-                          command.run();
-                        }}
-                        role="menuitem"
-                        type="button"
-                      >
-                        {command.title}
-                      </button>
-                    ))}
-                </div>
-              ))}
-            </div>
+          </IconButton>
+          {menuAt !== null && (
+            <Menu
+              anchor={menuAt.getBoundingClientRect()}
+              groups={names.map((name) => ({
+                label: name,
+                items: commands
+                  .filter((command) => command.plugin === name)
+                  .map((command) => ({
+                    id: String(command.key),
+                    label: command.title,
+                    run: command.run,
+                  })),
+              }))}
+              label="Plugin commands"
+              onClose={() => setMenuAt(null)}
+              trigger={menuAt}
+            />
           )}
         </div>
       )}
       <div className="plugin-panels" ref={panels} />
       {ask !== null && (
-        <div aria-label={`${ask.plugin} asks`} className="plugin-ask" role="alertdialog">
-          <p className="plugin-ask__who">{ask.plugin}</p>
-          <p className="plugin-ask__what">{ask.message}</p>
-          <div className="plugin-ask__actions">
-            <button onClick={() => ask.answer(false)} type="button">
-              Cancel
-            </button>
-            <button className="plugin-ask__go" onClick={() => ask.answer(true)} type="button">
-              {ask.action}
-            </button>
-          </div>
-        </div>
+        <Dialog
+          actions={
+            <>
+              <Button onClick={() => ask.answer(false)}>Cancel</Button>
+              <Button onClick={() => ask.answer(true)} variant="primary">
+                {ask.action}
+              </Button>
+            </>
+          }
+          alert
+          label={`${ask.plugin} asks`}
+          onClose={() => ask.answer(false)}
+          title={ask.plugin}
+        >
+          <p className="bz-dialog__text">{ask.message}</p>
+        </Dialog>
       )}
       <input hidden ref={picker} type="file" />
     </div>

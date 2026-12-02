@@ -132,7 +132,7 @@ export function ScrubBar({
             className="lessons-scrub__mark"
             key={mark.label}
             style={{ left: percent(mark.at, length) }}
-            title={`${mark.label} ${clock(mark.at)}`}
+            data-tip={`${mark.label} ${clock(mark.at)}`}
           >
             {mark.label}
           </span>

@@ -22,7 +22,7 @@ export function ProjectPeople() {
         data-offline={offline ? '' : undefined}
         data-testid="project-people"
         onClick={() => setOpen((o) => !o)}
-        title="Changes and branches"
+        data-tip="Changes and branches"
         type="button"
       >
         <span className="collab-presence__state">
@@ -36,7 +36,7 @@ export function ProjectPeople() {
           <span
             className="collab-presence__person"
             key={person.device}
-            title={`${person.name} is ${person.mode} on ${person.machine}`}
+            data-tip={`${person.name} is ${person.mode} on ${person.machine}`}
           >
             <b aria-hidden="true">{initials(person.name)}</b>
             <span>

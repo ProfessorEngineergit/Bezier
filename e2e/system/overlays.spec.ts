@@ -58,7 +58,10 @@ test('a grey item says why in its tooltip, and the red delete comes last', async
   await expect(hide).toHaveAttribute('aria-disabled', 'true');
   await hide.hover();
   await expect(page.getByRole('tooltip')).toHaveText('It is the only body shown.');
-  const items = menu.getByRole('menuitem').or(menu.getByRole('menuitemcheckbox'));
+  const items = menu
+    .getByRole('menuitem')
+    .or(menu.getByRole('menuitemcheckbox'))
+    .or(menu.getByRole('menuitemradio'));
   await expect(items.last()).toHaveText('Delete');
   await expect(items.last()).toHaveAttribute('data-danger', '');
 });
@@ -166,11 +169,11 @@ test('a dropdown ticks the current value and changes it', async ({ page }) => {
   await expect(dropdown).toHaveAccessibleName('Units: Millimetres');
   await dropdown.click();
   const menu = page.getByRole('menu', { name: 'Units' });
-  await expect(menu.getByRole('menuitemcheckbox', { name: 'Millimetres' })).toHaveAttribute(
+  await expect(menu.getByRole('menuitemradio', { name: 'Millimetres' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
-  await menu.getByRole('menuitemcheckbox', { name: 'Inches' }).click();
+  await menu.getByRole('menuitemradio', { name: 'Inches' }).click();
   await expect(dropdown).toHaveAccessibleName('Units: Inches');
 });
 

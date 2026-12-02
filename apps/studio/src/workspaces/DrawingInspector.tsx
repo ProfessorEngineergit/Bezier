@@ -336,7 +336,7 @@ export function DrawingInspector(p: Props) {
                       aria-pressed={c.id === characteristic}
                       key={c.id}
                       onClick={() => setCharacteristic(c.id)}
-                      title={c.label}
+                      data-tip={c.label}
                       type="button"
                     >
                       <svg

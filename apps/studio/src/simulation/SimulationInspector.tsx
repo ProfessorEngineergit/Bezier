@@ -191,7 +191,7 @@ function Results({
       {structural && (
         <div className="sim-row">
           <span>Shape</span>
-          <div className="sim-segment" title="Deformation scale">
+          <div className="sim-segment" data-tip="Deformation scale">
             {(['off', 'actual', 'adjusted'] as const).map((mode) => (
               <button
                 aria-pressed={sim.deform === mode}

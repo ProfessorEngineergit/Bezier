@@ -23,7 +23,7 @@ export function DrawingKindToggle({
         aria-pressed={kind === 'physics'}
         disabled={physicsCount === 0}
         onClick={() => onKind('physics')}
-        title={
+        data-tip={
           physicsCount === 0
             ? 'Solve a study in Simulation and choose Create physics drawing'
             : undefined
