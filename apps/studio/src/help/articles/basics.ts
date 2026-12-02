@@ -14,7 +14,7 @@ export const BASICS = [
 ![](image:layout)
 
 1. **The top bar.** The house on the left goes back to your projects. Next to it is the workspace button, which reads Modeling to begin with, and then the name of the project: click the name to rename it. Export is on the right.
-2. **The left rail.** Items at the top, then Sketch, File, Transform and Tools in the middle, then Section View and Measure at the bottom. Rest the pointer on the rail and the names appear.
+2. **The left rail.** Items at the top, then Sketch, Import, Transform and Tools in the middle, then Section View and Measure at the bottom. Rest the pointer on the rail and the names appear.
 3. **The orientation cube**, top right. Click a side to look from there.
 4. **Quick settings**, the button at the bottom right. It opens one small panel with View, Display and Units & Grid as tabs across its top.
 
