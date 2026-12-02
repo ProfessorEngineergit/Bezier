@@ -22,6 +22,7 @@ import {
   Fields,
   Group,
   IconButton,
+  installTooltips,
   Key,
   List,
   NumberField,
@@ -35,6 +36,7 @@ import {
 } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
 import { endLoadingNow } from '../boot-loader.js';
+import { GalleryOverlays } from './GalleryOverlays.js';
 import './system-gallery.css';
 
 /** Applies the combination from the address, so a test can load each one directly. */
@@ -49,6 +51,7 @@ function useCombination() {
     else el.removeAttribute('data-theme');
     // The page has nothing to load: the start screen from index.html goes at once.
     endLoadingNow();
+    return installTooltips();
   }, []);
 }
 
@@ -244,6 +247,7 @@ export function SystemGallery() {
         <InspectorPanel />
         <Loose />
       </div>
+      <GalleryOverlays />
     </main>
   );
 }

@@ -8,6 +8,8 @@
  * density or interface scale moves everything together. The only literal sizes are hairlines.
  */
 
+@import "./overlays.css";
+
 /* ---------------------------------------------------------------- material */
 
 /* Glass: anything that floats over the model. The one rule for its three properties. */

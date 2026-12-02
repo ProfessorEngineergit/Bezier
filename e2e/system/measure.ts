@@ -119,11 +119,7 @@ export async function measurePanels(page: Page, selector = '.bz-panel'): Promise
         }
         const name = row.querySelector(':scope > .bz-row__name, :scope > .bz-row__rename');
         const nameAt = glyph !== null ? expected + icon + gap : expected;
-        if (
-          name !== null &&
-          name.classList.contains('bz-row__name') &&
-          !near(textLeft(name), nameAt)
-        ) {
+        if (name?.classList.contains('bz-row__name') && !near(textLeft(name), nameAt)) {
           problems.push(
             `row name (depth ${depth}) at ${r1(textLeft(name) - left)}, expected ${r1(nameAt - left)}`,
           );

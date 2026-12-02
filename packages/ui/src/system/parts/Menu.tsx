@@ -1,0 +1,412 @@
+/**
+ * The one menu: title bar menus, right-click menus, a row's "…", dropdowns and submenus.
+ *
+ * It grows from its trigger and flips instead of being cut off; it is drawn into the body, so no
+ * panel clips it. Groups are set apart by space, never lines, and a dangerous action comes last.
+ * A submenu stays open while the pointer travels toward it through the safe triangle, and closes
+ * only after two moves outside it, so a diagonal that droops a little does not lose it. Keys: arrows
+ * move, Enter and Space choose, → opens a submenu and ← closes it, a letter jumps, Escape closes the
+ * topmost menu (`layers.ts`) and focus goes back to the trigger.
+ */
+
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useLayer } from '../layers.js';
+import { inSafeTriangle, placeMenu, placeSubmenu, type Rect } from '../logic/place.js';
+import { Icon } from './Panel.js';
+
+export interface MenuItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  /** As it is pressed, for example "⌘D". */
+  shortcut?: string | undefined;
+  /** Why it cannot be chosen now. Shown as its tooltip, so a grey item still explains itself. */
+  disabled?: string | boolean | undefined;
+  danger?: boolean | undefined;
+  /** A tick in the icon column: for a choice that is on, or the current value of a dropdown. */
+  checked?: boolean | undefined;
+  run?: (() => void) | undefined;
+  /** A submenu. */
+  items?: readonly MenuGroup[] | undefined;
+}
+
+export interface MenuGroup {
+  /** A quiet heading over the group, not clickable. */
+  label?: string;
+  items: readonly MenuItem[];
+}
+
+export interface MenuProps {
+  label: string;
+  groups: readonly MenuGroup[];
+  /** The trigger's box, or the pointer for a right-click. */
+  anchor: Rect | { x: number; y: number; right?: never };
+  onClose: () => void;
+  /** Focus the first item at once: when the menu was opened from the keyboard. */
+  focusFirst?: boolean;
+  /** At least the trigger's width: a dropdown's menu is never narrower than the dropdown. */
+  minWidth?: number;
+  /** Set for a submenu: placed beside its item, and ← closes it. */
+  submenuOf?: Rect;
+  /**
+   * What opened the menu, to give focus back to. WebKit does not focus a clicked button, so the
+   * element that had focus is not always the trigger.
+   */
+  trigger?: Element | null;
+}
+
+const EDGE = 8;
+/** Moves outside the safe triangle before another item takes over from an open submenu. */
+const MOVES_TO_CLOSE = 2;
+
+const usable = (item: MenuItem) => !item.disabled;
+
+export function Menu({
+  label,
+  groups,
+  anchor,
+  onClose,
+  focusFirst = false,
+  minWidth,
+  submenuOf,
+  trigger,
+}: MenuProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+  const [place, setPlace] = useState<{ x: number; y: number; up: boolean; left: boolean } | null>(
+    null,
+  );
+  const [sub, setSub] = useState<{ id: string; rect: Rect; keyboard: boolean } | null>(null);
+  const exitPoint = useRef<{ x: number; y: number } | null>(null);
+  const outside = useRef(0);
+
+  useLayer('menu', true, () => {
+    onClose();
+    return true;
+  });
+
+  // Remember what opened the menu, and give focus back to it when the menu goes. Read once, on open.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the trigger is read once, on open
+  useEffect(() => {
+    opener.current = submenuOf === undefined ? (trigger ?? document.activeElement) : null;
+    return () => {
+      const back = opener.current;
+      if (back instanceof HTMLElement && document.contains(back))
+        back.focus({ preventScroll: true });
+    };
+  }, [submenuOf]);
+
+  // Placed once, when the menu opens; it does not follow a trigger that moves afterwards.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once on open, see above
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (el === null) return;
+    const size = { width: el.offsetWidth, height: el.offsetHeight };
+    const view = { width: window.innerWidth, height: window.innerHeight };
+    const p =
+      submenuOf === undefined
+        ? placeMenu(anchor, size, view, EDGE)
+        : placeSubmenu(submenuOf, size, view, EDGE);
+    setPlace({ x: p.x, y: p.y, up: p.flippedY, left: p.flippedX });
+  }, []);
+
+  // Focus once the menu is placed: an element still hidden cannot take focus.
+  const placed = place !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the menu shows
+  useEffect(() => {
+    if (!placed) return;
+    if (focusFirst) items()[0]?.focus({ preventScroll: true });
+    else root.current?.focus({ preventScroll: true });
+  }, [placed]);
+
+  // A press anywhere outside every open menu closes this one (and its parent closes itself).
+  useEffect(() => {
+    const down = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest('.bz-menu') !== null) return;
+      onClose();
+    };
+    window.addEventListener('pointerdown', down, true);
+    return () => window.removeEventListener('pointerdown', down, true);
+  }, [onClose]);
+
+  const items = useCallback(
+    () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > div > .bz-menu__item') ?? [])],
+    [],
+  );
+
+  const choose = (item: MenuItem, element: HTMLElement, keyboard: boolean) => {
+    if (!usable(item)) return;
+    if (item.items !== undefined) {
+      setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard });
+      return;
+    }
+    onClose();
+    item.run?.();
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    // Keys inside the menu are the menu's.
+    event.stopPropagation();
+    const list = items();
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    const go = (index: number) => {
+      event.preventDefault();
+      list[(index + list.length) % list.length]?.focus({ preventScroll: true });
+    };
+    switch (event.key) {
+      case 'ArrowDown':
+        go(at + 1);
+        return;
+      case 'ArrowUp':
+        go(at < 0 ? list.length - 1 : at - 1);
+        return;
+      case 'Home':
+        go(0);
+        return;
+      case 'End':
+        go(list.length - 1);
+        return;
+      case 'ArrowLeft':
+        if (submenuOf !== undefined) {
+          event.preventDefault();
+          onClose();
+        }
+        return;
+      case 'ArrowRight':
+      case 'Enter':
+      case ' ': {
+        const element = list[at];
+        const item = element === undefined ? undefined : find(groups, element.dataset.id ?? '');
+        if (element === undefined || item === undefined) return;
+        if (event.key === 'ArrowRight' && item.items === undefined) return;
+        event.preventDefault();
+        choose(item, element, true);
+        return;
+      }
+      default:
+        if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          const letter = event.key.toLowerCase();
+          const start = at + 1;
+          for (let i = 0; i < list.length; i++) {
+            const candidate = list[(start + i) % list.length];
+            if (candidate?.textContent?.trim().toLowerCase().startsWith(letter)) {
+              go((start + i) % list.length);
+              return;
+            }
+          }
+        }
+    }
+  };
+
+  /** Hovering an item: it takes focus; it opens its submenu, unless the pointer is on its way to
+   *  an open one. */
+  const hover = (item: MenuItem, event: ReactPointerEvent<HTMLButtonElement>) => {
+    const element = event.currentTarget;
+    const point = { x: event.clientX, y: event.clientY };
+    if (sub !== null && sub.id !== item.id && exitPoint.current !== null) {
+      const subRect = document
+        .querySelector(`.bz-menu[data-parent="${CSS.escape(sub.id)}"]`)
+        ?.getBoundingClientRect();
+      if (subRect !== undefined && inSafeTriangle(point, exitPoint.current, subRect)) {
+        outside.current = 0;
+        return;
+      }
+      outside.current += 1;
+      if (outside.current < MOVES_TO_CLOSE) return;
+    }
+    outside.current = 0;
+    element.focus({ preventScroll: true });
+    if (item.items !== undefined && usable(item)) {
+      setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard: false });
+    } else if (sub !== null && sub.id !== item.id) {
+      setSub(null);
+    }
+  };
+
+  const open = sub === null ? undefined : find(groups, sub.id);
+
+  return createPortal(
+    <>
+      <div
+        aria-label={label}
+        className="bz-menu"
+        data-left={place?.left ? '' : undefined}
+        data-parent={submenuOf === undefined ? undefined : 'sub'}
+        data-up={place?.up ? '' : undefined}
+        onKeyDown={onKeyDown}
+        ref={root}
+        role="menu"
+        style={{
+          left: place?.x ?? 0,
+          top: place?.y ?? 0,
+          minWidth,
+          visibility: place === null ? 'hidden' : undefined,
+        }}
+        tabIndex={-1}
+      >
+        {groups.map((group, g) => (
+          <div className="bz-menu__group" key={group.label ?? `group-${String(g)}`} role="none">
+            {group.label !== undefined && <div className="bz-menu__heading">{group.label}</div>}
+            {group.items.map((item) => (
+              <MenuButton
+                checked={item.checked}
+                disabled={!usable(item)}
+                expanded={item.items === undefined ? undefined : sub?.id === item.id}
+                item={item}
+                key={item.id}
+                onChoose={(element) => choose(item, element, false)}
+                onLeave={(point) => {
+                  if (sub?.id === item.id) exitPoint.current = point;
+                }}
+                onMove={(event) => hover(item, event)}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      {open?.items !== undefined && sub !== null && (
+        <SubmenuFrame id={sub.id}>
+          <Menu
+            anchor={sub.rect}
+            focusFirst={sub.keyboard}
+            groups={open.items}
+            label={open.label}
+            onClose={() => {
+              setSub(null);
+              root.current
+                ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(sub.id)}"]`)
+                ?.focus({ preventScroll: true });
+            }}
+            submenuOf={sub.rect}
+          />
+        </SubmenuFrame>
+      )}
+    </>,
+    document.body,
+  );
+}
+
+/** One item: a checkbox item when it carries a tick, a plain item otherwise. */
+function MenuButton({
+  item,
+  checked,
+  disabled,
+  expanded,
+  onChoose,
+  onLeave,
+  onMove,
+}: {
+  item: MenuItem;
+  checked: boolean | undefined;
+  disabled: boolean;
+  expanded: boolean | undefined;
+  onChoose: (element: HTMLElement) => void;
+  onLeave: (point: { x: number; y: number }) => void;
+  onMove: (event: ReactPointerEvent<HTMLButtonElement>) => void;
+}) {
+  const shared = {
+    'aria-disabled': disabled ? true : undefined,
+    'aria-expanded': expanded,
+    'aria-haspopup': item.items === undefined ? undefined : ('menu' as const),
+    className: 'bz-menu__item',
+    'data-danger': item.danger ? '' : undefined,
+    'data-id': item.id,
+    'data-tip': typeof item.disabled === 'string' ? item.disabled : undefined,
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => onChoose(event.currentTarget),
+    onPointerLeave: (event: ReactPointerEvent<HTMLButtonElement>) =>
+      onLeave({ x: event.clientX, y: event.clientY }),
+    onPointerMove: onMove,
+    tabIndex: -1,
+    type: 'button' as const,
+  };
+  const content = (
+    <>
+      <span className="bz-menu__mark">
+        {checked ? (
+          <span className="bz-menu__tick" />
+        ) : (
+          item.icon !== undefined && <Icon>{item.icon}</Icon>
+        )}
+      </span>
+      <span className="bz-menu__label">{item.label}</span>
+      {item.shortcut !== undefined && <span className="bz-menu__key">{item.shortcut}</span>}
+      {item.items !== undefined && <span className="bz-chevron" />}
+    </>
+  );
+  return checked === undefined ? (
+    <button role="menuitem" {...shared}>
+      {content}
+    </button>
+  ) : (
+    <button aria-checked={checked} role="menuitemcheckbox" {...shared}>
+      {content}
+    </button>
+  );
+}
+
+/** Marks the submenu with its parent item, for the safe-triangle lookup. */
+function SubmenuFrame({ id, children }: { id: string; children: ReactNode }) {
+  useLayoutEffect(() => {
+    const menus = document.querySelectorAll('.bz-menu[data-parent="sub"]');
+    const last = menus[menus.length - 1];
+    last?.setAttribute('data-parent', id);
+  });
+  return <>{children}</>;
+}
+
+function find(groups: readonly MenuGroup[], id: string): MenuItem | undefined {
+  for (const group of groups) {
+    const hit = group.items.find((item) => item.id === id);
+    if (hit !== undefined) return hit;
+  }
+  return undefined;
+}
+
+/**
+ * A menu opened by a right-click or a "…" button. `open` takes the event (its pointer, or its
+ * target's box when it came from the keyboard) and the groups; render `element` anywhere.
+ */
+export function useMenu(label: string) {
+  const [state, setState] = useState<{
+    groups: readonly MenuGroup[];
+    anchor: Rect | { x: number; y: number; right?: never };
+    keyboard: boolean;
+    trigger: Element;
+  } | null>(null);
+  const open = useCallback(
+    (
+      event: { clientX: number; clientY: number; currentTarget: Element; detail?: number },
+      groups: readonly MenuGroup[],
+    ) => {
+      const fromKeyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0;
+      const anchor = fromKeyboard
+        ? event.currentTarget.getBoundingClientRect()
+        : { x: event.clientX, y: event.clientY };
+      setState({ groups, anchor, keyboard: fromKeyboard, trigger: event.currentTarget });
+    },
+    [],
+  );
+  const close = useCallback(() => setState(null), []);
+  const element =
+    state === null ? null : (
+      <Menu
+        anchor={state.anchor}
+        focusFirst={state.keyboard}
+        groups={state.groups}
+        label={label}
+        onClose={close}
+        trigger={state.trigger}
+      />
+    );
+  return { open, close, element, isOpen: state !== null };
+}

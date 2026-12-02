@@ -1,0 +1,265 @@
+/*
+ * What floats: menus, tooltips, dialogs, the dropdown, the hint pill, the bottom bar and the command
+ * search. Same grid as the panels (system.css); the menu is concentric: its radius is its items'
+ * radius plus its padding.
+ */
+
+/* -------------------------------------------------------------------- menu */
+
+.bz-menu {
+  --menu-pad: calc(var(--grid-row-gap) * 2);
+  --menu-item-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: calc(var(--grid-row) * 7);
+  max-width: calc(var(--grid-row) * 13);
+  padding: var(--menu-pad);
+  border-radius: calc(var(--menu-item-radius) + var(--menu-pad));
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  font: var(--text-size) / 1.33 var(--font);
+  outline: none;
+  transform-origin: top left;
+  animation: bz-grow var(--fast) var(--ease);
+}
+
+/* It grows from the corner nearest its trigger. */
+.bz-menu[data-up] {
+  transform-origin: bottom left;
+}
+
+.bz-menu[data-left] {
+  transform-origin: top right;
+}
+
+.bz-menu[data-up][data-left] {
+  transform-origin: bottom right;
+}
+
+@keyframes bz-grow {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Groups are set apart by space, never by a line. */
+.bz-menu__group + .bz-menu__group {
+  margin-top: var(--menu-pad);
+  padding-top: var(--menu-pad);
+}
+
+.bz-menu__heading {
+  display: flex;
+  align-items: center;
+  height: var(--grid-menu-row);
+  padding: 0 var(--grid-pad);
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+}
+
+.bz-menu__item {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  width: 100%;
+  height: var(--grid-menu-row);
+  padding: 0 var(--grid-pad);
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* The item under the pointer and the one the keyboard is on look the same: only one is ever lit. */
+.bz-menu__item:focus {
+  background: var(--control-hover);
+}
+
+.bz-menu__item[aria-disabled="true"] {
+  color: var(--text-faint);
+}
+
+.bz-menu__item[aria-disabled="true"]:focus {
+  background: var(--surface-control-glass);
+}
+
+.bz-menu__item[data-danger] {
+  color: var(--fail);
+}
+
+.bz-menu__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--grid-icon);
+  height: var(--grid-icon);
+  color: var(--text-dim);
+}
+
+.bz-menu__tick::before {
+  content: "";
+  display: block;
+  width: calc(var(--grid-icon) * 0.25);
+  height: calc(var(--grid-icon) * 0.5);
+  border: solid var(--text);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  translate: 0 -1px;
+}
+
+.bz-menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bz-menu__key {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+.bz-menu__item > .bz-chevron {
+  margin-right: calc(-1 * var(--grid-row-gap));
+}
+
+/* ----------------------------------------------------------------- tooltip */
+
+.bz-tooltip {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  max-width: calc(var(--grid-row) * 11);
+  padding: var(--pad-xs) var(--grid-pad);
+  border-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+  box-shadow: var(--shadow-popover);
+  color: var(--text);
+  font: var(--text-size-sm) / 1.35 var(--font);
+  pointer-events: none;
+  animation: bz-fade var(--fast) var(--ease);
+}
+
+@keyframes bz-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- dropdown */
+
+.bz-dropdown {
+  width: calc(100% - 2 * var(--grid-inset));
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.bz-fields .bz-dropdown {
+  width: 100%;
+}
+
+.bz-dropdown:hover {
+  background: var(--control-hover);
+}
+
+.bz-dropdown:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.bz-dropdown__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- dialog */
+
+.bz-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: var(--edge);
+}
+
+/* The command search sits high, under the title bar, where the eye already is. */
+.bz-dialog-layer--top {
+  align-items: start;
+  padding-top: calc(var(--bar-height) + var(--edge) * 4);
+}
+
+.bz-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--modal-scrim);
+  animation: bz-fade var(--medium) var(--ease);
+}
+
+.bz-dialog {
+  position: relative;
+  width: var(--dialog-width);
+  max-width: 100%;
+  max-height: calc(100% - 2 * var(--edge));
+  box-shadow: var(--shadow-popover);
+  outline: none;
+  animation: bz-grow var(--medium) var(--ease);
+}
+
+.bz-dialog__body {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 var(--grid-pad);
+}
+
+.bz-dialog__actions {
+  padding-bottom: var(--grid-inset);
+}
+
+.bz-command-search {
+  position: relative;
+  width: calc(var(--panel-width) * 2);
+  max-width: 100%;
+  max-height: min(60vh, calc(var(--grid-row) * 16));
+  box-shadow: var(--shadow-popover);
+  animation: bz-grow var(--fast) var(--ease);
+}
+
+.bz-command-search__field {
+  padding-top: var(--grid-inset);
+}
+
+/* ------------------------------------------------------- pill and bottom bar */
+
+.bz-hint {
+  pointer-events: auto;
+}
+
+/* The one bar at the foot of the canvas, centred on what is left of it. */
+.bz-bottom-bar {
+  position: absolute;
+  bottom: var(--floor);
+  left: 50%;
+  z-index: 20;
+  translate: -50% 0;
+  animation: bz-fade var(--fast) var(--ease);
+}

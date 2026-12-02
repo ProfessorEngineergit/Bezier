@@ -43,3 +43,10 @@
   flex-wrap: wrap;
   gap: var(--grid-gap);
 }
+
+/* A trigger in the bottom right corner, to show a menu flipping at the window's edges. */
+.gallery__edge {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--edge);
+}

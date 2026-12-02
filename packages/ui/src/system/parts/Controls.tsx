@@ -8,11 +8,13 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   useRef,
 } from 'react';
 import { cx, Icon } from './Panel.js';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>;
   /** `primary` is the one main action of a view; `quiet` has no fill; `danger` deletes. */
   variant?: 'primary' | 'secondary' | 'quiet' | 'danger';
   icon?: ReactNode;
@@ -33,6 +35,7 @@ export function Button({ variant = 'secondary', icon, children, className, ...re
 }
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>;
   /** What it does, in words: the accessible name and the tooltip. */
   label: string;
   children: ReactNode;

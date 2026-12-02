@@ -1,0 +1,252 @@
+/**
+ * Dropdown, dialog and the hint pill: the floating parts besides the menu (`Menu.tsx`).
+ */
+
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLayer } from '../layers.js';
+import { Key } from './Controls.js';
+import { Menu } from './Menu.js';
+import { cx, Icon } from './Panel.js';
+
+export interface DropdownOption<T extends string> {
+  value: T;
+  label: string;
+  icon?: ReactNode;
+  disabled?: string | boolean;
+}
+
+/**
+ * A choice from a list too long for a segment. Looks like a field with a chevron on the trailing
+ * edge; opens the system menu with the current value ticked. Replaces a native select, which draws
+ * differently in every engine and cannot follow a look.
+ */
+export function Dropdown<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: T;
+  options: readonly DropdownOption<T>[];
+  onChange: (value: T) => void;
+  className?: string;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState<{ keyboard: boolean } | null>(null);
+  const current = options.find((o) => o.value === value);
+  return (
+    <>
+      <button
+        aria-expanded={open !== null}
+        aria-haspopup="menu"
+        aria-label={`${label}: ${current?.label ?? ''}`}
+        className={cx('bz-field', 'bz-dropdown', className)}
+        onClick={(event) => setOpen(open === null ? { keyboard: event.detail === 0 } : null)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen({ keyboard: true });
+          }
+        }}
+        onPointerDown={(event) => {
+          // A press on the open dropdown closes it; without this the menu's outside-press would
+          // close it and the click would open it again.
+          if (open !== null) event.stopPropagation();
+        }}
+        ref={button}
+        type="button"
+      >
+        {current?.icon !== undefined && <Icon>{current.icon}</Icon>}
+        <span className="bz-dropdown__value">{current?.label}</span>
+        <span className="bz-chevron" data-open="" />
+      </button>
+      {open !== null && button.current !== null && (
+        <Menu
+          anchor={button.current.getBoundingClientRect()}
+          focusFirst={open.keyboard}
+          groups={[
+            {
+              items: options.map((option) => ({
+                id: option.value,
+                label: option.label,
+                icon: option.icon,
+                disabled: option.disabled,
+                checked: option.value === value,
+                run: () => onChange(option.value),
+              })),
+            },
+          ]}
+          label={label}
+          minWidth={button.current.offsetWidth}
+          onClose={() => setOpen(null)}
+          trigger={button.current}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * A dialog: a panel over a scrim, its title on the icon column, the main action last. It belongs to
+ * the screen it was opened on (`layers.ts`), so it closes when the person leaves that screen.
+ * Focus moves in and stays in until it closes, then goes back.
+ */
+export function Dialog({
+  label,
+  title,
+  children,
+  actions,
+  onClose,
+  width,
+  trigger,
+}: {
+  label: string;
+  title: ReactNode;
+  children: ReactNode;
+  actions?: ReactNode;
+  onClose: () => void;
+  width?: number;
+  /** What opened it, to give focus back to (WebKit does not focus a clicked button). */
+  trigger?: Element | null;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useLayer(
+    'dialog',
+    true,
+    () => {
+      onClose();
+      return true;
+    },
+    { screen: true },
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves in once, when it opens
+  useEffect(() => {
+    const back = trigger ?? document.activeElement;
+    const first = panel.current?.querySelector<HTMLElement>(
+      'input, button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    (first ?? panel.current)?.focus({ preventScroll: true });
+    return () => {
+      if (back instanceof HTMLElement && document.contains(back))
+        back.focus({ preventScroll: true });
+    };
+  }, []);
+  const trap = (event: React.KeyboardEvent) => {
+    if (event.key !== 'Tab' || panel.current === null) return;
+    const focusable = [
+      ...panel.current.querySelectorAll<HTMLElement>(
+        'input, button:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (first === undefined || last === undefined) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  return createPortal(
+    <div className="bz-dialog-layer">
+      <button
+        aria-label="Close"
+        className="bz-scrim"
+        onClick={onClose}
+        tabIndex={-1}
+        type="button"
+      />
+      <div
+        aria-label={label}
+        aria-labelledby={titleId}
+        aria-modal="true"
+        className="bz-panel bz-dialog"
+        onKeyDown={trap}
+        ref={panel}
+        role="dialog"
+        style={width === undefined ? undefined : { width }}
+        tabIndex={-1}
+      >
+        <header className="bz-panel__head">
+          <h2 className="bz-panel__title" id={titleId}>
+            {title}
+          </h2>
+        </header>
+        <div className="bz-dialog__body">{children}</div>
+        {actions !== undefined && <div className="bz-buttons bz-dialog__actions">{actions}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** One line over the canvas: what to do now, and the key that leaves. */
+export function HintPill({
+  children,
+  keyLabel = 'Esc',
+}: {
+  children: ReactNode;
+  keyLabel?: string | null;
+}) {
+  return (
+    <output className="bz-pill bz-hint">
+      <span>{children}</span>
+      {keyLabel !== null && <Key>{keyLabel}</Key>}
+    </output>
+  );
+}
+
+/*
+ * The bar at the foot of the canvas. Only one shows: a tool's bar, a hint, Nib's question. A newer
+ * one replaces the older, which comes back when the newer goes, so two bars never lie on top of
+ * each other.
+ */
+type Listener = () => void;
+let bars: { id: string; node: ReactNode; order: number }[] = [];
+let barOrder = 0;
+const barListeners = new Set<Listener>();
+
+function emit() {
+  for (const listener of barListeners) listener();
+}
+
+/** Shows `node` in the bottom bar while it is not null. */
+export function useBottomBar(id: string, node: ReactNode | null): void {
+  useEffect(() => {
+    if (node === null) return;
+    bars = [...bars.filter((b) => b.id !== id), { id, node, order: ++barOrder }];
+    emit();
+    return () => {
+      bars = bars.filter((b) => b.id !== id);
+      emit();
+    };
+  }, [id, node]);
+}
+
+/** Renders the newest bar. Mount it once, where the canvas is. */
+export function BottomBar({ className }: { className?: string }) {
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    const listener = () => rerender((n) => n + 1);
+    barListeners.add(listener);
+    return () => {
+      barListeners.delete(listener);
+    };
+  }, []);
+  const top = bars.reduce<(typeof bars)[number] | undefined>(
+    (best, bar) => (best === undefined || bar.order > best.order ? bar : best),
+    undefined,
+  );
+  if (top === undefined) return null;
+  return (
+    <div className={cx('bz-bottom-bar', className)} data-bar={top.id}>
+      {top.node}
+    </div>
+  );
+}
