@@ -1,14 +1,14 @@
 /*
  * What floats: menus, tooltips, dialogs, the dropdown, the hint pill, the bottom bar and the command
- * search. Same grid as the panels (system.css); the menu is concentric: its radius is its items'
- * radius plus its padding.
+ * search. Same grid as the panels (system.css). A menu has the panel's radius, as in the brand; its
+ * items are concentric inside it: the menu's radius minus its padding.
  */
 
 /* -------------------------------------------------------------------- menu */
 
 .bz-menu {
-  --menu-pad: calc(var(--grid-row-gap) * 2);
-  --menu-item-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+  --menu-pad: calc(var(--grid-row-gap) * 3);
+  --menu-item-radius: calc(var(--grid-panel-radius) - var(--menu-pad));
   position: fixed;
   z-index: 1000;
   box-sizing: border-box;
@@ -16,8 +16,10 @@
   flex-direction: column;
   min-width: calc(var(--grid-row) * 7);
   max-width: calc(var(--grid-row) * 13);
+  /* Never past the window: a long list scrolls inside it. */
+  max-height: calc(100vh - 2 * var(--edge));
   padding: var(--menu-pad);
-  border-radius: calc(var(--menu-item-radius) + var(--menu-pad));
+  border-radius: var(--grid-panel-radius);
   box-shadow: var(--shadow-popover);
   color: var(--text);
   font: var(--text-size) / 1.33 var(--font);
@@ -44,6 +46,54 @@
     opacity: 0;
     scale: 0.97;
   }
+}
+
+.bz-menu__list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* The search field of a long menu stays put while the list under it scrolls. */
+.bz-menu__search {
+  flex: none;
+  padding-bottom: var(--menu-pad);
+}
+
+.bz-menu__search-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--grid-menu-row);
+  padding: 0 var(--grid-pad);
+  border: 0;
+  border-radius: var(--menu-item-radius);
+  outline: none;
+  background: var(--surface-control-glass);
+  color: var(--text);
+  font: inherit;
+  appearance: none;
+}
+
+/* The engine's own clear button is not in the brand; Escape closes the menu. */
+.bz-menu__search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.bz-menu__search-input::placeholder {
+  color: var(--text-faint);
+}
+
+.bz-menu__search-input:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--focus-ring);
+}
+
+.bz-menu__empty {
+  padding: var(--grid-row-gap) var(--grid-pad);
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
 }
 
 /* Groups are set apart by space, never by a line. */

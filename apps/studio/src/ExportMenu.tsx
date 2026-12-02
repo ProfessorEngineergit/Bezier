@@ -1,7 +1,7 @@
 /**
  * Export, on the design system's menu. Its first line names what goes out ("All 3 bodies",
- * "Body 1") and opens a submenu to change it, so one body can be exported without selecting it
- * first; a body's own menu opens Export with that body already chosen. Each format says in one
+ * "Body 1") and opens a submenu to change it: all, the selected ones, or bodies ticked one after
+ * another, found by name in a long project. So a body can be exported without selecting it first; a body's own menu opens Export with that body already chosen. Each format says in one
  * sentence what it keeps or loses (STL drops every curve), so the format is always an explicit
  * choice. The mesh detail is chosen on the way and leaves the menu open.
  */
@@ -60,6 +60,15 @@ export function ExportMenu({
   );
   const [quality, setQuality] = useState<MeshQuality>(meshQuality);
 
+  const shown = bodies.filter((body) => !body.hidden);
+  // Ticking bodies one after another builds the set; unticking the last goes back to all of them.
+  const toggle = (key: string) =>
+    setScope((now) => {
+      const base = now ?? [];
+      const next = base.includes(key) ? base.filter((k) => k !== key) : [...base, key];
+      return next.length === 0 || next.length === shown.length ? null : next;
+    });
+
   const scopeChoices: MenuGroup[] = [
     {
       items: [
@@ -84,16 +93,14 @@ export function ExportMenu({
       ],
     },
     {
-      label: 'One body',
-      items: bodies
-        .filter((body) => !body.hidden)
-        .map<MenuItem>((body) => ({
-          id: `body:${body.key}`,
-          label: body.label,
-          checked: scope !== null && scope.length === 1 && scope[0] === body.key,
-          keepOpen: true,
-          run: () => setScope([body.key]),
-        })),
+      label: 'Or these',
+      items: shown.map<MenuItem>((body) => ({
+        id: `body:${body.key}`,
+        label: body.label,
+        checked: scope !== null && scope.includes(body.key),
+        keepOpen: true,
+        run: () => toggle(body.key),
+      })),
     },
   ];
 
@@ -119,6 +126,8 @@ export function ExportMenu({
           label: scopeLabel(scope, bodies),
           note: 'What goes out',
           items: scopeChoices,
+          // A long project gets a field to find its bodies by name.
+          search: shown.length > 8 ? 'Find a body' : undefined,
         },
       ],
     },

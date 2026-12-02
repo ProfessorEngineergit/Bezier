@@ -61,11 +61,10 @@ test('one body is exported without selecting it first', async ({ page }) => {
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const scope = page.getByRole('menuitem', { name: /^All 2 bodies/ });
   await scope.hover();
-  await page
-    .getByRole('menu', { name: /All 2 bodies/ })
-    .getByRole('menuitemcheckbox', { name: 'Body 2' })
-    .click();
-  // The menu stays, its first line now says what goes out.
+  const bodies = page.getByRole('menu', { name: /All 2 bodies/ });
+  await bodies.getByRole('menuitemcheckbox', { name: 'Body 2' }).click();
+  // The list stays open to tick more, and the menu's first line says what goes out.
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Body 2' })).toBeChecked();
   await expect(page.getByRole('menuitem', { name: /^Body 2/ })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: /^STL/ }).click();

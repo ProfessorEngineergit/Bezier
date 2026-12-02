@@ -38,11 +38,13 @@ export interface MenuItem {
   run?: (() => void) | undefined;
   /** A submenu. */
   items?: readonly MenuGroup[] | undefined;
+  /** The submenu is a long list with a search field; this is its placeholder. */
+  search?: string | undefined;
   /** A quiet second line: what the choice is for ("For 3D printing"). */
   note?: string | undefined;
   /**
-   * Choosing it leaves the menu open: a setting chosen on the way (a mesh detail, what to export).
-   * In a submenu, only the submenu closes.
+   * Choosing it leaves the menu open: a setting chosen on the way (a mesh detail, the bodies to
+   * export). Several can be ticked one after another, in a submenu too.
    */
   keepOpen?: boolean | undefined;
 }
@@ -72,6 +74,11 @@ export interface MenuProps {
   trigger?: Element | null;
   /** Set for a submenu: closes the whole chain once an item in it is chosen. */
   closeAll?: () => void;
+  /**
+   * A field at the top that narrows the items as one types, for a long list (the bodies of a
+   * project). Its text is the field's placeholder.
+   */
+  search?: string | undefined;
 }
 
 const EDGE = 8;
@@ -90,8 +97,22 @@ export function Menu({
   submenuOf,
   trigger,
   closeAll,
+  search,
 }: MenuProps) {
   const root = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const shown =
+    search === undefined || query.trim() === ''
+      ? groups
+      : groups
+          .map((group) => ({
+            ...group,
+            items: group.items.filter((item) =>
+              item.label.toLowerCase().includes(query.trim().toLowerCase()),
+            ),
+          }))
+          .filter((group) => group.items.length > 0);
   const opener = useRef<Element | null>(null);
   const [place, setPlace] = useState<{ x: number; y: number; up: boolean; left: boolean } | null>(
     null,
@@ -158,7 +179,8 @@ export function Menu({
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the menu shows
   useEffect(() => {
     if (!placed) return;
-    if (focusFirst) items()[0]?.focus({ preventScroll: true });
+    if (search !== undefined) field.current?.focus({ preventScroll: true });
+    else if (focusFirst) items()[0]?.focus({ preventScroll: true });
     else root.current?.focus({ preventScroll: true });
   }, [placed]);
 
@@ -173,7 +195,11 @@ export function Menu({
   }, [onClose]);
 
   const items = useCallback(
-    () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > div > .bz-menu__item') ?? [])],
+    () => [
+      ...(root.current?.querySelectorAll<HTMLElement>(
+        ':scope > .bz-menu__list > .bz-menu__group > .bz-menu__item',
+      ) ?? []),
+    ],
     [],
   );
 
@@ -184,9 +210,8 @@ export function Menu({
       return;
     }
     if (item.keepOpen) {
-      // A setting chosen on the way: the menu stays; a submenu hands back to its parent item.
+      // A setting chosen on the way: the menu stays, so the next one can be ticked at once.
       item.run?.();
-      if (submenuOf !== undefined) onClose();
       return;
     }
     // A choice ends the whole menu, not only the submenu it was in.
@@ -198,6 +223,21 @@ export function Menu({
     // Keys inside the menu are the menu's.
     event.stopPropagation();
     const list = items();
+    // In the search field, only the arrows and Enter leave it; everything else is typing.
+    if (event.target === field.current) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        list[0]?.focus({ preventScroll: true });
+      } else if (event.key === 'Enter') {
+        const first = list[0];
+        const item = first === undefined ? undefined : find(shown, first.dataset.id ?? '');
+        if (first !== undefined && item !== undefined) {
+          event.preventDefault();
+          choose(item, first, true);
+        }
+      }
+      return;
+    }
     const at = list.indexOf(document.activeElement as HTMLElement);
     const go = (index: number) => {
       event.preventDefault();
@@ -226,7 +266,7 @@ export function Menu({
       case 'Enter':
       case ' ': {
         const element = list[at];
-        const item = element === undefined ? undefined : find(groups, element.dataset.id ?? '');
+        const item = element === undefined ? undefined : find(shown, element.dataset.id ?? '');
         if (element === undefined || item === undefined) return;
         if (event.key === 'ArrowRight' && item.items === undefined) return;
         event.preventDefault();
@@ -273,7 +313,7 @@ export function Menu({
     }
   };
 
-  const open = sub === null ? undefined : find(groups, sub.id);
+  const open = sub === null ? undefined : find(shown, sub.id);
 
   return createPortal(
     <>
@@ -294,25 +334,41 @@ export function Menu({
         }}
         tabIndex={-1}
       >
-        {groups.map((group, g) => (
-          <div className="bz-menu__group" key={group.label ?? `group-${String(g)}`} role="none">
-            {group.label !== undefined && <div className="bz-menu__heading">{group.label}</div>}
-            {group.items.map((item) => (
-              <MenuButton
-                checked={item.checked}
-                disabled={!usable(item)}
-                expanded={item.items === undefined ? undefined : sub?.id === item.id}
-                item={item}
-                key={item.id}
-                onChoose={(element) => choose(item, element, false)}
-                onLeave={(point) => {
-                  if (sub?.id === item.id) exitPoint.current = point;
-                }}
-                onMove={(event) => hover(item, event)}
-              />
-            ))}
+        {search !== undefined && (
+          <div className="bz-menu__search" role="none">
+            <input
+              aria-label={search}
+              className="bz-menu__search-input"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={search}
+              ref={field}
+              type="search"
+              value={query}
+            />
           </div>
-        ))}
+        )}
+        <div className="bz-menu__list" role="none">
+          {shown.length === 0 && <div className="bz-menu__empty">Nothing called that</div>}
+          {shown.map((group, g) => (
+            <div className="bz-menu__group" key={group.label ?? `group-${String(g)}`} role="none">
+              {group.label !== undefined && <div className="bz-menu__heading">{group.label}</div>}
+              {group.items.map((item) => (
+                <MenuButton
+                  checked={item.checked}
+                  disabled={!usable(item)}
+                  expanded={item.items === undefined ? undefined : sub?.id === item.id}
+                  item={item}
+                  key={item.id}
+                  onChoose={(element) => choose(item, element, false)}
+                  onLeave={(point) => {
+                    if (sub?.id === item.id) exitPoint.current = point;
+                  }}
+                  onMove={(event) => hover(item, event)}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
       {open?.items !== undefined && sub !== null && (
         <SubmenuFrame id={sub.id}>
@@ -321,6 +377,7 @@ export function Menu({
             focusFirst={sub.keyboard}
             groups={open.items}
             label={open.label}
+            search={open.search}
             onClose={() => {
               setSub(null);
               root.current
