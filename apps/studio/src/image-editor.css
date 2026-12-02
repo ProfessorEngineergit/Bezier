@@ -57,13 +57,13 @@
 .image-handle--corner {
   width: 13px;
   height: 13px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
 }
 
 .image-handle--edge {
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .image-handle--turn {

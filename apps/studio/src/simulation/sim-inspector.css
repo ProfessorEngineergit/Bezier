@@ -105,11 +105,11 @@
 }
 
 .sim-verdict[data-tone="fail"] {
-  color: #ff5a4f;
+  color: var(--fail);
 }
 
 .sim-verdict[data-tone="warn"] {
-  color: #ffb020;
+  color: var(--warn);
 }
 
 .sim-problem {
@@ -121,7 +121,7 @@
 }
 
 .sim-problem strong {
-  color: #ff6b61;
+  color: var(--fail);
   font-size: var(--text-size-sm);
 }
 
@@ -224,7 +224,7 @@
   align-items: center;
   padding: 4px 8px 4px 4px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fail);
   font: 500 var(--text-size-sm) / 1 var(--font);
@@ -309,7 +309,7 @@
   align-items: center;
   padding: 0 9px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
   font: 500 var(--text-size-sm) / 1 var(--font);
@@ -374,7 +374,7 @@
 
 .sim-legend__bar {
   position: relative;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(
     to top,
     #1a38d9 0%,
@@ -426,7 +426,7 @@
   left: -3px;
   height: 16px;
   border: 1px solid rgb(255 255 255 / 65%);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: rgb(255 255 255 / 18%);
   box-shadow: 0 0 14px rgb(255 255 255 / 16%);
   opacity: 0;
@@ -481,15 +481,15 @@
 }
 
 .sim-legend__summary [data-tone="fail"] dd {
-  color: #ff5a4f;
+  color: var(--fail);
 }
 
 .sim-legend__summary [data-tone="warn"] dd {
-  color: #ffb020;
+  color: var(--warn);
 }
 
 .sim-legend__summary [data-tone="ok"] dd {
-  color: #3fcf7a;
+  color: var(--ok);
 }
 
 /* the view sides, and the export actions */
@@ -535,7 +535,7 @@
 }
 
 .sim-exports .sim-exports__primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--select) 84%, #000);
+  background: color-mix(in srgb, var(--select) 84%, black);
 }
 
 /* The inspector runs the full height of the stage on the right, where the orientation cube stands:

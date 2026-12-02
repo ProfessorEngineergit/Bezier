@@ -55,17 +55,17 @@
   place-items: center;
   padding: 0 4px;
   border: 1px solid var(--glass-border);
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--surface-popover, var(--panel-control));
   color: var(--text-dim);
-  font: 600 11px / 1 var(--font);
+  font: 600 var(--text-size-sm) / 1 var(--font);
   pointer-events: auto;
   transform: translate(-50%, -50%);
 }
 
 .constraint-mark:hover {
-  border-color: #ff9a8b;
-  color: #ff9a8b;
+  border-color: var(--fail);
+  color: var(--fail);
 }
 
 /* A constraint the last refused change conflicted with. */
@@ -78,8 +78,8 @@
 /* A constraint that duplicates others: harmless, but removable. */
 .constraint-mark[data-state="redundant"] {
   border-style: dashed;
-  border-color: #d39a1c;
-  color: #d39a1c;
+  border-color: var(--warn);
+  color: var(--warn);
 }
 
 /* The active selection filter (Tab cycles it; click to reset to Anything). */
@@ -137,7 +137,7 @@
 }
 
 .constraint-mark__remove:hover {
-  color: #ff9a8b;
+  color: var(--fail);
 }
 
 /* Fillet or chamfer the corner of the two selected lines (ConstraintBar.tsx). */
@@ -167,6 +167,6 @@
   border-radius: var(--radius-control);
   background: var(--accent);
   color: var(--text-on-accent);
-  font-size: 11px;
+  font-size: var(--text-size-sm);
   pointer-events: none;
 }

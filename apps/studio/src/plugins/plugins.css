@@ -18,7 +18,7 @@
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-band, 14px);
+  border-radius: var(--radius-band, var(--radius-lg));
   background: var(--surface-panel);
   color: var(--text);
   transition: background var(--fast) var(--ease);
@@ -70,7 +70,7 @@
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: var(--text-size-title);
   line-height: 1;
 }
 

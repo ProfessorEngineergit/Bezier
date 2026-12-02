@@ -39,7 +39,7 @@
   color: var(--gizmo-label-surface);
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .move-gizmo__axis svg {
   pointer-events: none;
@@ -55,7 +55,7 @@
   transform-origin: 0 0;
   border: 1.5px solid var(--gizmo-label-surface);
   background: color-mix(in srgb, var(--gizmo-label-surface) 22%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
 }
 .move-gizmo__plane:hover,
 .move-gizmo__plane[aria-pressed="true"] {
@@ -114,7 +114,7 @@
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border-radius: 18px;
+  border-radius: var(--radius-panel);
   box-shadow:
     0 8px 28px rgb(0 0 0 / 16%),
     inset 0 1px 0 rgb(255 255 255 / 7%);
@@ -129,19 +129,19 @@
   min-width: 102px;
 }
 .move-gizmo__heading strong {
-  font-size: 12px;
+  font-size: var(--text-size);
   font-weight: 600;
 }
 .move-gizmo__heading span {
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: var(--text-size-badge);
 }
 .move-gizmo__entry {
   display: flex;
   align-items: center;
   gap: 3px;
   border: 1px solid var(--glass-border);
-  border-radius: 9px;
+  border-radius: var(--radius);
   padding: 0 8px;
   height: 32px;
   background: rgb(127 127 127 / 8%);
@@ -157,7 +157,7 @@
   outline: 0;
   color: var(--text);
   background: none;
-  font: 500 12px var(--font);
+  font: 500 var(--text-size) var(--font);
   -moz-appearance: textfield;
 }
 .move-gizmo__entry textarea,
@@ -170,7 +170,7 @@
   outline: 0;
   color: var(--text);
   background: none;
-  font: 500 12px var(--font);
+  font: 500 var(--text-size) var(--font);
 }
 /* The text being placed grows with its lines, up to four, instead of hiding all but the first. One
    line is as tall as the other fields. */
@@ -193,7 +193,7 @@
   -webkit-appearance: none;
 }
 .move-gizmo__entry span {
-  font-size: 11px;
+  font-size: var(--text-size-sm);
   color: var(--text-dim);
 }
 .move-gizmo__copy-toggle,
@@ -203,9 +203,9 @@
   justify-content: center;
   gap: 6px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius);
   padding: 8px 10px;
-  font: 600 11px var(--font);
+  font: 600 var(--text-size-sm) var(--font);
   cursor: pointer;
 }
 .move-gizmo__copy-toggle {
@@ -283,7 +283,7 @@
   border-radius: var(--radius-control);
   background: var(--select);
   color: var(--on-select, #fff);
-  font-size: 12px;
+  font-size: var(--text-size);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;

@@ -162,7 +162,7 @@ body {
 .feature-tree button[data-state="failed"],
 .feature-tree button[data-state="dangling"],
 .feature-tree button[data-state="unknown-type"] {
-  color: #ff9a8b;
+  color: var(--fail);
 }
 
 .feature-tree button[data-state="blocked"],
@@ -202,7 +202,7 @@ body {
 }
 
 .property-panel__row input[aria-invalid="true"] {
-  border-color: #ff9a8b;
+  border-color: var(--fail);
 }
 
 .property-panel__unit {
@@ -285,7 +285,7 @@ body {
   height: var(--spin-size);
   padding: 0;
   border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-control);
   color: var(--text);
   line-height: 1;
@@ -459,7 +459,7 @@ body {
 .items-row[data-state="failed"],
 .items-row[data-state="dangling"],
 .items-row[data-state="unknown-type"] {
-  color: #ff9a8b;
+  color: var(--fail);
 }
 
 /*
@@ -502,7 +502,8 @@ body {
   box-sizing: border-box;
   border: 1px solid transparent;
   border-left: none;
-  border-radius: 0 calc(var(--radius-panel) + 1px) calc(var(--radius-panel) + 1px) 0;
+  border-radius: 0 calc(var(--radius-panel) + var(--hairline))
+    calc(var(--radius-panel) + var(--hairline)) 0;
   content: "";
   pointer-events: none;
   transition: border-color var(--medium) var(--ease);
@@ -635,7 +636,7 @@ body {
   align-items: center;
   padding: var(--pad-xs) var(--pad-sm);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   /* The theme's gizmo surface, so the pill matches dark mode. */
   background: var(--gizmo-surface);
   color: var(--gizmo-text);
@@ -656,7 +657,7 @@ body {
   align-items: baseline;
   padding: var(--pad-xs) var(--pad-sm);
   border: 2px solid var(--select);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   /* The theme's gizmo surface, so the pill matches dark mode. */
   background: var(--gizmo-surface);
   color: var(--gizmo-text);
@@ -675,7 +676,7 @@ body {
 .edge-gizmo__offer {
   padding: var(--pad-xs) var(--pad-sm);
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--gizmo-label-surface);
   color: var(--gizmo-label-text);
   font: 600 var(--text-size-sm) / 1 var(--font);
@@ -763,7 +764,7 @@ html[data-model-busy] canvas.viewport {
   align-items: baseline;
   padding: var(--pad-xs) var(--pad-sm);
   border: 2px solid var(--select);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   /* The theme's gizmo surface, so the pill matches dark mode. */
   background: var(--gizmo-surface);
   color: var(--gizmo-text);
@@ -788,7 +789,7 @@ html[data-model-busy] canvas.viewport {
 .extrude-gizmo__options-button {
   padding: var(--pad-xs) var(--pad-sm);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   /* The theme's gizmo surface, so the pill matches dark mode. */
   background: var(--gizmo-surface);
   color: var(--gizmo-text);
@@ -833,7 +834,7 @@ html[data-model-busy] canvas.viewport {
   height: 22px;
   padding: 0 var(--pad-xs) 0 var(--pad-sm);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--gizmo-surface-raised);
   color: var(--gizmo-text);
   font: 600 var(--text-size-sm) / 1 var(--font);
@@ -882,7 +883,7 @@ html[data-model-busy] canvas.viewport {
   align-items: baseline;
   padding: 2px 4px;
   border: 1.5px solid transparent;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: var(--canvas-bottom);
   color: var(--text);
   font: 600 var(--text-size-sm) / 1 var(--font-mono);
@@ -1015,7 +1016,7 @@ span.sketch-dimension__value {
   height: 34px;
   padding: 0 var(--pad);
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-dim);
   font-size: var(--text-size-sm);
@@ -1056,7 +1057,7 @@ span.sketch-dimension__value {
 .prefs-hero h1 {
   margin: 5px 0 0;
   color: var(--text);
-  font-size: 28px;
+  font-size: var(--text-size-display);
   font-weight: 620;
   letter-spacing: -0.025em;
 }
@@ -1072,7 +1073,7 @@ span.sketch-dimension__value {
 .prefs-title {
   margin: 0 0 var(--pad-lg);
   color: var(--text);
-  font-size: 20px;
+  font-size: var(--text-size-heading);
   line-height: 1.2;
 }
 
@@ -1181,7 +1182,7 @@ span.sketch-dimension__value {
   width: 128px;
   height: 128px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--radius-panel);
   /* The island's dark background, where he appears. */
   background: rgb(10 10 12);
 }
@@ -1223,7 +1224,7 @@ span.sketch-dimension__value {
   max-width: 56ch;
   margin: 0;
   color: var(--text-dim);
-  font-size: var(--text-size-md, 15px);
+  font-size: var(--text-size-title);
   line-height: 1.5;
 }
 .prefs-actions {
@@ -1268,7 +1269,7 @@ span.sketch-dimension__value {
 .prefs-planned {
   padding: 3px 8px;
   border: 1px dashed var(--line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-faint);
   font-size: var(--text-size-badge);
 }
@@ -1280,31 +1281,31 @@ span.sketch-dimension__value {
   padding: 17px;
   margin-bottom: 24px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--library-pane, var(--surface-panel));
 }
 .prefs-status-card__icon {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   object-fit: contain;
 }
 .prefs-status-card h2 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: var(--text-size-title);
 }
 .prefs-status-card p {
   margin: 0;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: var(--text-size);
   line-height: 1.45;
 }
 .prefs-badge {
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 7%);
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: var(--text-size-badge);
   font-weight: 600;
 }
 
@@ -1509,7 +1510,7 @@ html.scrubbing * {
   height: 15px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--accent) 75%, white);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: var(--accent);
   box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
   pointer-events: auto;
@@ -1534,7 +1535,7 @@ html.scrubbing * {
   background: color-mix(in srgb, var(--canvas-bottom) 18%, transparent);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  mask-image: radial-gradient(ellipse, #000 42%, transparent 74%);
+  mask-image: radial-gradient(ellipse, black 42%, transparent 74%);
   pointer-events: none;
 }
 

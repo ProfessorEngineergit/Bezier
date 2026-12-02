@@ -1,16 +1,13 @@
 /*
  * The start page: a sheet over the workspace, with the editor hidden behind it.
  *
- * Monochrome to match the mark; blue is reserved for viewport selection. The colour roles are
- * redefined on `.library` rather than in tokens.css, so the editor is untouched and the dialogs,
- * menus and settings shown inside the start page inherit them.
+ * Monochrome to match the mark; blue is reserved for viewport selection. The accent and the
+ * selection text are the look's, so a look restyles this page too; only the sheet, its panes and
+ * hairlines are the page's own, defined on `.library` so the editor is untouched.
  */
 
 .library {
-  --accent: #ececee;
-  --accent-hover: #ffffff;
   --accent-quiet: rgb(255 255 255 / 10%);
-  --text-on-accent: #161618;
   --library-sheet: #121214;
   --library-pane: rgb(255 255 255 / 3.5%);
   --library-field: rgb(0 0 0 / 22%);
@@ -18,7 +15,7 @@
   --library-hairline-strong: rgb(255 255 255 / 22%);
   --library-hover: rgb(255 255 255 / 6%);
   --library-selected: rgb(255 255 255 / 10%);
-  --library-selected-text: #ffffff;
+  --library-selected-text: var(--band-selected-text);
   --library-thumb: #1b1b1d;
   --library-floor: rgb(255 255 255 / 4.5%);
   --library-vignette: rgb(0 0 0 / 34%);
@@ -47,10 +44,7 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .library {
-    --accent: #1d1d1f;
-    --accent-hover: #000000;
     --accent-quiet: rgb(0 0 0 / 7%);
-    --text-on-accent: #ffffff;
     --library-sheet: #f4f4f6;
     --library-pane: rgb(255 255 255 / 50%);
     --library-field: rgb(255 255 255 / 72%);
@@ -58,7 +52,7 @@
     --library-hairline-strong: rgb(0 0 0 / 22%);
     --library-hover: rgb(0 0 0 / 5%);
     --library-selected: rgb(0 0 0 / 8%);
-    --library-selected-text: #000000;
+    --library-selected-text: var(--band-selected-text);
     --library-thumb: #e8e8eb;
     --library-floor: rgb(0 0 0 / 5%);
     --library-vignette: rgb(0 0 0 / 6%);
@@ -66,10 +60,7 @@
 }
 
 :root[data-theme="light"] .library {
-  --accent: #1d1d1f;
-  --accent-hover: #000000;
   --accent-quiet: rgb(0 0 0 / 7%);
-  --text-on-accent: #ffffff;
   --library-sheet: #f4f4f6;
   --library-pane: rgb(255 255 255 / 50%);
   --library-field: rgb(255 255 255 / 72%);
@@ -77,7 +68,7 @@
   --library-hairline-strong: rgb(0 0 0 / 22%);
   --library-hover: rgb(0 0 0 / 5%);
   --library-selected: rgb(0 0 0 / 8%);
-  --library-selected-text: #000000;
+  --library-selected-text: var(--band-selected-text);
   --library-thumb: #e8e8eb;
   --library-floor: rgb(0 0 0 / 5%);
   --library-vignette: rgb(0 0 0 / 6%);
@@ -184,7 +175,7 @@ body:has(> .library) .workspace {
   flex: none;
   color: var(--text);
   font:
-    650 15px / 1 "Archivo Brand",
+    650 var(--text-size-title) / 1 "Archivo Brand",
     var(--font);
   font-stretch: 125%;
   letter-spacing: 0.01em;
@@ -216,7 +207,7 @@ body:has(> .library) .workspace {
   width: 100%;
   padding: 0 8px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
   font: 500 var(--text-size) / 1.2 var(--font);
@@ -256,7 +247,7 @@ body:has(> .library) .workspace {
 .library-folder-slot {
   display: grid;
   grid-template-rows: auto 0fr;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   transition:
     grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1),
     background 200ms var(--ease),
@@ -314,7 +305,7 @@ body:has(> .library) .workspace {
   height: 33px;
   place-items: center;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 /* The slot the dragged card settles into while held over the folder. */
@@ -392,7 +383,7 @@ body:has(> .library) .workspace {
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-faint);
 }
@@ -426,7 +417,7 @@ body:has(> .library) .workspace {
   height: 30px;
   grid-template-columns: minmax(0, 1fr) 24px;
   align-items: center;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--text-dim);
 }
 
@@ -458,7 +449,7 @@ body:has(> .library) .workspace {
   margin: 3px 4px;
   padding: 0 6px;
   border: 1px solid var(--accent);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   outline: none;
   background: var(--library-field);
   color: var(--text);
@@ -490,7 +481,7 @@ body:has(> .library) .workspace {
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-faint);
   opacity: 0;
@@ -613,7 +604,7 @@ body:has(> .library) .workspace {
   overflow: hidden;
   padding: 4px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-faint);
   font: inherit;
@@ -672,7 +663,7 @@ button.library__crumb:hover {
   align-items: baseline;
   padding: 9px 12px;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font: 500 var(--text-size) / 1.2 var(--font);
@@ -691,7 +682,7 @@ button.library__crumb:hover {
 .library__emptyNote kbd {
   padding: 1px 5px;
   border: 1px solid var(--library-hairline);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font: var(--text-size-sm) / 1 var(--font);
 }
 
@@ -769,7 +760,7 @@ button.library__crumb:hover {
   margin: 0;
   color: var(--text);
   font:
-    650 17px / 1.2 "Archivo Brand",
+    650 var(--text-size-title) / 1.2 "Archivo Brand",
     var(--font);
   font-stretch: 112%;
 }
@@ -787,7 +778,7 @@ button.library__crumb:hover {
   margin: 0;
   color: var(--text);
   font:
-    650 26px / 1.1 "Archivo Brand",
+    650 var(--text-size-display) / 1.1 "Archivo Brand",
     var(--font);
   font-stretch: 112%;
   letter-spacing: -0.01em;
@@ -820,7 +811,7 @@ button.library__crumb:hover {
 .library__emptyTitle {
   margin: 0;
   color: var(--text);
-  font: 600 15px / 1.3 var(--font);
+  font: 600 var(--text-size-title) / 1.3 var(--font);
 }
 
 .library__emptyNote {
@@ -855,7 +846,7 @@ button.library__crumb:hover {
   padding: 10px;
   overflow: hidden;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background:
     radial-gradient(120% 95% at 50% 40%, transparent 35%, var(--library-vignette)),
     linear-gradient(var(--library-floor) 1px, transparent 1px) center / 18px 18px,
@@ -956,7 +947,7 @@ body[data-carrying] .tile {
   margin: -1px -5px;
   padding: 1px 5px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   cursor: text;
@@ -994,7 +985,7 @@ body[data-carrying] .tile {
   min-width: 0;
   padding: 1px 4px;
   border: 1px solid var(--accent);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   outline: none;
   background: var(--library-field);
   color: var(--text);
@@ -1024,7 +1015,7 @@ body[data-carrying] .tile {
   margin-top: -3px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-faint);
   opacity: 0;
@@ -1104,7 +1095,7 @@ body[data-carrying] .tile {
   margin: 0;
   color: var(--text);
   font:
-    650 26px / 1.15 "Archivo Brand",
+    650 var(--text-size-display) / 1.15 "Archivo Brand",
     var(--font);
   font-stretch: 112%;
 }
@@ -1172,7 +1163,7 @@ body[data-carrying] .tile {
   z-index: 50;
   pointer-events: none;
   border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: rgb(255 255 255 / 7%);
 }
 
@@ -1196,10 +1187,10 @@ body[data-carrying] .tile {
   height: 40px;
   padding: 0 10px;
   place-items: center;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   background: var(--accent);
   color: var(--text-on-accent);
-  font: 600 22px / 1 var(--font);
+  font: 600 var(--text-size-heading) / 1 var(--font);
 }
 
 /* The traffic lights leave less room in the narrow desktop sidebar. */
@@ -1216,7 +1207,7 @@ body[data-carrying] .tile {
   width: 20%;
   max-width: 76px;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--surface-control-glass) 55%, transparent);
   color: var(--text);
   opacity: 0.65;
@@ -1243,7 +1234,7 @@ body[data-carrying] .tile {
   margin: 0 0 18px;
   padding: 8px 8px 8px 14px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--surface-panel);
   color: var(--text-dim);
   font-size: var(--text-size-sm);
@@ -1276,10 +1267,10 @@ body[data-carrying] .tile {
   height: 26px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: var(--text-size-title);
   line-height: 1;
 }
 
@@ -1297,7 +1288,7 @@ body[data-carrying] .tile {
   min-width: 0;
   padding: 4px 8px 4px 4px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   font: inherit;

@@ -18,7 +18,7 @@
   gap: 18px;
   padding: 28px 16px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--library-pane, var(--surface-sunken));
 }
 
@@ -57,7 +57,7 @@
 
 .collab-splash__devices span {
   padding: 7px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--library-field, var(--surface-control));
   color: var(--text-dim);
   font-size: var(--text-size-sm);
@@ -67,7 +67,7 @@
 .collab-splash h2 {
   margin: 0 0 10px;
   color: var(--text);
-  font-size: 22px;
+  font-size: var(--text-size-heading);
   font-weight: 600;
   font-stretch: 114%;
   letter-spacing: -0.01em;
@@ -201,7 +201,7 @@
   margin-bottom: var(--pad);
   padding: 10px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--library-pane, var(--surface-sunken));
 }
 
@@ -233,7 +233,7 @@
   width: 100%;
   padding: 16px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   background: var(--library-pane, var(--surface-sunken));
   color: var(--text);
   font: inherit;
@@ -329,7 +329,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--surface-control);
-  font-size: 10px;
+  font-size: var(--text-size-badge);
   font-weight: 600;
 }
 
@@ -469,10 +469,10 @@
 .comments-count {
   min-width: 16px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--text-on-accent);
-  font: 600 var(--text-size-badge) / 16px var(--font);
+  font: 600 var(--text-size-badge) / 1.6 var(--font);
   text-align: center;
 }
 
@@ -608,7 +608,7 @@
   margin: -22px 0 0 -2px;
   padding: 0;
   border: 2px solid var(--text-on-accent);
-  border-radius: 11px 11px 11px 2px;
+  border-radius: var(--radius-control) var(--radius-control) var(--radius-control) var(--radius-xs);
   background: var(--accent);
   color: var(--text-on-accent);
   font: 600 var(--text-size-badge) / 1 var(--font);

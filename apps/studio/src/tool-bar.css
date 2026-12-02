@@ -52,7 +52,7 @@
   gap: 7px;
   height: 40px;
   padding: 0 10px 0 7px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   cursor: text;
   transition: background 120ms var(--ease);
 }
@@ -67,7 +67,7 @@
 }
 
 .param[data-invalid]:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--danger, #e5484d);
+  box-shadow: inset 0 0 0 1.5px var(--fail);
 }
 
 /* Between two cells at rest, a hair of a line. */
@@ -105,7 +105,7 @@
 
 /* The picture is the handle: drag it sideways and the number follows. */
 .param__icon--drag {
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   cursor: ew-resize;
   touch-action: none;
 }
@@ -123,7 +123,7 @@
 
 .param__label {
   color: var(--text-dim);
-  font: 500 10px / 12px var(--font);
+  font: 500 var(--text-size-badge) / 1.2 var(--font);
 }
 
 .param__value {
@@ -131,7 +131,7 @@
   gap: 3px;
   align-items: baseline;
   color: var(--text);
-  font: 600 13px / 16px var(--font);
+  font: 600 var(--text-size) / 1.23 var(--font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -147,7 +147,7 @@
 
 .property-panel__unit {
   color: var(--text-dim);
-  font: 500 10px / 16px var(--font);
+  font: 500 var(--text-size-badge) / 1.6 var(--font);
 }
 
 .param__chevron {
@@ -175,7 +175,7 @@
   width: 26px;
   height: 16px;
   margin: 0 0 0 4px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   accent-color: var(--select);
 }
 
@@ -190,7 +190,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--text-dim);
   cursor: default;
@@ -217,7 +217,7 @@
   min-width: 190px;
   padding: 6px;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--glass-bg-opaque);
   box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
   animation: param-more-in 140ms var(--ease);
@@ -247,7 +247,7 @@
   gap: 6px;
   height: 40px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: var(--text-size-sm);
 }
 
 /* Beside the Items panel at laptop width the name goes: the icon says what the tool is. */

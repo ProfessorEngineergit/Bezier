@@ -42,6 +42,16 @@
   --pad-xs: 3px;
   --pad-sm: 6px;
 
+  /* Shapes and type steps between the look's own: a pill, a hairline corner, and headings that grow
+     with the interface scale. Everything outside the token sheets uses these, never pixels. */
+  --radius-pill: 999px;
+  /* A border's width: what a concentric corner adds outside a line or takes away inside one. */
+  --hairline: 1px;
+  --radius-xs: calc(var(--radius-sm) / 2);
+  --text-size-title: calc(var(--text-size) * 4 / 3);
+  --text-size-heading: calc(var(--text-size) * 11 / 6);
+  --text-size-display: calc(var(--text-size) * 7 / 3);
+
   /*
    * The view cube, top right of the canvas. Size includes the gnomon, so the cube's own edge stays
    * close to the reference's ~46 px. Its shading is drawn, not themed: a look does not change it.

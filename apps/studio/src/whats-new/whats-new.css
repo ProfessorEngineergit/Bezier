@@ -8,7 +8,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: color-mix(in srgb, black 55%, transparent);
   backdrop-filter: blur(6px);
   animation: whats-new-in 220ms var(--ease) both;
 }
@@ -39,7 +39,7 @@
 .whats-new__head h2 {
   margin: 0;
   font:
-    700 30px / 1.15 "Archivo Brand",
+    700 var(--text-size-display) / 1.15 "Archivo Brand",
     var(--font);
   font-stretch: 112%;
   text-wrap: balance;
@@ -47,7 +47,7 @@
 .whats-new__head p {
   margin: 6px 0 0;
   color: var(--text-dim);
-  font-size: 15px;
+  font-size: var(--text-size-title);
 }
 
 .whats-new__picture {
@@ -112,14 +112,14 @@
 }
 .whats-new__words h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--text-size-heading);
   font-weight: 600;
   letter-spacing: -0.3px;
 }
 .whats-new__words p {
   margin: 0;
   color: var(--text-dim);
-  font-size: 15px;
+  font-size: var(--text-size-title);
   line-height: 1.55;
 }
 .whats-new .whats-new__count {
@@ -165,7 +165,7 @@
 }
 .whats-new__dots button[aria-selected="true"] {
   width: 22px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--text);
 }
 .whats-new__skip {

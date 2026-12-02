@@ -121,7 +121,7 @@
 }
 
 .sim-bar .sim-solve:hover {
-  background: color-mix(in srgb, var(--select) 84%, #000);
+  background: color-mix(in srgb, var(--select) 84%, black);
 }
 
 .sim-bar .sim-solve--running {
@@ -150,9 +150,9 @@
 
 .sim-badge {
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgb(255 176 32 / 16%);
-  color: #ffb020;
+  color: var(--warn);
   font: 600 var(--text-size-badge) / 1 var(--font);
   white-space: nowrap;
 }
@@ -186,7 +186,7 @@
 .sim-hint kbd {
   padding: 2px 5px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: var(--text-faint);
   font: var(--text-size-badge) / 1 var(--font-mono);
 }
@@ -254,7 +254,7 @@
 
 .sim-glyphs text {
   fill: #fff;
-  font: 600 11px / 1 var(--font-mono);
+  font: 600 var(--text-size-sm) / 1 var(--font-mono);
   paint-order: stroke;
   stroke: rgb(0 0 0 / 70%);
   stroke-width: 3px;
@@ -262,7 +262,7 @@
 }
 
 .sim-glyphs .sim-glyphs__inside {
-  font-size: 9px;
+  font-size: var(--text-size-badge);
   stroke-width: 0;
 }
 

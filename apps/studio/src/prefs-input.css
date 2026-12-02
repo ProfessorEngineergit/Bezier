@@ -57,18 +57,18 @@
   border-radius: var(--radius-control);
   border: 1px solid var(--border, var(--control-hover));
   text-align: center;
-  font-size: 11px;
+  font-size: var(--text-size-sm);
   color: var(--text-muted, var(--text));
 }
 
 .gesture strong {
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--text-size);
 }
 
 .gesture kbd {
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--surface-popover);
   font: inherit;
 }

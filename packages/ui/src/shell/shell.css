@@ -167,7 +167,7 @@
   align-items: center;
   padding: var(--pad-xs) var(--pad-sm);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--text-on-accent);
   font: 600 var(--text-size-badge) / 1 var(--font);
@@ -461,7 +461,7 @@
   right: -4px;
   width: 9px;
   height: 9px;
-  border: 2px solid var(--canvas-top, #1d1d1f);
+  border: 2px solid var(--canvas-top);
   border-radius: 50%;
   background: var(--select);
   pointer-events: auto;
@@ -674,7 +674,7 @@
   min-width: 13px;
   height: 13px;
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: rgb(255 255 255 / 9%);
   color: var(--text-dim);
   font: 500 var(--text-size-badge) / 1 var(--font);
@@ -893,7 +893,7 @@
 .view-panel__views button {
   padding: 6px 2px;
   border: none;
-  border-radius: calc(var(--radius-control) - 2px);
+  border-radius: calc(var(--radius-control) - 2 * var(--hairline));
   background: var(--surface-control-glass);
   color: var(--text-dim);
   font: inherit;
@@ -935,7 +935,7 @@
 .view-panel__chip {
   padding: 6px 4px;
   border: none;
-  border-radius: calc(var(--radius-control) - 2px);
+  border-radius: calc(var(--radius-control) - 2 * var(--hairline));
   background: var(--surface-control-glass);
   color: var(--text-dim);
   font: inherit;
@@ -1113,7 +1113,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   align-items: center;
   padding: var(--pad-xs) 10px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--text);
   font: var(--text-size-sm) / 1 var(--font);
@@ -1150,7 +1150,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   width: min(22rem, calc(100vw - var(--pad-lg) * 2));
   padding: var(--pad-xs);
   border: 1px solid var(--glass-border);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--surface-popover, var(--glass-bg-opaque));
   box-shadow: var(--shadow-popover);
   color: var(--text);
@@ -1213,7 +1213,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
 
 .toast {
   --toast-mark: var(--text-dim);
-  --toast-mark-ink: var(--surface-popover, #2d2d2f);
+  --toast-mark-ink: var(--surface-popover);
 
   position: relative;
   display: flex;
@@ -1224,7 +1224,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   padding: 5px 12px 5px 10px;
   overflow: hidden;
   border: 1px solid var(--glass-border);
-  border-radius: 15px;
+  border-radius: var(--radius-lg);
   background: var(--surface-popover, var(--glass-bg-opaque));
   box-shadow: var(--shadow-popover);
   color: var(--text);
@@ -1380,7 +1380,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   width: 124px;
   height: 8px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   /* Faint empty segments, so the remaining length is always visible. */
   background: repeating-linear-gradient(
     90deg,
@@ -1407,7 +1407,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   right: 0;
   bottom: -1px;
   width: 5px;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background: var(--text);
   box-shadow:
     0 0 6px var(--text),
@@ -1423,7 +1423,7 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   background: linear-gradient(
     100deg,
     transparent 25%,
-    color-mix(in srgb, var(--surface, #000) 55%, transparent) 50%,
+    color-mix(in srgb, black 55%, transparent) 50%,
     transparent 75%
   );
   background-size: 220% 100%;

@@ -40,6 +40,7 @@ export const LOOK_KEYS = [
   'busy',
   'busy-track',
   'ok',
+  'warn',
   'fail',
   // text
   'text',
@@ -112,6 +113,7 @@ const NATIVE_DARK: Required<Omit<LookTokens, 'grid-panel-radius'>> = {
   busy: '#c9c9cf',
   'busy-track': 'rgb(201 201 207 / 20%)',
   ok: '#4fb06a',
+  warn: '#e0a42a',
   fail: '#e0554e',
   text: '#e0e0e0',
   'text-dim': '#909090',
@@ -168,6 +170,7 @@ const NATIVE_LIGHT: LookTokens = {
   busy: '#5c5c5e',
   'busy-track': 'rgb(92 92 94 / 18%)',
   ok: '#2f8f4c',
+  warn: '#a8700f',
   fail: '#c23b34',
   text: '#1a1a1a',
   'text-dim': '#505050',

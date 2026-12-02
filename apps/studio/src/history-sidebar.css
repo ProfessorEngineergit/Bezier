@@ -121,7 +121,7 @@
   right: calc(var(--grid-inset) + var(--grid-pad));
   left: calc(var(--grid-inset) + var(--grid-pad) + var(--grid-icon) / 2);
   height: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background: var(--accent);
   content: "";
 }
@@ -155,7 +155,8 @@
   box-sizing: border-box;
   border: 1px solid transparent;
   border-right: none;
-  border-radius: calc(var(--radius-panel) + 1px) 0 0 calc(var(--radius-panel) + 1px);
+  border-radius: calc(var(--radius-panel) + var(--hairline)) 0 0
+    calc(var(--radius-panel) + var(--hairline));
   content: "";
   pointer-events: none;
   transition: border-color var(--medium) var(--ease);

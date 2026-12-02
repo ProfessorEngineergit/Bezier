@@ -1,0 +1,134 @@
+{
+  "apps/studio/src/BodyList.tsx": {
+    "raw-field": 2
+  },
+  "apps/studio/src/ConstraintBar.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/DashboardCard.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/DimensionInput.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/EdgeGizmo.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/ExtrudeGizmo.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/ImageNumberField.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/LibraryFolderRow.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/MoveGizmo.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/PreferencesNib.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/SketchActionBar.tsx": {
+    "raw-field": 2
+  },
+  "apps/studio/src/SketchConstraintMarks.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/collab/CollabConnect.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/collab/Comments.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/convert/ConvertPanel.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/intro/film.css": {
+    "hex": 5
+  },
+  "apps/studio/src/landing/landing.css": {
+    "hex": 3
+  },
+  "apps/studio/src/library.css": {
+    "hex": 6
+  },
+  "apps/studio/src/move-gizmo.css": {
+    "hex": 1
+  },
+  "apps/studio/src/parts/PartsLibrary.tsx": {
+    "raw-field": 2
+  },
+  "apps/studio/src/parts/parts-library.css": {
+    "hex": 5
+  },
+  "apps/studio/src/plugins/PluginLayer.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/report/ReportWindow.tsx": {
+    "raw-field": 2
+  },
+  "apps/studio/src/report/report.css": {
+    "hex": 3
+  },
+  "apps/studio/src/simulation/SimulationParts.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/simulation/sim-inspector.css": {
+    "hex": 13
+  },
+  "apps/studio/src/simulation/simulation.css": {
+    "hex": 6
+  },
+  "apps/studio/src/styles.css": {
+    "hex": 6
+  },
+  "apps/studio/src/viewer/ViewerLink.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/viewer/viewer-app.css": {
+    "hex": 4
+  },
+  "apps/studio/src/workspaces/DrawingInspector.tsx": {
+    "raw-field": 5
+  },
+  "apps/studio/src/workspaces/EditableDrawingText.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/workspaces/FaceColourSection.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/workspaces/MaterialColorPicker.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/workspaces/PhysicsGroups.tsx": {
+    "raw-field": 1
+  },
+  "apps/studio/src/workspaces/VisualizeWorkspace.tsx": {
+    "raw-field": 4
+  },
+  "apps/studio/src/workspaces/drawings.css": {
+    "hex": 4
+  },
+  "apps/studio/src/workspaces/visualize.css": {
+    "hex": 22
+  },
+  "packages/ui/src/PropertyPanel.tsx": {
+    "raw-field": 2
+  },
+  "packages/ui/src/shell/Popover.tsx": {
+    "raw-field": 1
+  },
+  "packages/ui/src/shell/Slider.tsx": {
+    "raw-field": 1
+  },
+  "packages/ui/src/shell/TitleBar.tsx": {
+    "raw-field": 1
+  },
+  "packages/ui/src/shell/ViewPanelSections.tsx": {
+    "raw-field": 1
+  },
+  "packages/ui/src/shell/shell.css": {
+    "hex": 2
+  }
+}

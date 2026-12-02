@@ -28,7 +28,7 @@
 
 .dwg__sheet {
   position: absolute;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: #fff;
   box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 }
@@ -170,7 +170,7 @@
 
 /* Scrolled content fades out before it reaches the overview. */
 .dwg-inspector__scroll[data-scrolled] {
-  mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+  mask-image: linear-gradient(to bottom, transparent 0, black 30px);
 }
 
 .dwg-inspector::after {
@@ -182,7 +182,8 @@
   box-sizing: border-box;
   border: 1px solid transparent;
   border-right: none;
-  border-radius: calc(var(--radius-lg) + 1px) 0 0 calc(var(--radius-lg) + 1px);
+  border-radius: calc(var(--radius-lg) + var(--hairline)) 0 0
+    calc(var(--radius-lg) + var(--hairline));
   content: "";
   pointer-events: none;
   transition: border-color var(--medium) var(--ease);
@@ -262,7 +263,7 @@
   height: 30px;
   padding: 0 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   outline: none;
   background: var(--surface-sunken);
   color: var(--text);
@@ -281,7 +282,7 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-sunken);
 }
 
@@ -291,7 +292,7 @@
   height: 26px;
   padding: 0 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
   font-size: var(--text-size-sm);
@@ -315,7 +316,7 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-sunken);
 }
 
@@ -385,7 +386,7 @@
   height: 26px;
   padding: 0 10px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--surface-control);
   color: var(--text);
   font-size: var(--text-size-sm);
@@ -427,7 +428,7 @@
   gap: 8px;
   align-items: center;
   padding: 0 4px 0 10px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-sunken);
   font: var(--text-size-sm) / 1 var(--font-mono);
 }
@@ -440,7 +441,7 @@
   width: 24px;
   height: 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-faint);
 }
@@ -491,7 +492,7 @@
   );
   margin: 0;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text);
   font-size: var(--text-size-sm);
   transform: translateX(-50%);
@@ -507,7 +508,7 @@
 .dwg__hint kbd {
   padding: 1px 5px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font: var(--text-size-badge) / 1 var(--font-mono);
 }
 
@@ -558,7 +559,7 @@
   height: 26px;
   padding: 0 10px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--surface-control);
   color: var(--text);
 }
@@ -595,7 +596,7 @@
   width: 24px;
   height: 24px;
   place-items: center;
-  font-size: 16px;
+  font-size: var(--text-size-title);
   line-height: 1;
 }
 .dwg-items h3 {
@@ -804,10 +805,10 @@
   height: 28px;
   padding: 0 8px;
   border: 1px solid #2f7bf5;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: white;
   color: #1f2830;
-  font: 500 13px var(--font);
+  font: 500 var(--text-size) var(--font);
   box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
 }
 
@@ -888,7 +889,7 @@
   position: absolute;
   z-index: 3;
   border: 1px solid var(--select);
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--select) 12%, transparent);
   pointer-events: none;
 }
@@ -906,7 +907,7 @@
 .dwg-kind small {
   min-width: 16px;
   padding: 1px 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-sunken);
   color: var(--text-dim);
   font: 600 var(--text-size-badge) / 1.4 var(--font);
@@ -916,7 +917,7 @@
   width: 100%;
   padding: 7px 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   outline: none;
   background: var(--surface-sunken);
   color: var(--text);
