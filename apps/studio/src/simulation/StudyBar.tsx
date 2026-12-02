@@ -3,70 +3,70 @@
  * bar height in Visualize and Drawings so the three line up.
  */
 
-import {
-  MATERIALS,
-  type MeshResolution,
-  RESOLUTION_ELEMENTS,
-  STUDY_KINDS,
-  type StudyKind,
-} from '@bezier/sim';
+import { MATERIALS, type MeshResolution, RESOLUTION_ELEMENTS, STUDY_KINDS } from '@bezier/sim';
 import { MaterialIcon, MeshIcon, Slider, SolveIcon, StudyIcon, shortcutLabel } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
+import type { ReactNode } from 'react';
 import type { SimulationHandle } from './use-simulation.js';
+
+const resolutionLabel = (resolution: MeshResolution) =>
+  `${resolution[0]?.toUpperCase() ?? ''}${resolution.slice(1)} · ${String(Math.round(RESOLUTION_ELEMENTS[resolution] / 1000))}k`;
+
+/** The bar's own face for a dropdown: its icon, what is chosen, the chevron. */
+const face = (icon: ReactNode, value: string | undefined) => (
+  <>
+    {icon}
+    <span className="sim-select__value">{value}</span>
+    <span className="bz-chevron" data-open="" />
+  </>
+);
 
 export function StudyBar({ sim }: { sim: SimulationHandle }) {
   const optimising = sim.study.kind === 'shape-optimisation';
   return (
     <div aria-label="Study" className="sim-bar" role="toolbar">
-      <label className="sim-select" title="Study type">
-        <StudyIcon />
-        <select
-          onChange={(event) => sim.setKind(event.target.value as StudyKind)}
-          value={sim.study.kind}
-        >
-          {STUDY_KINDS.map((kind) => (
-            <option disabled={!kind.available} key={kind.id} value={kind.id}>
-              {kind.label}
-              {kind.available ? '' : ' (soon)'}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="sim-select" title="Material">
-        <MaterialIcon />
-        <select
-          onChange={(event) => sim.setMaterial(event.target.value)}
-          value={sim.study.materialId}
-        >
-          <optgroup label="Printed polymers">
-            {MATERIALS.filter((m) => m.family === 'polymer').map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Metals">
-            {MATERIALS.filter((m) => m.family === 'metal').map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </optgroup>
-        </select>
-      </label>
-      <label className="sim-select" title="Mesh density">
-        <MeshIcon />
-        <select
-          onChange={(event) => sim.setResolution(event.target.value as MeshResolution)}
-          value={sim.study.resolution}
-        >
-          {(Object.keys(RESOLUTION_ELEMENTS) as MeshResolution[]).map((resolution) => (
-            <option key={resolution} value={resolution}>
-              {resolution[0]?.toUpperCase()}
-              {resolution.slice(1)} · {Math.round(RESOLUTION_ELEMENTS[resolution] / 1000)}k
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        className="sim-select"
+        face={face(<StudyIcon />, STUDY_KINDS.find((k) => k.id === sim.study.kind)?.label)}
+        label="Study type"
+        onChange={sim.setKind}
+        options={STUDY_KINDS.map((kind) => ({
+          value: kind.id,
+          label: kind.label,
+          disabled: kind.available ? false : 'Not in Bezier yet.',
+        }))}
+        value={sim.study.kind}
+      />
+      <Dropdown
+        className="sim-select"
+        face={face(<MaterialIcon />, MATERIALS.find((m) => m.id === sim.study.materialId)?.name)}
+        label="Material"
+        onChange={sim.setMaterial}
+        options={[
+          ...MATERIALS.filter((m) => m.family === 'polymer').map((m) => ({
+            value: m.id,
+            label: m.name,
+            group: 'Printed polymers',
+          })),
+          ...MATERIALS.filter((m) => m.family === 'metal').map((m) => ({
+            value: m.id,
+            label: m.name,
+            group: 'Metals',
+          })),
+        ]}
+        value={sim.study.materialId}
+      />
+      <Dropdown
+        className="sim-select"
+        face={face(<MeshIcon />, resolutionLabel(sim.study.resolution))}
+        label="Mesh density"
+        onChange={sim.setResolution}
+        options={(Object.keys(RESOLUTION_ELEMENTS) as MeshResolution[]).map((resolution) => ({
+          value: resolution,
+          label: resolutionLabel(resolution),
+        }))}
+        value={sim.study.resolution}
+      />
       {optimising && (
         <div className="sim-range" title="Share of the material to keep">
           <Slider

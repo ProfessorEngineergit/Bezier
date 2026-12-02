@@ -5,6 +5,7 @@
 
 import type { FeatureRecord } from '@bezier/core';
 import { Slider } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { ImageNumberField } from './ImageNumberField.js';
 import { InspectionPanel } from './InspectionPanel.js';
@@ -180,21 +181,15 @@ export function ImagePanel({
         />
 
         <div className="image-panel__plane">
-          <label className="image-field__label" htmlFor={`image-plane-${feature.id}`}>
+          <span aria-hidden="true" className="image-field__label">
             Plane
-          </label>
-          <select
-            className="image-panel__select"
-            id={`image-plane-${feature.id}`}
-            onChange={(event) => onPatch({ plane: event.target.value })}
+          </span>
+          <Dropdown
+            label="Plane"
+            onChange={(name) => onPatch({ plane: name })}
+            options={PLANES.map((name) => ({ value: name, label: name }))}
             value={plane}
-          >
-            {PLANES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className="image-panel__actions">

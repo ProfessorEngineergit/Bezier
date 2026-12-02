@@ -16,6 +16,7 @@
 
 import type { StableRef } from '@bezier/core';
 import { selectOnFocus, typedNumber } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 import { type FocusEvent, useEffect, useRef, useState } from 'react';
 import { px, setStyle } from './dom-writes.js';
 import { GizmoArrow } from './GizmoArrow.js';
@@ -332,6 +333,12 @@ export function ExtrudeGizmo({
     };
   }, [onPreview, onCommit, signed]);
 
+  const resultValue: PullSense = signed ? shownSense(liveRef.current, sense) : operation;
+  const resultOptions: readonly PullSense[] = signed
+    ? SIGNED_OPERATIONS
+    : canCombine
+      ? operations
+      : NEW_ONLY;
   return (
     <div
       className="extrude-gizmo"
@@ -433,11 +440,16 @@ export function ExtrudeGizmo({
         {/* What the extrude makes, always visible beside the number: a new body, added material,
             or a cut. On a face pull the menu reads and sets the distance's sign. */}
         {showOptions && (
-          <select
-            aria-label="Extrude result"
+          <Dropdown
             className="extrude-gizmo__result"
-            onChange={(event) => {
-              const chosen = event.target.value as PullSense;
+            face={
+              <>
+                {RESULT_LABELS[resultValue]}
+                <span className="bz-chevron" data-open="" />
+              </>
+            }
+            label="Extrude result"
+            onChange={(chosen) => {
               if (!signed) return onOperationChange(chosen);
               setSense(chosen);
               senseRef.current = chosen;
@@ -453,32 +465,35 @@ export function ExtrudeGizmo({
               onPreview(next);
               onCommit(next);
             }}
-            value={signed ? shownSense(liveRef.current, sense) : operation}
-          >
-            {(signed ? SIGNED_OPERATIONS : canCombine ? operations : NEW_ONLY).map((option) => (
-              <option key={option} value={option}>
-                {RESULT_LABELS[option]}
-              </option>
-            ))}
-          </select>
+            options={resultOptions.map((option) => ({
+              value: option,
+              label: RESULT_LABELS[option],
+            }))}
+            value={resultValue}
+          />
         )}
         {optionsOpen && showDirection && (
           <div className="extrude-gizmo__options">
             {showDirection && (
-              <label>
-                Direction
-                <select
-                  aria-label="Extrude direction"
-                  onChange={(event) =>
-                    onDirectionChange(event.target.value as 'forward' | 'backward' | 'symmetric')
+              <div className="extrude-gizmo__option">
+                <span aria-hidden="true">Direction</span>
+                <Dropdown
+                  className="extrude-gizmo__result"
+                  face={
+                    <>
+                      {DIRECTION_LABELS[directionMode]}
+                      <span className="bz-chevron" data-open="" />
+                    </>
                   }
+                  label="Extrude direction"
+                  onChange={onDirectionChange}
+                  options={(['forward', 'backward', 'symmetric'] as const).map((value) => ({
+                    value,
+                    label: DIRECTION_LABELS[value],
+                  }))}
                   value={directionMode}
-                >
-                  <option value="forward">Forward</option>
-                  <option value="backward">Backward</option>
-                  <option value="symmetric">Symmetric</option>
-                </select>
-              </label>
+                />
+              </div>
             )}
           </div>
         )}
@@ -493,6 +508,12 @@ function shownSense(value: number, sense: PullSense): PullSense {
   if (value > 0) return sense === 'new' ? 'new' : 'add';
   return sense;
 }
+
+const DIRECTION_LABELS = {
+  forward: 'Forward',
+  backward: 'Backward',
+  symmetric: 'Symmetric',
+} as const;
 
 const RESULT_LABELS: Record<PullSense, string> = {
   new: 'New body',

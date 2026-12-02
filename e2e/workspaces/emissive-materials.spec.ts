@@ -1,6 +1,6 @@
 /** Compare exported render pixels: glow alone must not substitute for lighting the stage. */
 import { readFile } from 'node:fs/promises';
-import { addBox, openApp } from '../app.js';
+import { addBox, choose, openApp } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 test('LEDs illuminate the stage, headlights have a beam and ordinary materials clear emission', async ({
@@ -20,7 +20,7 @@ test('LEDs illuminate the stage, headlights have a beam and ordinary materials c
     'aria-valuenow',
     '3',
   );
-  await page.getByLabel('Light emission', { exact: true }).selectOption('surface');
+  await choose(page.getByRole('button', { name: /^Light emission:/ }), 'Surface glow');
   const capture = async (name: string) => {
     const saved = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Capture', exact: true }).click();
@@ -29,7 +29,7 @@ test('LEDs illuminate the stage, headlights have a beam and ordinary materials c
     return (await readFile(file)).toString('base64');
   };
   const surface = await capture('surface-only');
-  await page.getByLabel('Light emission', { exact: true }).selectOption('area');
+  await choose(page.getByRole('button', { name: /^Light emission:/ }), 'Area light');
   const area = await capture('blue-area');
   const difference = await page.evaluate(
     async ({ surface, area }) => {
@@ -61,14 +61,16 @@ test('LEDs illuminate the stage, headlights have a beam and ordinary materials c
   expect(difference, 'area light changes actual floor pixels').toBeGreaterThan(500);
   await page.getByLabel('Search materials').fill('Headlight');
   await page.getByRole('button', { name: 'Headlight', exact: true }).click();
-  await expect(page.getByLabel('Light emission', { exact: true })).toHaveValue('spot');
+  await expect(page.getByRole('button', { name: /^Light emission:/ })).toHaveAccessibleName(
+    'Light emission: Spotlight',
+  );
   await page.getByRole('slider', { name: 'Beam Angle', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('slider', { name: 'Beam Angle', exact: true })).toHaveAttribute(
     'aria-valuenow',
     '36',
   );
-  await page.getByLabel('Light direction', { exact: true }).selectOption('right');
+  await choose(page.getByRole('button', { name: /^Light direction:/ }), 'Right · +X');
   await capture('headlight-right');
   await page.getByLabel('Search materials').fill('LED Strip');
   await page.getByRole('button', { name: 'LED Strip', exact: true }).click();
@@ -79,7 +81,7 @@ test('LEDs illuminate the stage, headlights have a beam and ordinary materials c
   await capture('strip-off');
   await page.getByLabel('Search materials').fill('Polished Aluminium');
   await page.getByRole('button', { name: 'Polished Aluminium', exact: true }).click();
-  await expect(page.getByLabel('Light emission', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Light emission:/ })).toHaveCount(0);
   await capture('ordinary-material');
   await expect(page.locator('.viz__error')).toHaveCount(0);
 });

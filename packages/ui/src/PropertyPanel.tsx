@@ -32,6 +32,7 @@ import {
 } from './param-control.js';
 import { refLabel } from './ref-label.js';
 import { selectOnFocus } from './select-on-focus.js';
+import { Dropdown } from './system/parts/Overlays.js';
 import { typedNumber } from './typed-number.js';
 
 export interface PropertyPanelProps {
@@ -197,32 +198,31 @@ function ChoiceCell({
   onChange: (key: string, value: unknown) => void;
 }) {
   const shown = options.find((option) => option.value === control.value)?.label ?? '—';
+  // The cell draws what it says; the list is the design system's menu.
   return (
-    <label className="param param--choice">
-      <span aria-hidden="true" className="param__icon">
-        <BrandIcon name={paramIcon(control)} />
-      </span>
-      <span className="param__text">
-        <span className="param__label">{control.label}</span>
-        <span className="param__value">
-          {shown}
-          <svg aria-hidden="true" className="param__chevron" viewBox="0 0 8 8">
-            <path d="M1 2.5l3 3 3-3" fill="none" stroke="currentColor" strokeLinecap="round" />
-          </svg>
-        </span>
-      </span>
-      <select
-        aria-label={control.label}
-        onChange={(event) => onChange(control.key, event.target.value)}
-        value={control.value}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Dropdown
+      className="param param--choice"
+      face={
+        <>
+          <span aria-hidden="true" className="param__icon">
+            <BrandIcon name={paramIcon(control)} />
+          </span>
+          <span className="param__text">
+            <span className="param__label">{control.label}</span>
+            <span className="param__value">
+              {shown}
+              <svg aria-hidden="true" className="param__chevron" viewBox="0 0 8 8">
+                <path d="M1 2.5l3 3 3-3" fill="none" stroke="currentColor" strokeLinecap="round" />
+              </svg>
+            </span>
+          </span>
+        </>
+      }
+      label={control.label}
+      onChange={(value) => onChange(control.key, value)}
+      options={options}
+      value={String(control.value)}
+    />
   );
 }
 

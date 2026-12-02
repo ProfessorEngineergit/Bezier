@@ -75,7 +75,19 @@ does. Register with `useLayer('panel', open, onClose)`.
 **Menus** grow from their trigger and flip instead of being cut off at a window edge. A submenu stays
 open while the pointer travels toward it (the safe triangle, widened by 15°), and closes after two
 moves outside it. Arrows move, a letter jumps, Enter chooses, focus goes back to the trigger. A grey
-item says why in its tooltip.
+item says why in its tooltip. A menu never runs past the window: a long one scrolls, and with
+`search` it gets a field that narrows the items as one types. An item with `keepOpen` (a tick in a
+list of several) leaves the menu open, so several can be chosen in a row.
+
+**Dropdowns** open the same menu, with the current choice ticked. Options with a `group` are listed
+under its heading. Where a dropdown sits in a cell of its own shape (an inspector parameter, a pill
+on the canvas), `face` draws the trigger and the menu stays the system's.
+
+**Dialogs** take focus, keep Tab inside, and give it back when they close. An `alert` dialog (a
+confirmation) focuses its first action, so Enter never deletes by accident.
+
+**Rows** are named by their name, not by the buttons in them. Dragged with `watchRowDrag`, a row
+lands on another (into a folder) or, with `between`, above or below it, with a line where it will go.
 
 **Tooltips** come from `data-tip` (and `data-tip-key` for a shortcut), not `title`: they show after a
 moment, then at once for the next one, and follow the look.

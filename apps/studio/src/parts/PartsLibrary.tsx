@@ -6,6 +6,7 @@
 
 import { fastenerLengths } from '@bezier/core';
 import { CrossIcon } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { NUTS_AND_WASHERS, SCREWS, type StandardPart, sizesOf, usualLength } from './catalog.js';
 import type { OwnPart } from './own-parts.js';
@@ -251,24 +252,25 @@ export function PartsLibrary({
                 ))}
               </fieldset>
               {picked.part.long && (
-                <label className="parts-length">
-                  <span>Length</span>
-                  <span>
-                    {length}
-                    <small>mm</small>
-                    <select
-                      aria-label="Length"
-                      onChange={(event) => setLength(Number(event.target.value))}
-                      value={length}
-                    >
-                      {fastenerLengths(picked.part.kind, size).map((option) => (
-                        <option key={option} value={option}>
-                          {option} mm
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
+                <div className="parts-length">
+                  <span aria-hidden="true">Length</span>
+                  <Dropdown
+                    className="parts-length__value"
+                    face={
+                      <>
+                        {length}
+                        <small>mm</small>
+                      </>
+                    }
+                    label="Length"
+                    onChange={(option) => setLength(Number(option))}
+                    options={fastenerLengths(picked.part.kind, size).map((option) => ({
+                      value: String(option),
+                      label: `${String(option)} mm`,
+                    }))}
+                    value={String(length)}
+                  />
+                </div>
               )}
             </>
           )}

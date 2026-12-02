@@ -191,8 +191,7 @@ body {
   color: var(--text-dim);
 }
 
-.property-panel__row input[type="number"],
-.property-panel__row select {
+.property-panel__row input[type="number"] {
   width: 5.5rem;
   padding: var(--pad-xs) var(--pad-sm);
   border: 1px solid var(--line);
@@ -880,13 +879,13 @@ html[data-model-busy] canvas.viewport {
   box-shadow: var(--shadow-popover);
   font-size: var(--text-size-sm);
 }
-.extrude-gizmo__options label {
+.extrude-gizmo__option {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.extrude-gizmo__options label + label {
+.extrude-gizmo__option + .extrude-gizmo__option {
   margin-top: 10px;
 }
 
@@ -896,14 +895,19 @@ html[data-model-busy] canvas.viewport {
   font-weight: 600;
 }
 
-.extrude-gizmo__value select {
+/* The pill opens the system's menu; it draws only what is chosen and the chevron. */
+.extrude-gizmo__result {
+  display: inline-flex;
+  gap: var(--pad-xs);
+  align-items: center;
   height: 22px;
-  padding: 0 var(--pad-xs);
+  padding: 0 var(--pad-xs) 0 var(--pad-sm);
   border: none;
   border-radius: 999px;
   background: var(--gizmo-surface-raised);
   color: var(--gizmo-text);
   font: 600 var(--text-size-sm) / 1 var(--font);
+  cursor: default;
 }
 
 /* Sketch dimensions are drafting marks, not operation pills: extension lines, inward arrowheads,

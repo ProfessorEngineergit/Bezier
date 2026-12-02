@@ -3,7 +3,7 @@
  * its size and style can then be edited.
  */
 
-import { addBox, expectSaid, openApp, openItems, pickAt, railButton } from '../app.js';
+import { addBox, choose, expectSaid, openApp, openItems, pickAt, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** Tools is a flyout that stays open after a command, so open it only if it is closed. */
@@ -25,7 +25,7 @@ test('Hole drills the clicked face, and its style can be changed', async ({ page
   const inspector = page.locator('.inspector');
   await expect(inspector.locator('.move-gizmo__heading strong')).toHaveText('Hole');
   await expect(inspector.getByLabel('Diameter', { exact: true })).toHaveValue('5');
-  await inspector.getByLabel('Style').selectOption('counterbore');
+  await choose(inspector.getByRole('button', { name: /^Style:/ }), 'Counterbore');
   await expect(page.getByText('Hole could not be created')).toHaveCount(0);
   await expect(page.locator('.history-step', { hasText: 'Hole' })).not.toHaveAttribute(
     'data-state',

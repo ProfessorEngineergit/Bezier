@@ -6,6 +6,7 @@
 
 import { formatRef } from '@bezier/core';
 import type { DrawingProjection } from '@bezier/kernel';
+import { Dropdown } from '@bezier/ui/system';
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -658,21 +659,20 @@ export function DrawingsWorkspace({
 
       {dimensioning && (
         <p className="dwg__hint" role="status">
-          <select
-            aria-label="Dimension type"
-            value={dimensionKind}
-            onChange={(e) => {
-              const kind = e.target.value;
-              if (kind === 'aligned' || kind === 'horizontal' || kind === 'vertical') {
-                setDimensionKind(kind);
-                setFirst(null);
-              }
+          <Dropdown
+            className="dwg__hint-choice"
+            label="Dimension type"
+            onChange={(kind) => {
+              setDimensionKind(kind);
+              setFirst(null);
             }}
-          >
-            <option value="aligned">Aligned</option>
-            <option value="horizontal">Horizontal</option>
-            <option value="vertical">Vertical</option>
-          </select>
+            options={[
+              { value: 'aligned', label: 'Aligned' },
+              { value: 'horizontal', label: 'Horizontal' },
+              { value: 'vertical', label: 'Vertical' },
+            ]}
+            value={dimensionKind}
+          />
           {first
             ? 'Choose another endpoint in this view'
             : 'Click two endpoints · drag labels to place · double-click to edit'}{' '}

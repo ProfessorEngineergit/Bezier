@@ -12,6 +12,7 @@ import {
   afterFrames,
   BOX,
   canvasRect,
+  choose,
   expectSaid,
   openApp,
   openItems,
@@ -274,7 +275,7 @@ test('a joint turns or slides one part on another, and the bill of materials cou
   await expect(
     page.locator('.history-step', { hasText: 'Joint' }).locator('.history-step__problem'),
   ).toHaveCount(0);
-  await inspector.getByLabel('Kind').selectOption('slider');
+  await choose(inspector.getByRole('button', { name: /^Kind:/ }), 'Slider');
   await expect(inspector.getByLabel('Distance', { exact: true })).toBeVisible();
 
   // Export: the two identical boxes are one line with a count of two.

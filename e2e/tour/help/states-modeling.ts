@@ -8,6 +8,7 @@ import type { Locator, Page } from '@playwright/test';
 import {
   afterFrames,
   canvasRect,
+  choose,
   doubleClickAt,
   openItems,
   pickAt,
@@ -236,7 +237,7 @@ export const MODELING: Record<string, State> = {
     await page.keyboard.press('v');
     await idle(page);
     const { points, inspector } = await inspected(page, 'Revolve', 'Axis');
-    await inspector.getByLabel('Axis', { exact: true }).selectOption('v');
+    await choose(inspector.getByRole('button', { name: /^Axis:/ }), 'Vertical');
     await idle(page);
     await page.keyboard.press('ControlOrMeta+1');
     await afterFrames(page);

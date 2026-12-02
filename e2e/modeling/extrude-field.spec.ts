@@ -5,7 +5,7 @@
  */
 
 import type { Page } from '@playwright/test';
-import { canvasRect, openApp, openItems, railButton } from '../app.js';
+import { canvasRect, choose, openApp, openItems, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 async function at(page: Page, fx: number, fy: number) {
@@ -52,7 +52,7 @@ test('changing the direction after typing keeps the typed distance and builds no
   await field.click();
   await page.keyboard.type('5');
   await page.getByRole('button', { name: 'Extrude options' }).click();
-  await page.getByRole('combobox', { name: 'Extrude direction' }).selectOption('symmetric');
+  await choose(page.getByRole('button', { name: /^Extrude direction:/ }), 'Symmetric');
   await expect(field).toHaveValue('5');
   await field.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);

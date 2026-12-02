@@ -226,15 +226,6 @@
   gap: var(--pad-sm);
 }
 
-.image-panel__select {
-  padding: 4px 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-control);
-  color: var(--text);
-  font: inherit;
-}
-
 .image-panel__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

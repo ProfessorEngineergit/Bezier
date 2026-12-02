@@ -5,7 +5,7 @@
  */
 
 import { statSync } from 'node:fs';
-import { addBox, canvasRect, openApp, railButton, screenPointOf } from '../app.js';
+import { addBox, canvasRect, choose, openApp, railButton, screenPointOf } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 test('a box fixed at one end and pushed on its face solves and shows stress on the part', async ({
@@ -178,11 +178,10 @@ test('a thermal study: a heated end and a held end solve to a temperature the pa
   await page.getByRole('button', { name: 'Workspace: Modeling' }).click();
   await page.getByRole('menuitemradio', { name: /Simulation/ }).click();
   const panel = page.getByRole('complementary', { name: 'Study', exact: true });
-  await page
-    .getByRole('toolbar', { name: 'Study' })
-    .locator('select')
-    .first()
-    .selectOption('thermal');
+  await choose(
+    page.getByRole('toolbar', { name: 'Study' }).getByRole('button', { name: /^Study type:/ }),
+    'Thermal',
+  );
   await expect(railButton(page, 'Heat')).toBeVisible();
   await expect(railButton(page, 'Force')).toHaveCount(0);
 
@@ -216,11 +215,10 @@ test('a double-click heats the whole body, not only the face under the pointer',
   await page.getByRole('button', { name: 'Workspace: Modeling' }).click();
   await page.getByRole('menuitemradio', { name: /Simulation/ }).click();
   const panel = page.getByRole('complementary', { name: 'Study', exact: true });
-  await page
-    .getByRole('toolbar', { name: 'Study' })
-    .locator('select')
-    .first()
-    .selectOption('thermal');
+  await choose(
+    page.getByRole('toolbar', { name: 'Study' }).getByRole('button', { name: /^Study type:/ }),
+    'Thermal',
+  );
   const rect = await canvasRect(page);
   const frontFace = screenPointOf(rect, { x: 12, y: 0, z: 7.5 });
   await railButton(page, 'Heat').click();

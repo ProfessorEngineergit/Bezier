@@ -85,7 +85,7 @@ test('a picture comes in on a plane, whole, selected, with its handles and its p
 
   // It is listed in Items, and an image is a history step like any other.
   await page.getByRole('button', { name: 'Items', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'plan', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'plan', exact: true })).toBeVisible();
 });
 
 test('dragging a corner resizes about the opposite corner, and undo takes it back', async ({
@@ -186,7 +186,7 @@ test('a picture is kept: it is in the project when it is opened again, at the si
   await page.locator('.tile__face').first().click();
   await expect(page.locator('canvas.viewport')).toBeVisible();
   await page.getByRole('button', { name: 'Items', exact: true }).click();
-  await page.getByRole('button', { name: 'site', exact: true }).click();
+  await page.getByRole('option', { name: 'site', exact: true }).click();
   await expect(field(page, 'Width')).toHaveValue('80');
 });
 

@@ -1,6 +1,6 @@
 /** The parts library: what it offers follows the standards, and a part lands where it should. */
 
-import { addBox, expectSaid, openApp, openItems, pickAt, railButton } from '../app.js';
+import { addBox, choose, expectSaid, openApp, openItems, pickAt, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 const sheet = (page: import('@playwright/test').Page) =>
@@ -20,8 +20,10 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
   await openItems(page);
   await openLibrary(page);
   await sheet(page).locator('.parts-sizes label', { hasText: /^M8$/ }).click();
-  await expect(sheet(page).getByLabel('Length')).toHaveValue('25');
-  await sheet(page).getByLabel('Length').selectOption('40');
+  await expect(sheet(page).getByRole('button', { name: /^Length:/ })).toHaveAccessibleName(
+    'Length: 25 mm',
+  );
+  await choose(sheet(page).getByRole('button', { name: /^Length:/ }), '40 mm');
   await add(page);
   await expect(sheet(page)).toHaveCount(0);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
@@ -46,7 +48,7 @@ test('nuts and washers have no length to choose', async ({ page }) => {
   await openApp(page);
   await openLibrary(page);
   await sheet(page).locator('.part-card', { hasText: 'Hex nut' }).locator('button').first().click();
-  await expect(sheet(page).getByLabel('Length')).toHaveCount(0);
+  await expect(sheet(page).getByRole('button', { name: /^Length:/ })).toHaveCount(0);
 });
 
 test('on a selected face a screw brings its counterbore and sits down in it', async ({ page }) => {

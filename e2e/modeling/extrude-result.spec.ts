@@ -4,7 +4,7 @@
  */
 
 import type { Page } from '@playwright/test';
-import { canvasRect, openApp, openItems, railButton } from '../app.js';
+import { canvasRect, choose, openApp, openItems, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 async function at(page: Page, fx: number, fy: number) {
@@ -56,15 +56,13 @@ test('a circle on a block pushed in cuts into it, by the distance or right throu
   await at(page, 0.5, 0.5);
   // On a face the sign gives the side: the menu offers join, cut, cut through and new body, and
   // defaults to join.
-  const result = page.getByRole('combobox', { name: 'Extrude result' });
-  await expect(result).toHaveValue('add');
-  await expect(result.locator('option')).toHaveText([
-    'Add to body',
-    'Cut from body',
-    'Cut through all',
-    'New body',
-  ]);
-  await result.selectOption('through');
+  const result = page.getByRole('button', { name: /^Extrude result:/ });
+  await expect(result).toHaveAccessibleName('Extrude result: Add to body');
+  await result.click();
+  await expect(
+    page.getByRole('menu', { name: 'Extrude result' }).getByRole('menuitemcheckbox'),
+  ).toHaveText(['Add to body', 'Cut from body', 'Cut through all', 'New body']);
+  await page.getByRole('menuitemcheckbox', { name: 'Cut through all' }).click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
   await expect(page.locator('.history-step')).toHaveText([
@@ -123,7 +121,7 @@ test('a circle sketched on the ground plane under a block cuts right through it'
   await finish(page);
   await at(page, 0.5, 0.5);
   // Off a part, the menu also offers cut through, reaching the block on either side.
-  await page.getByRole('combobox', { name: 'Extrude result' }).selectOption('through');
+  await choose(page.getByRole('button', { name: /^Extrude result:/ }), 'Cut through all');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
   await expect(page.locator('.history-step')).toHaveCount(4);

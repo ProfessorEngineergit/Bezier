@@ -379,14 +379,9 @@
   color: var(--text-dim);
 }
 
-.viz-light-select select {
+.viz-light-select .bz-dropdown {
+  width: auto;
   max-width: 160px;
-  padding: 7px 10px;
-  color: var(--text);
-  font: inherit;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-control);
 }
 
 .viz-library {

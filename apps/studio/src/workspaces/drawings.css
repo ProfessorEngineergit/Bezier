@@ -70,8 +70,7 @@
 }
 
 .dwg button:focus-visible,
-.dwg input:focus-visible,
-.dwg select:focus-visible {
+.dwg input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -289,8 +288,7 @@
   font-size: var(--text-size-sm);
 }
 
-.dwg input:not([type="range"], [type="checkbox"]),
-.dwg select {
+.dwg input:not([type="range"], [type="checkbox"]) {
   box-sizing: border-box;
   width: 100%;
   height: 30px;
@@ -303,8 +301,7 @@
   font: var(--text-size) / 1 var(--font);
 }
 
-.dwg input:focus:not([type="range"], [type="checkbox"]),
-.dwg select:focus {
+.dwg input:focus:not([type="range"], [type="checkbox"]) {
   border-color: var(--line-strong);
 }
 
@@ -845,15 +842,9 @@
   }
 }
 
-.dwg__hint select {
-  height: 30px;
-  max-width: 110px;
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--surface-control);
-  color: var(--text);
-  font: inherit;
+.dwg__hint-choice.bz-dropdown {
+  width: auto;
+  max-width: 130px;
 }
 .dwg-editable-text {
   cursor: text;

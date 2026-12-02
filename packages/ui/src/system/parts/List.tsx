@@ -7,6 +7,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -106,8 +107,12 @@ export function Row({
   style,
   ...rest
 }: RowProps) {
+  // The row is named by its name, not by every button in its trailing column.
+  const nameId = useId();
+  const named = rest['aria-label'] === undefined && !renaming;
   return (
     <div
+      aria-labelledby={named ? nameId : undefined}
       aria-selected={selected}
       className={cx('bz-row', className)}
       data-dim={dim ? '' : undefined}
@@ -124,7 +129,9 @@ export function Row({
           onDone={onRename}
         />
       ) : (
-        <span className="bz-row__name">{name}</span>
+        <span className="bz-row__name" id={nameId}>
+          {name}
+        </span>
       )}
       {(trail !== undefined || actions !== undefined || end !== undefined) && (
         <span className="bz-row__trail">

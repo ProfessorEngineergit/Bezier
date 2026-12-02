@@ -4,7 +4,14 @@
  */
 
 import type { Locator, Page } from '@playwright/test';
-import { canvasRect, commitExtrude, openApp, railButton, screenPointOf } from '../../app.js';
+import {
+  canvasRect,
+  choose,
+  commitExtrude,
+  openApp,
+  railButton,
+  screenPointOf,
+} from '../../app.js';
 import { expect, test } from '../../fixtures.js';
 import type { State } from './frame.js';
 import { toWorkspace } from './states-workspaces-world.js';
@@ -199,8 +206,8 @@ export const SIMULATION: Record<string, State> = {
   },
   'simulation-material-bar': async (page) => {
     await simulating(page);
-    const material = page.locator('label.sim-select[title="Material"]');
-    const mesh = page.locator('label.sim-select[title="Mesh density"]');
+    const material = page.getByRole('button', { name: /^Material:/ });
+    const mesh = page.getByRole('button', { name: /^Mesh density:/ });
     return { points: [material, mesh], area: [page.getByRole('toolbar', { name: 'Study' })] };
   },
   'simulation-results-bar': async (page) => {
@@ -223,9 +230,7 @@ export const SIMULATION: Record<string, State> = {
   },
   'simulation-optimisation-bar': async (page) => {
     await simulating(page);
-    await page
-      .locator('label.sim-select[title="Study type"] select')
-      .selectOption('shape-optimisation');
+    await choose(page.getByRole('button', { name: /^Study type:/ }), 'Shape Optimisation');
     const keep = page.locator('.sim-range');
     await expect(keep).toBeVisible();
     return { points: [keep], area: [page.getByRole('toolbar', { name: 'Study' })] };
@@ -233,9 +238,7 @@ export const SIMULATION: Record<string, State> = {
   'simulation-optimisation-result': async (page) => {
     test.setTimeout(500_000);
     await setUp(page);
-    await page
-      .locator('label.sim-select[title="Study type"] select')
-      .selectOption('shape-optimisation');
+    await choose(page.getByRole('button', { name: /^Study type:/ }), 'Shape Optimisation');
     await page.locator('.sim-solve').click();
     await expect(page.locator('.sim-legend')).toContainText('Material kept', { timeout: 300_000 });
     return { points: [page.locator('.sim-legend')], whole: true };

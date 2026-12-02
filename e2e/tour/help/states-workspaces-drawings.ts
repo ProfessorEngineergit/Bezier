@@ -1,7 +1,7 @@
 /** Pictures for the Drawings articles. */
 
 import type { Page } from '@playwright/test';
-import { railButton } from '../../app.js';
+import { choose, railButton } from '../../app.js';
 import { expect } from '../../fixtures.js';
 import type { State } from './frame.js';
 import { shownPart, toWorkspace } from './states-workspaces-world.js';
@@ -73,7 +73,7 @@ async function dimension(
   to: Point,
   count: number,
 ): Promise<void> {
-  await page.getByLabel('Dimension type').selectOption({ label: kind });
+  await choose(page.getByRole('button', { name: /^Dimension type:/ }), kind);
   await page.mouse.click(from.x, from.y);
   await page.mouse.click(to.x, to.y);
   await expect(page.locator('.dwg-dimension')).toHaveCount(count);
@@ -124,7 +124,7 @@ export const DRAWINGS: Record<string, State> = {
     await drawings(page);
     await page.getByRole('button', { name: 'Dimension', exact: true }).click();
     const front = await corners(page, 'front');
-    await page.getByLabel('Dimension type').selectOption({ label: 'Horizontal' });
+    await choose(page.getByRole('button', { name: /^Dimension type:/ }), 'Horizontal');
     await page.mouse.click(front.bottomLeft.x, front.bottomLeft.y);
     const hint = page.getByRole('status').filter({ hasText: 'Choose another endpoint' });
     await expect(hint).toBeVisible();

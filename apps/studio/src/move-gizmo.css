@@ -161,7 +161,10 @@
   -moz-appearance: textfield;
 }
 .move-gizmo__entry textarea,
-.move-gizmo__entry select {
+.move-gizmo__choice {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
   padding: 0;
   border: 0;
   outline: 0;

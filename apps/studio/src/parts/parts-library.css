@@ -335,8 +335,11 @@
   font: 500 11px var(--font);
 }
 
-.parts-length > span:last-child {
+.parts-length__value {
   position: relative;
+  border: 0;
+  outline: none;
+  cursor: default;
   display: flex;
   gap: 3px;
   align-items: center;
@@ -350,7 +353,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.parts-length > span:last-child:hover {
+.parts-length__value:hover {
   background: rgb(127 127 127 / 16%);
 }
 
@@ -360,15 +363,7 @@
   font: 500 10px var(--font);
 }
 
-/* The system's list of the standard's lengths opens from the whole field. */
-.parts-length select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-}
-
-.parts-length:focus-within > span:last-child {
+.parts-length__value:focus-visible {
   box-shadow: 0 0 0 1.5px var(--select);
 }
 

@@ -1,5 +1,5 @@
 /** Spatial assertions against real OCCT faces, independent of the gizmo's angle formula. */
-import { addBox, canvasRect, openApp, openItems, pickAt, screenPointOf } from '../app.js';
+import { addBox, canvasRect, choose, openApp, openItems, pickAt, screenPointOf } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 for (const [name, point, outward] of [
@@ -119,17 +119,17 @@ test('a face pull has the result menu, and it and the sign of the distance say t
   // The result menu is always shown while extruding. On a face it holds Add and Cut and follows the
   // sign of the distance; there is no separate direction chooser.
   await expect(page.getByRole('button', { name: 'Extrude options' })).toHaveCount(0);
-  const result = page.getByRole('combobox', { name: 'Extrude result' });
-  await expect(result).toHaveValue('add');
+  const result = page.getByRole('button', { name: /^Extrude result:/ });
+  await expect(result).toHaveAccessibleName('Extrude result: Add to body');
 
   // A negative value cuts into the body and commits a valid feature; the menu reflects it.
   const input = page.getByRole('textbox', { name: 'Extrude distance' });
   await input.fill('-5');
   await input.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(result).toHaveValue('cut');
+  await expect(result).toHaveAccessibleName('Extrude result: Cut from body');
   // Choosing Add turns the same pull outward.
-  await result.selectOption('add');
+  await choose(result, 'Add to body');
   await expect(input).toHaveValue('5');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);

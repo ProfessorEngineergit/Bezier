@@ -4,6 +4,7 @@
  */
 
 import { CrossIcon, Slider } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 import { type ReactNode, useRef, useState } from 'react';
 import { ResizeHandle } from '../ResizeHandle.js';
 import {
@@ -232,27 +233,24 @@ export function DrawingInspector(p: Props) {
                 ]}
                 value={options.projection}
               />
-              <label className="dwg-select">
-                <span>Scale</span>
-                <select
-                  aria-label="Scale"
-                  onChange={(e) => {
-                    if (e.target.value === 'auto') p.onAutoScale(true);
+              <div className="dwg-select">
+                <span aria-hidden="true">Scale</span>
+                <Dropdown
+                  label="Scale"
+                  onChange={(value) => {
+                    if (value === 'auto') p.onAutoScale(true);
                     else {
                       p.onAutoScale(false);
-                      patch('scale', Number(e.target.value));
+                      patch('scale', Number(value));
                     }
                   }}
+                  options={[
+                    { value: 'auto', label: `Auto (${scaleLabel(options.scale)})` },
+                    ...SCALES.map((s) => ({ value: String(s), label: scaleLabel(s) })),
+                  ]}
                   value={p.autoScale ? 'auto' : String(options.scale)}
-                >
-                  <option value="auto">Auto ({scaleLabel(options.scale)})</option>
-                  {SCALES.map((s) => (
-                    <option key={s} value={s}>
-                      {scaleLabel(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
             </>
           )}
         </Group>

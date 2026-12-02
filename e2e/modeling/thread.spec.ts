@@ -1,7 +1,7 @@
 /** Threads and metric holes through the rail, as someone uses them. */
 
 import type { Page } from '@playwright/test';
-import { addBox, canvasRect, openApp, openItems, pickAt, railButton } from '../app.js';
+import { addBox, canvasRect, choose, openApp, openItems, pickAt, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 const settled = (page: Page) => expect(page.locator('html[data-busy]')).toHaveCount(0);
@@ -59,7 +59,7 @@ test('a metric size sets the hole, and hides what it decides', async ({ page }) 
   await settled(page);
   const inspector = page.locator('.inspector');
   await expect(inspector.getByLabel('Diameter')).toBeVisible();
-  await inspector.getByLabel('Size').selectOption('M4');
+  await choose(inspector.getByRole('button', { name: /^Size:/ }), 'M4');
   await settled(page);
   await expect(inspector.getByLabel('Diameter')).toHaveCount(0);
   await expect(page.locator('.history-step__problem')).toHaveCount(0);

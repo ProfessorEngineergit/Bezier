@@ -6,6 +6,7 @@
 
 import {
   canvasRect,
+  choose,
   commitExtrude,
   openApp,
   openItems,
@@ -163,9 +164,11 @@ test('clicking a finished rectangle profile enters Extrude directly', async ({ p
   await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await page.locator('.history-step', { hasText: 'Extrude' }).click();
   await expect(page.locator('.inspector').getByLabel('Distance')).toHaveValue('24');
-  await page.locator('.inspector').getByLabel('Direction').selectOption('backward');
+  await choose(page.locator('.inspector').getByRole('button', { name: /^Direction:/ }), 'Backward');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.inspector').getByLabel('Direction')).toHaveValue('backward');
+  await expect(
+    page.locator('.inspector').getByRole('button', { name: /^Direction:/ }),
+  ).toHaveAccessibleName('Direction: Backward');
 });
 
 test('grid lock snaps new rectangle dimensions to its configured step', async ({ page }) => {

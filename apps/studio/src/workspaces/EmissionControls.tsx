@@ -1,5 +1,6 @@
-import type { EmissionDirection, EmissionMode, PresentationSettings } from '@bezier/renderer';
+import type { PresentationSettings } from '@bezier/renderer';
 import { Slider } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 
 export function EmissionControls({
   settings,
@@ -20,34 +21,36 @@ export function EmissionControls({
         format={(v) => `${v.toFixed(1)} ×`}
         onChange={(v) => onChange('emission', v)}
       />
-      <label className="viz-light-select">
-        Light emission
-        <select
-          aria-label="Light emission"
+      <div className="viz-light-select">
+        <span aria-hidden="true">Light emission</span>
+        <Dropdown
+          label="Light emission"
+          onChange={(value) => onChange('emissionMode', value)}
+          options={[
+            { value: 'surface', label: 'Surface glow' },
+            { value: 'area', label: 'Area light' },
+            { value: 'spot', label: 'Spotlight' },
+          ]}
           value={mode}
-          onChange={(e) => onChange('emissionMode', e.target.value as EmissionMode)}
-        >
-          <option value="surface">Surface glow</option>
-          <option value="area">Area light</option>
-          <option value="spot">Spotlight</option>
-        </select>
-      </label>
+        />
+      </div>
       {mode !== 'surface' && (
-        <label className="viz-light-select">
-          Direction
-          <select
-            aria-label="Light direction"
+        <div className="viz-light-select">
+          <span aria-hidden="true">Direction</span>
+          <Dropdown
+            label="Light direction"
+            onChange={(value) => onChange('emissionDirection', value)}
+            options={[
+              { value: 'front', label: 'Front · −Y' },
+              { value: 'back', label: 'Back · +Y' },
+              { value: 'left', label: 'Left · −X' },
+              { value: 'right', label: 'Right · +X' },
+              { value: 'up', label: 'Up · +Z' },
+              { value: 'down', label: 'Down · −Z' },
+            ]}
             value={settings.emissionDirection ?? 'front'}
-            onChange={(e) => onChange('emissionDirection', e.target.value as EmissionDirection)}
-          >
-            <option value="front">Front · −Y</option>
-            <option value="back">Back · +Y</option>
-            <option value="left">Left · −X</option>
-            <option value="right">Right · +X</option>
-            <option value="up">Up · +Z</option>
-            <option value="down">Down · −Z</option>
-          </select>
-        </label>
+          />
+        </div>
       )}
       {mode === 'spot' && (
         <Slider

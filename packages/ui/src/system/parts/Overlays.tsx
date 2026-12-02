@@ -14,6 +14,18 @@ export interface DropdownOption<T extends string> {
   label: string;
   icon?: ReactNode;
   disabled?: string | boolean;
+  /** A heading the option is listed under; options of one group must be next to each other. */
+  group?: string;
+}
+
+function groupsOf<T extends string>(options: readonly DropdownOption<T>[]) {
+  const groups: { label: string | undefined; options: DropdownOption<T>[] }[] = [];
+  for (const option of options) {
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last.label === option.group) last.options.push(option);
+    else groups.push({ label: option.group, options: [option] });
+  }
+  return groups;
 }
 
 /**
@@ -28,6 +40,7 @@ export function Dropdown<T extends string>({
   onChange,
   className,
   disabled = false,
+  face,
 }: {
   label: string;
   value: T;
@@ -35,6 +48,11 @@ export function Dropdown<T extends string>({
   onChange: (value: T) => void;
   className?: string;
   disabled?: boolean;
+  /**
+   * Draws the trigger instead of the field, where a dropdown sits in a cell of its own shape (an
+   * inspector parameter). The menu is the system's either way.
+   */
+  face?: ReactNode;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<{ keyboard: boolean } | null>(null);
@@ -45,7 +63,7 @@ export function Dropdown<T extends string>({
         aria-expanded={open !== null}
         aria-haspopup="menu"
         aria-label={`${label}: ${current?.label ?? ''}`}
-        className={cx('bz-field', 'bz-dropdown', className)}
+        className={face === undefined ? cx('bz-field', 'bz-dropdown', className) : className}
         disabled={disabled}
         onClick={(event) => setOpen(open === null ? { keyboard: event.detail === 0 } : null)}
         onKeyDown={(event) => {
@@ -62,26 +80,29 @@ export function Dropdown<T extends string>({
         ref={button}
         type="button"
       >
-        {current?.icon !== undefined && <Icon>{current.icon}</Icon>}
-        <span className="bz-dropdown__value">{current?.label}</span>
-        <span className="bz-chevron" data-open="" />
+        {face ?? (
+          <>
+            {current?.icon !== undefined && <Icon>{current.icon}</Icon>}
+            <span className="bz-dropdown__value">{current?.label}</span>
+            <span className="bz-chevron" data-open="" />
+          </>
+        )}
       </button>
       {open !== null && button.current !== null && (
         <Menu
           anchor={button.current.getBoundingClientRect()}
           focusFirst={open.keyboard}
-          groups={[
-            {
-              items: options.map((option) => ({
-                id: option.value,
-                label: option.label,
-                icon: option.icon,
-                disabled: option.disabled,
-                checked: option.value === value,
-                run: () => onChange(option.value),
-              })),
-            },
-          ]}
+          groups={groupsOf(options).map((group) => ({
+            ...(group.label === undefined ? {} : { label: group.label }),
+            items: group.options.map((option) => ({
+              id: option.value,
+              label: option.label,
+              icon: option.icon,
+              disabled: option.disabled,
+              checked: option.value === value,
+              run: () => onChange(option.value),
+            })),
+          }))}
           label={label}
           minWidth={button.current.offsetWidth}
           onClose={() => setOpen(null)}

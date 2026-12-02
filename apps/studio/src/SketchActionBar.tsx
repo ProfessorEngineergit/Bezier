@@ -14,6 +14,7 @@ import {
   transformSelection,
   typedNumber,
 } from '@bezier/ui';
+import { Dropdown } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import './move-gizmo.css';
 import { SKETCH_FONTS, type SketchFontName, sketchFont } from './sketch-font.js';
@@ -206,20 +207,25 @@ export function SketchActionBar({
             value={values.text ?? ''}
           />
         </label>,
-        <label className="move-gizmo__entry" key="font">
-          <span>Font</span>
-          <select
-            aria-label="Font"
-            onChange={(event) => setFontName(event.target.value as SketchFontName)}
+        <div className="move-gizmo__entry" key="font">
+          <span aria-hidden="true">Font</span>
+          <Dropdown
+            className="move-gizmo__choice"
+            face={
+              <>
+                {fontName}
+                <span className="bz-chevron" data-open="" />
+              </>
+            }
+            label="Font"
+            onChange={setFontName}
+            options={(Object.keys(SKETCH_FONTS) as SketchFontName[]).map((name) => ({
+              value: name,
+              label: name,
+            }))}
             value={fontName}
-          >
-            {Object.keys(SKETCH_FONTS).map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>,
+          />
+        </div>,
         field('height', 'Height', 'mm'),
       ]}
       {action === 'sketch-pattern' && (

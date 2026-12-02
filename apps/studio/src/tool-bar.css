@@ -159,14 +159,11 @@
 
 /* The system's own menu opens from the whole cell; the cell draws what it says. */
 .param--choice {
-  cursor: default;
-}
-
-.param--choice select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: default;
 }
 
