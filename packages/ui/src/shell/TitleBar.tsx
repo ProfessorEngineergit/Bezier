@@ -98,7 +98,13 @@ export function TitleBar({
         <Toasts notices={notificationFeed.notices} onDismiss={notificationFeed.onDismiss} />
       )}
 
-      <button className="titlebar__export" onClick={onExport} type="button">
+      <button
+        aria-haspopup="menu"
+        className="titlebar__export"
+        data-bar="export"
+        onClick={onExport}
+        type="button"
+      >
         <ExportIcon />
         Export
       </button>

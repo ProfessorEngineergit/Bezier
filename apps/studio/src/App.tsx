@@ -148,6 +148,8 @@ export function App() {
   const { lock: modelLock, showing: modelBusy } = useModelLock();
   const [fatal, setFatal] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  /** Export opened from a body's menu starts with that body. */
+  const [exportStart, setExportStart] = useState<readonly string[] | null>(null);
   const [workspace, setWorkspace] = useState<StudioMode>(prefs.startupWorkspace);
   const quick = useQuickSettings(workspace);
   const historyPanel = useHistorySidebar(workspace === 'design');
@@ -658,7 +660,10 @@ export function App() {
       }
       onActivateRight={(id) => (OWN_RIGHT.includes(id) ? activateLeft(id) : quick.activate(id))}
       dropping={project.transfer.dropping}
-      onExport={() => setExportOpen((open) => !open)}
+      onExport={() => {
+        setExportStart(null);
+        setExportOpen((open) => !open);
+      }}
       titleTrailing={<BarExtras {...{ view, workspace, depsRef, viewportRef, documentId, dash }} />}
       onHome={goHomeWhileIdle}
       onRename={project.rename}
@@ -668,15 +673,17 @@ export function App() {
           notices={project.tasks.notices}
           onCloseExport={() => setExportOpen(false)}
           onDismiss={project.tasks.dismiss}
-          onExport={(format, onlySelected) =>
+          bodies={view?.bodies ?? []}
+          exportStart={exportStart}
+          onExport={(format, keys) =>
             void exportModel(
               format,
-              onlySelected
-                ? bodiesPicked(view?.bodies ?? [], selectedRefs).flatMap((body) => body.faces)
-                : null,
+              keys === null
+                ? null
+                : (view?.bodies ?? []).filter((b) => keys.includes(b.key)).flatMap((b) => b.faces),
             )
           }
-          selectedBodies={bodiesPicked(view?.bodies ?? [], selectedRefs).length}
+          selectedKeys={bodiesPicked(view?.bodies ?? [], selectedRefs).map((body) => body.key)}
           hasSketch={sketchExport.current !== null}
         />
       }
@@ -909,6 +916,10 @@ export function App() {
           onBodyFolderVisible={bodyFolders.onFolderVisible}
           onIsolateBody={bodyFolders.onIsolate}
           onBodiesVisible={bodyFolders.onBodiesVisible}
+          onExportBody={(key) => {
+            setExportStart([key]);
+            setExportOpen(true);
+          }}
           showHistory={prefs.showHistory}
           only={workspace === 'visualize' ? 'bodies' : undefined}
           shownSketches={new Set(mode.shown.map((item) => item.id))}

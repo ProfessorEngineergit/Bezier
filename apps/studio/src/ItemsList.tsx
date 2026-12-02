@@ -1,8 +1,8 @@
 /**
  * The Items panel's list on the design system: one grid for search, groups, folders and rows.
  *
- * - Search filters by name; a folder shows when one of its bodies matches. Typing while the list has
- *   focus goes into the search instead of firing the app's shortcuts.
+ * - Search filters by name; a folder shows when one of its bodies matches. "/" in the list goes to
+ *   the search; every other key stays the app's (M moves a body picked here).
  * - A row's right-click and "…" open the same menu, from the actions registry (`items-actions.ts`).
  * - A body dragged onto a folder is filed there; onto the Bodies heading, out of its folder.
  * - The eye shows on hover and selection, and stays on hidden rows. Alt-click on it isolates.
@@ -546,13 +546,12 @@ export function ItemsList({
       for (const sketch of sketches) rows.push(featureRow(sketch, 'sketch'));
   }
 
-  // Typing with the list focused finds instead of firing the app's single-letter shortcuts.
+  // "/" in the list goes to the search. Other keys stay the app's: with a body picked here, M
+  // still moves it and E still extrudes, so letters are not taken for searching.
   const typeToFind = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target instanceof HTMLInputElement) return;
-    if (event.key.length !== 1 || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target instanceof HTMLInputElement || event.key !== '/') return;
     event.preventDefault();
     event.stopPropagation();
-    setQuery((current) => current + event.key);
     search.current?.focus();
   };
 

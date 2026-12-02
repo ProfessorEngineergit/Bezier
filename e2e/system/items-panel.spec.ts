@@ -49,19 +49,25 @@ test('the Items panel sits on the grid', async ({ page }) => {
   expect(reports.flatMap((r) => r.problems)).toEqual([]);
 });
 
-test('typing in the list finds a row and fires no shortcut', async ({ page }) => {
+test('the search finds a row; "/" goes there from the list, other keys stay the app’s', async ({
+  page,
+}) => {
   await threeBodies(page);
   await panel(page).locator('.tree-row[data-kind="body"]').first().click();
-  await page.keyboard.press('Escape');
-  await panel(page).locator('.tree-row[data-kind="body"]').first().click();
+  await page.keyboard.press('/');
+  const search = panel(page).getByRole('searchbox', { name: 'Find an item' });
+  await expect(search).toBeFocused();
   await page.keyboard.type('sketch');
-  await expect(panel(page).getByRole('searchbox', { name: 'Find an item' })).toHaveValue('sketch');
   await expect(panel(page).locator('.tree-row[data-kind="body"]')).toHaveCount(0);
   await expect(panel(page).locator('.tree-row[data-kind="sketch"]')).toHaveCount(1);
-  // "s" alone would have started a sketch, "k" a split: neither happened.
-  await expect(page.locator('.rail__labelName', { hasText: 'Finish Sketch' })).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(search).toHaveValue('');
   await expect(panel(page).locator('.tree-row[data-kind="body"]')).toHaveCount(3);
+  // A body picked in the list keeps the app's keys: a letter is not taken for searching.
+  await panel(page).locator('.tree-row[data-kind="body"]').first().click();
+  await page.keyboard.press('m');
+  await expect(search).not.toBeFocused();
+  await expect(search).toHaveValue('');
 });
 
 test('a right-click on a body holds its actions, delete last', async ({ page }) => {

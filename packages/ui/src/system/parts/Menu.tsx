@@ -38,6 +38,13 @@ export interface MenuItem {
   run?: (() => void) | undefined;
   /** A submenu. */
   items?: readonly MenuGroup[] | undefined;
+  /** A quiet second line: what the choice is for ("For 3D printing"). */
+  note?: string | undefined;
+  /**
+   * Choosing it leaves the menu open: a setting chosen on the way (a mesh detail, what to export).
+   * In a submenu, only the submenu closes.
+   */
+  keepOpen?: boolean | undefined;
 }
 
 export interface MenuGroup {
@@ -174,6 +181,12 @@ export function Menu({
     if (!usable(item)) return;
     if (item.items !== undefined) {
       setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard });
+      return;
+    }
+    if (item.keepOpen) {
+      // A setting chosen on the way: the menu stays; a submenu hands back to its parent item.
+      item.run?.();
+      if (submenuOf !== undefined) onClose();
       return;
     }
     // A choice ends the whole menu, not only the submenu it was in.
@@ -347,6 +360,7 @@ function MenuButton({
     'aria-expanded': expanded,
     'aria-haspopup': item.items === undefined ? undefined : ('menu' as const),
     className: 'bz-menu__item',
+    'data-note': item.note === undefined ? undefined : '',
     'data-danger': item.danger ? '' : undefined,
     'data-id': item.id,
     'data-tip': typeof item.disabled === 'string' ? item.disabled : undefined,
@@ -366,7 +380,14 @@ function MenuButton({
           item.icon !== undefined && <Icon>{item.icon}</Icon>
         )}
       </span>
-      <span className="bz-menu__label">{item.label}</span>
+      {item.note === undefined ? (
+        <span className="bz-menu__label">{item.label}</span>
+      ) : (
+        <span className="bz-menu__text">
+          <span className="bz-menu__label">{item.label}</span>
+          <span className="bz-menu__note">{item.note}</span>
+        </span>
+      )}
       {item.shortcut !== undefined && <span className="bz-menu__key">{item.shortcut}</span>}
       {item.items !== undefined && <span className="bz-chevron" />}
     </>

@@ -1,98 +1,153 @@
 /**
- * The export format picker. Each row states what the format keeps or loses (STL drops every
- * curve), so the format is always an explicit choice.
+ * Export, on the design system's menu. Its first line names what goes out ("All 3 bodies",
+ * "Body 1") and opens a submenu to change it, so one body can be exported without selecting it
+ * first; a body's own menu opens Export with that body already chosen. Each format says in one
+ * sentence what it keeps or loses (STL drops every curve), so the format is always an explicit
+ * choice. The mesh detail is chosen on the way and leaves the menu open.
  */
 
-import { useEffect, useState } from 'react';
+import { Menu, type MenuGroup, type MenuItem } from '@bezier/ui/system';
+import { useState } from 'react';
 import { MESH_QUALITIES, type MeshQuality, meshQuality, setMeshQuality } from './mesh-quality.js';
 import type { ExportFormat } from './use-export.js';
 import { EXPORT_FORMATS } from './use-export.js';
 
+export interface ExportBody {
+  key: string;
+  label: string;
+  hidden: boolean;
+}
+
 export interface ExportMenuProps {
-  onPick: (format: ExportFormat, onlySelected: boolean) => void;
+  /** Writes the format; `keys` are the bodies that go out, null for all of them. */
+  onPick: (format: ExportFormat, keys: readonly string[] | null) => void;
   onClose: () => void;
-  /** Number of bodies picked in the model; when nonzero, exporting just those is offered. */
-  selectedBodies?: number;
+  /** The Export button, to open under and to give focus back to. */
+  anchor: HTMLElement;
+  bodies: readonly ExportBody[];
+  /** The bodies picked in the model: Export starts with those. */
+  selectedKeys: readonly string[];
+  /** Opened from a body's menu: Export starts with these. */
+  startKeys?: readonly string[] | null;
   /** Whether a sketch is open or selected, which DXF and SVG write. */
   hasSketch?: boolean;
+}
+
+const same = (a: readonly string[] | null, b: readonly string[] | null) =>
+  a === b || (a !== null && b !== null && a.length === b.length && a.every((k) => b.includes(k)));
+
+/** What goes out, in words. */
+export function scopeLabel(keys: readonly string[] | null, bodies: readonly ExportBody[]): string {
+  if (keys === null) {
+    const shown = bodies.filter((b) => !b.hidden).length;
+    return shown === 1 ? 'The one body' : `All ${String(shown)} bodies`;
+  }
+  if (keys.length === 1) return bodies.find((b) => b.key === keys[0])?.label ?? 'One body';
+  return `${String(keys.length)} bodies`;
 }
 
 export function ExportMenu({
   onPick,
   onClose,
-  selectedBodies = 0,
+  anchor,
+  bodies,
+  selectedKeys,
+  startKeys = null,
   hasSketch = false,
 }: ExportMenuProps) {
-  const [onlySelected, setOnlySelected] = useState(true);
+  const [scope, setScope] = useState<readonly string[] | null>(
+    startKeys ?? (selectedKeys.length > 0 ? selectedKeys : null),
+  );
   const [quality, setQuality] = useState<MeshQuality>(meshQuality);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      onClose();
+
+  const scopeChoices: MenuGroup[] = [
+    {
+      items: [
+        {
+          id: 'all',
+          label: scopeLabel(null, bodies),
+          checked: scope === null,
+          keepOpen: true,
+          run: () => setScope(null),
+        },
+        ...(selectedKeys.length > 1
+          ? [
+              {
+                id: 'selected',
+                label: `The ${String(selectedKeys.length)} selected`,
+                checked: same(scope, selectedKeys),
+                keepOpen: true,
+                run: () => setScope(selectedKeys),
+              },
+            ]
+          : []),
+      ],
+    },
+    {
+      label: 'One body',
+      items: bodies
+        .filter((body) => !body.hidden)
+        .map<MenuItem>((body) => ({
+          id: `body:${body.key}`,
+          label: body.label,
+          checked: scope !== null && scope.length === 1 && scope[0] === body.key,
+          keepOpen: true,
+          run: () => setScope([body.key]),
+        })),
+    },
+  ];
+
+  const format = (id: ExportFormat): MenuItem => {
+    const info = EXPORT_FORMATS.find((f) => f.id === id);
+    const sketchMissing = info?.of === 'sketch' && !hasSketch;
+    return {
+      id,
+      label: info?.label ?? id,
+      note: info?.note,
+      disabled: sketchMissing ? 'Open or select a sketch to write it as a drawing.' : undefined,
+      run: () => onPick(id, info?.of === 'sketch' ? null : scope),
     };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  };
+  const partFormats = EXPORT_FORMATS.filter((f) => f.of === 'part').map((f) => format(f.id));
+  const sketchFormats = EXPORT_FORMATS.filter((f) => f.of === 'sketch').map((f) => format(f.id));
+
+  const groups: MenuGroup[] = [
+    {
+      items: [
+        {
+          id: 'scope',
+          label: scopeLabel(scope, bodies),
+          note: 'What goes out',
+          items: scopeChoices,
+        },
+      ],
+    },
+    {
+      label: 'Mesh for STL and 3MF',
+      items: (Object.keys(MESH_QUALITIES) as MeshQuality[]).map((key) => ({
+        id: `quality:${key}`,
+        label: MESH_QUALITIES[key].label,
+        shortcut: `${String(MESH_QUALITIES[key].linearDeflection)} mm`,
+        checked: quality === key,
+        keepOpen: true,
+        run: () => {
+          setQuality(key);
+          setMeshQuality(key);
+        },
+      })),
+    },
+    { items: partFormats },
+    ...(sketchFormats.length > 0 ? [{ label: 'A sketch as a drawing', items: sketchFormats }] : []),
+  ];
 
   return (
-    <>
-      <button aria-label="Close menu" className="menu__scrim" onClick={onClose} type="button" />
-      <div className="menu menu--wide" role="menu">
-        {selectedBodies > 0 && (
-          <label className="menu__item menu__check">
-            <input
-              checked={onlySelected}
-              onChange={(event) => setOnlySelected(event.target.checked)}
-              type="checkbox"
-            />
-            {selectedBodies === 1
-              ? 'Only the selected body'
-              : `Only the ${selectedBodies} selected bodies`}
-          </label>
-        )}
-        {/* STL and 3MF resolution: the maximum distance a triangle may deviate from the true
-            surface. */}
-        <p aria-hidden="true" className="menu__segmentsLabel">
-          Mesh for STL and 3MF
-        </p>
-        <fieldset aria-label="Mesh quality for STL and 3MF" className="menu__segments">
-          {(Object.keys(MESH_QUALITIES) as MeshQuality[]).map((key) => (
-            <button
-              aria-pressed={quality === key}
-              key={key}
-              onClick={() => {
-                setQuality(key);
-                setMeshQuality(key);
-              }}
-              title={`Triangles within ${MESH_QUALITIES[key].linearDeflection} mm of the surface`}
-              type="button"
-            >
-              {MESH_QUALITIES[key].label}
-            </button>
-          ))}
-        </fieldset>
-        {EXPORT_FORMATS.map((format) => (
-          <button
-            className="menu__item menu__item--stacked"
-            disabled={format.of === 'sketch' && !hasSketch}
-            key={format.id}
-            onClick={() => {
-              onPick(format.id, selectedBodies > 0 && onlySelected);
-              onClose();
-            }}
-            role="menuitem"
-            type="button"
-          >
-            <span className="menu__itemLabel">{format.label}</span>
-            <span className="menu__itemNote">
-              {format.of === 'sketch' && !hasSketch
-                ? 'Open or select a sketch to write it as a drawing.'
-                : format.note}
-            </span>
-          </button>
-        ))}
-      </div>
-    </>
+    <Menu
+      anchor={anchor.getBoundingClientRect()}
+      groups={groups}
+      label="Export"
+      minWidth={320}
+      onClose={onClose}
+      trigger={anchor}
+    />
   );
 }

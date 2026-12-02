@@ -159,6 +159,8 @@ test('Align sets one body on another, face to face (audit F-066)', async ({ page
   await twoBodies(page);
   // Both bodies in view, framed from the starting camera: the copy stands 50 mm along X.
   await page.keyboard.press('Escape');
+  // The Tools column, open since the box was made, covers the model at this window height.
+  await railButton(page, 'Tools').click();
   await page.keyboard.press('Shift+F');
   const both = { min: BOX.min, max: { ...BOX.max, x: BOX.max.x + 50 } };
   const click = async (world: { x: number; y: number; z: number }, shift = false) => {
@@ -244,6 +246,8 @@ test('a joint turns or slides one part on another, and the bill of materials cou
 }) => {
   await twoBodies(page);
   await page.keyboard.press('Escape');
+  // The Tools column, open since the box was made, covers the model at this window height.
+  await railButton(page, 'Tools').click();
   await page.keyboard.press('Shift+F');
   const both = { min: BOX.min, max: { ...BOX.max, x: BOX.max.x + 50 } };
   const click = async (world: { x: number; y: number; z: number }, shift = false) => {

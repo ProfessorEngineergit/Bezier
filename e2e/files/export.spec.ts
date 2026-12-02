@@ -37,26 +37,54 @@ test('only the picked body is exported when asked', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect.poll(() => selectionCount(page)).toBe(0);
   const all = await exportAs(page, 'STL');
+  // With a body picked, Export's first line names it: that is what goes out.
   await page.locator('.body-row', { hasText: 'Body 2' }).click();
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await expect(page.getByText('Only the selected body')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /^Body 2/ })).toBeVisible();
   await page.keyboard.press('Escape');
   const one = await exportAs(page, 'STL');
   expect(stlTriangles(one) * 2).toBe(stlTriangles(all));
 });
 
-test('the mesh fineness for STL and 3MF shows which is chosen', async ({ page }) => {
+test('one body is exported without selecting it first', async ({ page }) => {
+  await openApp(page);
+  await addBox(page);
+  await openItems(page);
+  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect(page.locator('.body-row')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => selectionCount(page)).toBe(0);
+  const all = await exportAs(page, 'STL');
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const scope = page.getByRole('menuitem', { name: /^All 2 bodies/ });
+  await scope.hover();
+  await page
+    .getByRole('menu', { name: /All 2 bodies/ })
+    .getByRole('menuitemcheckbox', { name: 'Body 2' })
+    .click();
+  // The menu stays, its first line now says what goes out.
+  await expect(page.getByRole('menuitem', { name: /^Body 2/ })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /^STL/ }).click();
+  const one = readFileSync(await (await download).path());
+  expect(stlTriangles(one) * 2).toBe(stlTriangles(all));
+});
+
+test('the mesh fineness for STL and 3MF shows which is chosen, and the menu stays', async ({
+  page,
+}) => {
   await openApp(page);
   await addBox(page);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  const group = page.getByRole('group', { name: 'Mesh quality for STL and 3MF' });
-  await expect(page.locator('.menu__segmentsLabel')).toHaveText('Mesh for STL and 3MF');
-  const fine = group.getByRole('button', { name: 'Fine' });
-  const coarse = group.getByRole('button', { name: 'Coarse' });
+  const menu = page.getByRole('menu', { name: 'Export' });
+  await expect(menu).toContainText('Mesh for STL and 3MF');
+  const fine = menu.getByRole('menuitemcheckbox', { name: /^Fine/ });
+  const coarse = menu.getByRole('menuitemcheckbox', { name: /^Coarse/ });
   await fine.click();
-  await expect(fine).toHaveAttribute('aria-pressed', 'true');
-  const background = (button: typeof fine) =>
-    button.evaluate((element) => getComputedStyle(element).backgroundColor);
-  // The chosen option looks different from an unchosen one.
-  expect(await background(fine)).not.toBe(await background(coarse));
+  await expect(fine).toHaveAttribute('aria-checked', 'true');
+  await expect(coarse).toHaveAttribute('aria-checked', 'false');
+  await expect(menu).toBeVisible();
 });

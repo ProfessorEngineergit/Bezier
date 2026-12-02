@@ -42,6 +42,7 @@ export function ViewerApp() {
   const [opening, setOpening] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const exportButton = useRef<HTMLButtonElement>(null);
   const [from, setFrom] = useState<string | null>(null);
   /** Frames the model once it is drawn; the hint goes after the first drag. */
   const [fit, setFit] = useState(0);
@@ -220,35 +221,44 @@ export function ViewerApp() {
             <span className="viewer-anchor">
               <button
                 aria-expanded={exportOpen}
+                aria-haspopup="menu"
                 className="viewer-pill viewer-glass"
                 onClick={() => setExportOpen((o) => !o)}
+                ref={exportButton}
                 type="button"
               >
                 <ExportIcon />
                 Export
               </button>
-              {exportOpen && (
+              {exportOpen && mayExport && exportButton.current !== null && (
+                <ExportMenu
+                  anchor={exportButton.current}
+                  bodies={view.bodies}
+                  onClose={() => setExportOpen(false)}
+                  onPick={(format, keys) => {
+                    setExportOpen(false);
+                    void exportModel(
+                      format,
+                      keys === null
+                        ? null
+                        : view.bodies.filter((b) => keys.includes(b.key)).flatMap((b) => b.faces),
+                    );
+                  }}
+                  selectedKeys={[]}
+                />
+              )}
+              {exportOpen && !mayExport && (
                 <div className="menu__anchor menu__anchor--right">
-                  {mayExport ? (
-                    <ExportMenu
-                      onClose={() => setExportOpen(false)}
-                      onPick={(format) => {
-                        setExportOpen(false);
-                        void exportModel(format);
-                      }}
-                    />
-                  ) : (
-                    <div className="menu export-refused" role="status">
-                      <p>Whoever shared this project has not allowed exporting it.</p>
-                      <button
-                        className="prefs-button"
-                        onClick={() => setExportOpen(false)}
-                        type="button"
-                      >
-                        Close
-                      </button>
-                    </div>
-                  )}
+                  <div className="menu export-refused" role="status">
+                    <p>Whoever shared this project has not allowed exporting it.</p>
+                    <button
+                      className="prefs-button"
+                      onClick={() => setExportOpen(false)}
+                      type="button"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               )}
             </span>

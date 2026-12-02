@@ -123,6 +123,33 @@
   text-overflow: ellipsis;
 }
 
+/* An item with a second line: what the choice is for. The icon column stays on the first line. */
+.bz-menu__item[data-note] {
+  align-items: flex-start;
+  height: auto;
+  min-height: var(--grid-menu-row);
+  padding-top: calc(var(--grid-row-gap) * 3);
+  padding-bottom: calc(var(--grid-row-gap) * 3);
+  white-space: normal;
+}
+
+.bz-menu__text {
+  display: grid;
+  flex: 1;
+  gap: var(--grid-row-gap);
+  min-width: 0;
+}
+
+.bz-menu__note {
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+  line-height: 1.35;
+}
+
+.bz-menu__item[aria-disabled="true"] .bz-menu__note {
+  color: var(--text-faint);
+}
+
 .bz-menu__key {
   flex: none;
   color: var(--text-faint);
