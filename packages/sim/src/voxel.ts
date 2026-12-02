@@ -40,8 +40,35 @@ export function voxelIndex(
   return i + grid.nx * (j + grid.ny * k);
 }
 
+/**
+ * Voxelises the part with about `targetElements` solid voxels. The first guess is sized on the
+ * bounding box; a thin-walled part (a pipe, a frame) fills little of its box, so the cells are made
+ * smaller until the solid count reaches the target. Too coarse a grid breaks thin walls apart, and
+ * a piece that no longer touches a support cannot be solved.
+ */
 export function voxelise(surface: SurfaceMesh, targetElements: number): VoxelGrid {
-  const { positions, indices } = surface;
+  const size = extent(surface.positions).size;
+  let h = Math.cbrt(
+    ((size[0] as number) * (size[1] as number) * (size[2] as number)) / targetElements,
+  );
+  let grid = voxeliseAt(surface, h);
+  // Each pass corrects by the measured fill; two are enough in practice, the cap keeps memory bounded.
+  for (let pass = 0; pass < 3 && grid.solidCount < targetElements * 0.7; pass++) {
+    const fill = Math.max(grid.solidCount, 1) / targetElements;
+    const next = h * Math.cbrt(fill);
+    const cells = size.reduce((n, s) => n * Math.ceil(s / next), 1);
+    if (cells > targetElements * MAX_EMPTY_RATIO) break;
+    h = next;
+    grid = voxeliseAt(surface, h);
+  }
+  grid.boundary = tagBoundary(grid, surface);
+  return grid;
+}
+
+/** Grid cells per wanted element at most; bounds memory for a part that is nearly all air. */
+const MAX_EMPTY_RATIO = 60;
+
+function extent(positions: Float32Array): { min: number[]; size: number[] } {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   for (let v = 0; v < positions.length; v += 3) {
@@ -52,10 +79,13 @@ export function voxelise(surface: SurfaceMesh, targetElements: number): VoxelGri
     }
   }
   const size = [0, 1, 2].map((a) => Math.max((max[a] as number) - (min[a] as number), 1e-6));
-  // Sized on the bounding box; a second pass to hit the target exactly is not worth it.
-  const h = Math.cbrt(
-    ((size[0] as number) * (size[1] as number) * (size[2] as number)) / targetElements,
-  );
+  return { min, size };
+}
+
+/** Fills the grid at cell size `h`; the boundary is tagged once, on the final grid. */
+function voxeliseAt(surface: SurfaceMesh, h: number): VoxelGrid {
+  const { positions, indices } = surface;
+  const { min, size } = extent(positions);
   const nx = Math.max(2, Math.ceil((size[0] as number) / h));
   const ny = Math.max(2, Math.ceil((size[1] as number) / h));
   const nz = Math.max(2, Math.ceil((size[2] as number) / h));
@@ -139,7 +169,6 @@ export function voxelise(surface: SurfaceMesh, targetElements: number): VoxelGri
       count: 0,
     },
   };
-  grid.boundary = tagBoundary(grid, surface);
   return grid;
 }
 

@@ -87,6 +87,8 @@ export function place(
   const force = new Float64Array(dofs);
   const keptFaces = new Set<number>();
   const issues: string[] = [];
+  const heldElements = new Set<number>();
+  const loadedElements = new Set<number>();
 
   const elementOfVoxel = new Int32Array(grid.nx * grid.ny * grid.nz).fill(-1);
   system.elements.forEach((voxel, e) => {
@@ -115,6 +117,7 @@ export function place(
   for (const constraint of study.constraints) {
     const sides = sidesOn(constraint.faces, 'a constraint');
     for (const [element, side] of sides) {
+      heldElements.add(element);
       for (const local of sideNodes(side)) {
         const node = elementNodes[element * 8 + local] as number;
         for (let axis = 0; axis < 3; axis++) {
@@ -132,6 +135,7 @@ export function place(
   for (const load of study.loads) {
     if (load.kind === 'gravity') {
       const perNode = (material.density * load.acceleration * h * h * h) / 8;
+      for (let e = 0; e < system.elements.length; e++) loadedElements.add(e);
       for (let e = 0; e < system.elements.length; e++)
         for (let n = 0; n < 8; n++) {
           const node = elementNodes[e * 8 + n] as number;
@@ -144,6 +148,7 @@ export function place(
     const sides = sidesOn(load.faces, 'a load');
     if (sides.length === 0) continue;
     for (const [element, side] of sides) {
+      loadedElements.add(element);
       let vector: [number, number, number];
       if (load.kind === 'force') {
         // Shared by count, not staircase area, so the resultant equals the input force exactly.
@@ -165,6 +170,11 @@ export function place(
     }
   }
 
+  if (study.constraints.length > 0 && loadedPieceUnheld(system, heldElements, loadedElements)) {
+    issues.push(
+      'Add a support to the piece under the load. It does not touch a held piece, so nothing stops it from moving.',
+    );
+  }
   if (study.constraints.length === 0) {
     issues.push(
       'Add a constraint. Without one the part is free to move and has no stress to report.',
@@ -173,6 +183,56 @@ export function place(
   if (study.loads.length === 0)
     issues.push('Add a load. With nothing pushing on it, the part is unstressed.');
   return { fixed, force, keptFaces, issues };
+}
+
+/**
+ * True when a loaded element lies in a piece of solid that no supported element belongs to.
+ * Pieces join only through shared voxel faces: separate bodies, or walls too thin for the grid,
+ * are solved apart, and pieces meeting along an edge or at a corner turn about it like a hinge.
+ */
+export function loadedPieceUnheld(
+  system: GridSystem,
+  held: ReadonlySet<number>,
+  loaded: ReadonlySet<number>,
+): boolean {
+  const { grid, elements } = system;
+  const { nx, ny, nz } = grid;
+  const elementOfVoxel = new Int32Array(nx * ny * nz).fill(-1);
+  elements.forEach((voxel, e) => {
+    elementOfVoxel[voxel] = e;
+  });
+  const seen = new Uint8Array(elements.length);
+  for (const start of loaded) {
+    if (seen[start] === 1) continue;
+    // Walk the loaded element's piece; stop as soon as a supported element is reached.
+    const piece = [start];
+    seen[start] = 1;
+    let isHeld = false;
+    while (piece.length > 0 && !isHeld) {
+      const e = piece.pop() as number;
+      if (held.has(e)) isHeld = true;
+      const voxel = elements[e] as number;
+      const i = voxel % nx,
+        j = Math.floor(voxel / nx) % ny,
+        k = Math.floor(voxel / (nx * ny));
+      for (const [a, b, c] of [
+        [i - 1, j, k],
+        [i + 1, j, k],
+        [i, j - 1, k],
+        [i, j + 1, k],
+        [i, j, k - 1],
+        [i, j, k + 1],
+      ] as const) {
+        if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz) continue;
+        const next = elementOfVoxel[a + nx * (b + ny * c)] as number;
+        if (next < 0 || seen[next] === 1) continue;
+        seen[next] = 1;
+        piece.push(next);
+      }
+    }
+    if (!isHeld) return true;
+  }
+  return false;
 }
 
 export interface SolveOptions {

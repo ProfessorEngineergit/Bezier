@@ -157,40 +157,83 @@ describe('static stress', () => {
     );
     expect(placement.issues.some((issue) => issue.includes('constraint'))).toBe(true);
   });
+
+  it('asks for a support when the load sits on a piece that does not touch the held one', () => {
+    // Two 2×2×2 blocks with an empty slice between them: held at −x, pushed at +x.
+    const grid = boxGrid(5, 2, 2, 1);
+    for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) grid.solid[2 + 5 * (j + 2 * k)] = 0;
+    grid.solidCount -= 4;
+    const study = (gap: boolean) => {
+      if (!gap)
+        for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) grid.solid[2 + 5 * (j + 2 * k)] = 1;
+      return place(
+        gridSystem(grid),
+        {
+          constraints: [{ id: 'c', kind: 'fixed', faces: ['minX'] }],
+          loads: [{ id: 'l', kind: 'force', faces: ['maxX'], magnitude: 1, direction: [1, 0, 0] }],
+        },
+        STEEL,
+        FACES,
+      ).issues;
+    };
+    expect(study(true).some((issue) => issue.startsWith('Add a support to the piece'))).toBe(true);
+    expect(study(false)).toEqual([]);
+  });
 });
+
+/** A closed box from `lo` to `hi` as 12 triangles; face id per side, −x=0 … +z=5. */
+function boxSurface(
+  lo: [number, number, number],
+  hi: [number, number, number],
+  positions: number[] = [],
+  indices: number[] = [],
+  faces: number[] = [],
+) {
+  const base = positions.length / 3;
+  for (const z of [lo[2], hi[2]])
+    positions.push(lo[0], lo[1], z, hi[0], lo[1], z, hi[0], hi[1], z, lo[0], hi[1], z);
+  const quads: [number, number, number, number, number][] = [
+    [0, 3, 7, 4, 0],
+    [1, 5, 6, 2, 1],
+    [0, 4, 5, 1, 2],
+    [3, 2, 6, 7, 3],
+    [0, 1, 2, 3, 4],
+    [4, 7, 6, 5, 5],
+  ];
+  for (const [a, b, c, d, face] of quads) {
+    indices.push(base + a, base + b, base + c, base + a, base + c, base + d);
+    faces.push(face, face);
+  }
+  return {
+    positions: Float32Array.from(positions),
+    indices: Uint32Array.from(indices),
+    triangleFaces: Uint32Array.from(faces),
+  };
+}
 
 describe('voxelise', () => {
   it('fills a closed box and tags each side with the face it lies on', () => {
-    // A 10×4×2 box as 12 triangles; face id per side, −x=0 … +z=5.
-    const p = [0, 0, 0, 10, 0, 0, 10, 4, 0, 0, 4, 0, 0, 0, 2, 10, 0, 2, 10, 4, 2, 0, 4, 2];
-    const quads: [number, number, number, number, number][] = [
-      [0, 3, 7, 4, 0],
-      [1, 5, 6, 2, 1],
-      [0, 4, 5, 1, 2],
-      [3, 2, 6, 7, 3],
-      [0, 1, 2, 3, 4],
-      [4, 7, 6, 5, 5],
-    ];
-    const indices: number[] = [];
-    const faces: number[] = [];
-    for (const [a, b, c, d, face] of quads) {
-      indices.push(a, b, c, a, c, d);
-      faces.push(face, face);
-    }
-    const grid = voxelise(
-      {
-        positions: Float32Array.from(p),
-        indices: Uint32Array.from(indices),
-        triangleFaces: Uint32Array.from(faces),
-      },
-      640,
-    );
+    const grid = voxelise(boxSurface([0, 0, 0], [10, 4, 2]), 640);
     expect(grid.solidCount * grid.h ** 3).toBeGreaterThan(80 * 0.8);
     expect(grid.solidCount * grid.h ** 3).toBeLessThan(80 * 1.25);
     // Every exposed side must carry the face whose normal it shares.
     for (let b = 0; b < grid.boundary.count; b++) {
       expect(grid.boundary.face[b]).toBe(grid.boundary.side[b]);
     }
+  });
+
+  it('gives a thin-walled part as many elements as a solid one, so its walls stay whole', () => {
+    // A 10 mm cube with 1 mm walls fills about half its box. Sized on the box alone, the cells
+    // come out about as thick as the wall.
+    const positions: number[] = [],
+      indices: number[] = [],
+      faces: number[] = [];
+    boxSurface([0, 0, 0], [10, 10, 10], positions, indices, faces);
+    const surface = boxSurface([1, 1, 1], [9, 9, 9], positions, indices, faces);
+    const grid = voxelise(surface, 4000);
+    expect(grid.solidCount).toBeGreaterThan(4000 * 0.7);
+    expect(grid.solidCount * grid.h ** 3).toBeGreaterThan(488 * 0.8);
+    expect(grid.solidCount * grid.h ** 3).toBeLessThan(488 * 1.25);
   });
 });
 
