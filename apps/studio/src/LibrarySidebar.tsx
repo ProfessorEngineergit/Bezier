@@ -7,6 +7,7 @@ import { ChannelTag, CommunityIcon, reaches, useChannel, WikiIcon } from '@bezie
 import type { DashboardIndex } from '@bezier/storage';
 import { folderOf } from '@bezier/storage';
 import { FolderPlusIcon, GearIcon, PartIcon, PeopleIcon, SearchIcon } from '@bezier/ui';
+import { Key, SearchField } from '@bezier/ui/system';
 import { useEffect, useRef } from 'react';
 import { arrowThroughList } from './arrow-focus.js';
 import type { DocumentInfo } from './boot.js';
@@ -153,24 +154,17 @@ export function LibrarySidebar({
         </div>
       </div>
 
-      <label className="library-search">
-        <SearchIcon />
-        <input
-          aria-keyshortcuts="/"
-          aria-label="Search projects"
-          onChange={(event) => onQueryChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            onQueryChange('');
-            event.currentTarget.blur();
-          }}
-          placeholder="Search"
-          ref={searchInput}
-          type="search"
-          value={query}
-        />
-        <kbd>/</kbd>
-      </label>
+      <SearchField
+        className="library-search"
+        icon={<SearchIcon />}
+        inputRef={searchInput}
+        label="Search projects"
+        onChange={onQueryChange}
+        placeholder="Search"
+        shortcut="/"
+        trail={<Key>/</Key>}
+        value={query}
+      />
 
       <nav aria-label="Library" className="library-sidebar__nav">
         <button

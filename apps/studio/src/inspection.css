@@ -1,6 +1,6 @@
 /**
- * Shared inspection surfaces. Material (border, background, shadow, blur) comes from the "glass"
- * rule in @bezier/ui's shell.css; only the panel geometry lives here.
+ * Shared inspection surfaces. The panel, its head and its close button are the design system's
+ * (`bz-panel`); only where it floats and how it moves and resizes live here.
  */
 .inspection-panel {
   position: absolute;
@@ -15,8 +15,6 @@
   max-height: calc(100% - var(--edge) * 2);
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius);
-  color: var(--text);
   font-size: var(--text-size-sm);
 }
 
@@ -66,33 +64,27 @@
   cursor: nwse-resize;
 }
 
-.inspection-panel button {
+/* Kept below the system's classes, so a `bz-button` inside keeps its own colours. */
+:where(.inspection-panel) button {
   font: inherit;
   color: inherit;
   cursor: default;
 }
-.inspection-panel button:focus-visible,
-.inspection-panel input:focus-visible {
+:where(.inspection-panel) button:focus-visible,
+:where(.inspection-panel) input:focus-visible {
   outline: 2px solid var(--brand-focus);
   outline-offset: 2px;
 }
-.inspection-panel__header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding: 6px;
-}
+/* The title is the handle: pressed and dragged, it moves the panel. */
 .inspection-panel .inspection-panel__drag {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex: 1;
-  padding: 7px;
+  gap: var(--grid-gap);
+  height: var(--grid-row);
+  padding: 0;
   border: none;
   background: none;
   text-align: left;
-  font-weight: 600;
   cursor: grab;
   touch-action: none;
 }
@@ -102,26 +94,11 @@
 .inspection-panel__drag span {
   color: var(--text-faint);
 }
-.inspection-panel .inspection-panel__close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  border: none;
-  background: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-}
-.inspection-panel__close:hover {
-  background: var(--surface-panel);
-}
 .inspection-panel__body {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 0 calc(var(--grid-inset) + var(--grid-pad)) calc(var(--grid-inset) + var(--grid-pad));
 }
 .inspection-panel__eyebrow {
   color: var(--text-dim);

@@ -191,61 +191,9 @@ body:has(> .library) .workspace {
   white-space: nowrap;
 }
 
+/* The system's search field; only its place under the mark is the library's. */
 .library-search {
-  display: flex;
-  height: 30px;
-  gap: 8px;
-  align-items: center;
   margin: 2px 0 12px;
-  padding: 0 8px;
-  border: 1px solid var(--library-hairline);
-  border-radius: 8px;
-  background: var(--library-field);
-  color: var(--text-faint);
-  transition: border-color var(--medium) var(--ease);
-}
-
-.library-search:focus-within {
-  border-color: var(--library-hairline-strong);
-}
-
-.library-search > svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-
-.library-search input {
-  min-width: 0;
-  flex: 1;
-  padding: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font: var(--text-size) / 1.2 var(--font);
-}
-
-.library-search input:focus-visible {
-  outline: none;
-}
-
-.library-search input::placeholder {
-  color: var(--text-faint);
-}
-
-.library-search input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.library-search kbd {
-  min-width: 18px;
-  padding: 2px 0;
-  border: 1px solid var(--library-hairline);
-  border-radius: 4px;
-  color: var(--text-faint);
-  font: var(--text-size-badge) / 1 var(--font-mono);
-  text-align: center;
 }
 
 .library-sidebar__nav,

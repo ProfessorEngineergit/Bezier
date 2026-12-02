@@ -6,7 +6,7 @@
  */
 
 import { CrossIcon } from '@bezier/ui';
-import { useLayer } from '@bezier/ui/system';
+import { IconButton, useLayer } from '@bezier/ui/system';
 import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { obstaclesIn } from './floating-place.js';
 import { type Box, drawIn, keepClear, resizeFrom } from './panel-place.js';
@@ -144,11 +144,11 @@ export function InspectionPanel({
   }, [settle]);
 
   return (
-    <aside aria-label={label} className="inspection-panel" ref={ref}>
-      <header className="inspection-panel__header">
+    <aside aria-label={label} className="bz-panel inspection-panel" ref={ref}>
+      <header className="bz-panel__head inspection-panel__header">
         <button
           aria-label={`Move ${title} panel`}
-          className="inspection-panel__drag"
+          className="bz-panel__title inspection-panel__drag"
           onKeyDown={(event) => {
             const panel = ref.current;
             if (!panel || !event.key.startsWith('Arrow')) return;
@@ -185,14 +185,9 @@ export function InspectionPanel({
           <span aria-hidden="true">⠿</span>
           {title}
         </button>
-        <button
-          aria-label={`Exit ${title}`}
-          className="inspection-panel__close"
-          onClick={onClose}
-          type="button"
-        >
+        <IconButton className="inspection-panel__close" label={`Exit ${title}`} onClick={onClose}>
           <CrossIcon />
-        </button>
+        </IconButton>
       </header>
       <div className="inspection-panel__body">{children}</div>
       {CORNERS.map((which) => (

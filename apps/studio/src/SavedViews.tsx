@@ -4,6 +4,7 @@
  */
 
 import type { SavedView } from '@bezier/core';
+import { Button, TextField } from '@bezier/ui/system';
 import { type MutableRefObject, useState } from 'react';
 import type { Session, SessionView } from './session.js';
 import type { ViewportHandle } from './Viewport.js';
@@ -72,13 +73,13 @@ export function SavedViews({ views, run, viewportRef, onChosen }: Props) {
           save();
         }}
       >
-        <input
-          aria-label="Name of the view to save"
-          onChange={(event) => setName(event.target.value)}
+        <TextField
+          label="Name of the view to save"
+          onChange={setName}
           placeholder={nextName(views)}
           value={name}
         />
-        <button type="submit">Save view</button>
+        <Button type="submit">Save view</Button>
       </form>
     </section>
   );

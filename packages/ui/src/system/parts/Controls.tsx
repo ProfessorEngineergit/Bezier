@@ -249,6 +249,8 @@ export function SearchField({
   icon,
   inputRef,
   onKeyDown,
+  shortcut,
+  className,
 }: {
   label?: string;
   value: string;
@@ -258,11 +260,15 @@ export function SearchField({
   icon: ReactNode;
   inputRef?: React.Ref<HTMLInputElement>;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /** The key that focuses the field from anywhere on its page, announced to screen readers. */
+  shortcut?: string;
+  className?: string;
 }) {
   return (
-    <span className="bz-field bz-search">
+    <span className={cx('bz-field', 'bz-search', className)}>
       <Icon>{icon}</Icon>
       <input
+        aria-keyshortcuts={shortcut}
         aria-label={label}
         className="bz-field__input"
         onChange={(event) => onChange(event.target.value)}
