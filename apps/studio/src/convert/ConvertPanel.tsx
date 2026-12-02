@@ -9,7 +9,7 @@ import type { StableRef } from '@bezier/core';
 import type { GeometryKernel } from '@bezier/kernel';
 import { writeMeshFile } from '@bezier/renderer';
 import { SegmentedChoice } from '@bezier/ui';
-import { Segment } from '@bezier/ui/system';
+import { Button, Buttons, Segment } from '@bezier/ui/system';
 import { type DragEvent, type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { save } from '../download.js';
 import { InspectionPanel } from '../InspectionPanel.js';
@@ -287,17 +287,17 @@ export function ConvertPanel({
         )}
 
         {ready.length > 1 && (
-          <div className="inspection-actions">
-            <button
-              className="prefs-button prefs-button--primary convert__all"
+          <Buttons>
+            <Button
+              className="convert__all"
               onClick={() => {
                 for (const row of ready) void convert(row);
               }}
-              type="button"
+              variant="primary"
             >
               Save all {ready.length} as {chosen?.label}
-            </button>
-          </div>
+            </Button>
+          </Buttons>
         )}
       </div>
     </InspectionPanel>

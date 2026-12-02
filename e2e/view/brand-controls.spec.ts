@@ -78,8 +78,9 @@ test('Simulation takes the accent, which is white', async ({ page }) => {
   await openApp(page);
   await switchTo(page, 'Simulation');
   await expect(page.locator('.workspace')).toHaveAttribute('data-workspace', 'simulation');
-  // The last step of a workspace takes the accent, white in the dark theme.
-  expect((await accent(page, '.sim-solve')).accent).toBe('#f2f2f4');
+  // The last step of a workspace takes the accent, white in the dark theme: the same accent as
+  // every other workspace, since Simulation came back into the brand (audit S8).
+  expect((await accent(page, '.sim-solve')).accent).toBe('#e8e8ea');
   await page.screenshot({ path: test.info().outputPath('bezier-brand-simulation.png') });
 });
 

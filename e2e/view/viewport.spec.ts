@@ -302,7 +302,7 @@ test('zebra and curvature show how the surface flows (audit F-027)', async ({ pa
   );
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await quickSettings(page, 'Display');
-  const analysis = page.getByRole('group', { name: 'Surface analysis' });
+  const analysis = page.getByRole('radiogroup', { name: 'Surface analysis' });
   const canvas = page.locator('canvas.viewport');
   const shaded = await canvas.screenshot();
   await analysis.getByRole('radio', { name: 'Zebra' }).click();
@@ -316,7 +316,7 @@ test('zebra and curvature show how the surface flows (audit F-027)', async ({ pa
   await quickSettings(page, 'Display');
   await analysis.getByRole('radio', { name: 'Off' }).click();
   await expect(
-    page.getByRole('group', { name: 'Shading' }).getByRole('radio', { name: 'Shaded' }),
+    page.getByRole('radiogroup', { name: 'Shading' }).getByRole('radio', { name: 'Shaded' }),
   ).toBeChecked();
 });
 

@@ -13,9 +13,11 @@ test('it names the thinnest wall, against a limit that can be changed', async ({
     .or(page.locator('.wall-panel'));
   await expect(page.locator('.wall-panel__verdict')).toContainText('Thinnest wall 15.00 mm');
   await expect(page.locator('.wall-panel__verdict')).toContainText('Everything is above');
-  const limit = page.getByRole('textbox', { name: 'Thinnest allowed' });
-  await expect(limit).toHaveAttribute('data-scrub', /.*/);
+  // The system's number field: dragged up and down, typed and kept with Enter.
+  const limit = page.getByRole('spinbutton', { name: 'Thinnest allowed' });
+  await expect(limit).toHaveCSS('cursor', 'ns-resize');
   await limit.fill('30');
+  await limit.press('Enter');
   await expect(page.locator('.wall-panel__verdict')).toContainText('% of the part is under it');
   await expect(panel.first()).toBeVisible();
   // Closing gives the model its own colours back.

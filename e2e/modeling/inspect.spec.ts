@@ -108,17 +108,18 @@ test('section position validates edits, cancels drafts, and recenters the real c
   await addBox(page);
   await railButton(page, 'Section View').click();
   const panel = page.getByRole('complementary', { name: 'Section View' });
-  const position = panel.getByRole('textbox', { name: 'Z position' });
+  // The system's number field: a spinbutton, which keeps on Enter and puts back on Escape.
+  const position = panel.getByRole('spinbutton', { name: 'Z position' });
   await expect(position).toHaveValue('7.5');
   await position.fill('5');
   await position.press('Enter');
   await expect(position).toHaveValue('5');
+  // A wrong entry is marked while it is typed; Escape puts the last number back.
   await position.fill('bad');
-  await position.press('Enter');
   await expect(position).toHaveAttribute('aria-invalid', 'true');
   await position.press('Escape');
   await expect(position).toHaveValue('5');
-  await expect(position).toHaveAttribute('aria-invalid', 'false');
+  await expect(position).not.toHaveAttribute('aria-invalid', 'true');
   await panel.getByRole('button', { name: 'Center on model' }).click();
   await expect(position).toHaveValue('7.5');
   await panel.getByRole('button', { name: 'Exit Section View' }).click();

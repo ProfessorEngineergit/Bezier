@@ -650,6 +650,31 @@ button.bz-group {
   font-size: var(--text-size-sm);
 }
 
+/* A control with its name above it, the name on the text column (a choice in a settings sheet). */
+.bz-named {
+  display: grid;
+  gap: calc(var(--grid-row-gap) * 2);
+  min-width: 0;
+  margin: 0 var(--grid-inset) var(--grid-gap);
+}
+
+.bz-named__name {
+  padding-left: var(--grid-pad);
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+}
+
+.bz-named .bz-segment {
+  margin: 0;
+}
+
+/* A faint second word in a segment, after its label: what the choice looks like ("27.22"). */
+.bz-segment__detail {
+  margin-left: var(--grid-row-gap);
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
 /* A form: labelled controls in columns, on the panel's inset. */
 .bz-fields {
   display: grid;

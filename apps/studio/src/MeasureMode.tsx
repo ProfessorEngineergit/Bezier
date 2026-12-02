@@ -2,7 +2,7 @@
 
 import type { DisplayGeometry } from '@bezier/renderer';
 import { CrossIcon, formatLength, type ViewSettings } from '@bezier/ui';
-import { Switch } from '@bezier/ui/system';
+import { Button, Buttons, Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { InspectionPanel } from './InspectionPanel.js';
 import { MeasurementOverlay } from './MeasurementOverlay.js';
@@ -185,8 +185,8 @@ export function MeasureMode({
                 ))}
               </dl>
             )}
-            <div className="inspection-actions">
-              <button
+            <Buttons>
+              <Button
                 disabled={!result || isPinned}
                 onClick={() => {
                   if (result) {
@@ -194,14 +194,13 @@ export function MeasureMode({
                     setPinned((items) => [...items, { id, points }]);
                   }
                 }}
-                type="button"
               >
                 {isPinned ? 'Pinned' : 'Pin measurement'}
-              </button>
-              <button disabled={points.length === 0} onClick={onClear} type="button">
+              </Button>
+              <Button disabled={points.length === 0} onClick={onClear}>
                 {result ? 'New measurement' : 'Clear'}
-              </button>
-            </div>
+              </Button>
+            </Buttons>
             <section className="measure-pinned" aria-label="Pinned measurements">
               <h3>
                 Pinned <span>{pinned.length}</span>

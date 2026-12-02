@@ -100,6 +100,16 @@
   overflow-y: auto;
   padding: 0 calc(var(--grid-inset) + var(--grid-pad)) calc(var(--grid-inset) + var(--grid-pad));
 }
+
+/* The body's text is on the panel's text column. The system's parts carry their own pad, so they
+   step out by it: their edges land on the inset and their words on the same column as the text. */
+.inspection-panel__body
+:is(.bz-setting, .bz-named, .bz-fields, .bz-buttons, .bz-number, .bz-segment):not(
+  :is(.bz-named, .bz-fields) *
+) {
+  margin-right: calc(-1 * var(--grid-pad));
+  margin-left: calc(-1 * var(--grid-pad));
+}
 .inspection-panel__eyebrow {
   color: var(--text-dim);
   margin: 0 0 16px;
@@ -220,24 +230,6 @@
   opacity: 1;
 }
 
-.inspection-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-.inspection-actions button {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-panel);
-}
-.inspection-actions button:hover:enabled {
-  border-color: var(--text-dim);
-}
-.inspection-actions button:disabled {
-  color: var(--text-faint);
-}
 .measure-pinned {
   border-top: 1px solid var(--line);
   margin-top: 18px;
@@ -308,32 +300,6 @@
   font-size: var(--text-size-sm);
   box-shadow: var(--shadow-popover);
   white-space: nowrap;
-}
-.inspection-number {
-  display: grid;
-  gap: 8px;
-  margin: 20px 0;
-}
-.inspection-number > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.inspection-number input {
-  min-width: 0;
-  flex: 1;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-panel);
-  color: var(--text);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-.inspection-number input[aria-invalid="true"] {
-  border-color: var(--text);
 }
 @media (max-width: 600px) {
   .inspection-panel {

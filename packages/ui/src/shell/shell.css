@@ -26,9 +26,13 @@
  * Disable web-page defaults a webview brings (text selection, text caret, hand cursor, image drag,
  * tap highlight, overscroll bounce). Re-enabled only where text is typed.
  */
+/* Without weight, like the caret below, so a part that names its own cursor keeps it. */
+:where(.workspace, .workspace *) {
+  cursor: default;
+}
+
 .workspace,
 .workspace * {
-  cursor: default;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
@@ -36,11 +40,20 @@
 }
 
 /* Text inputs get the caret and selection back. Radios, checkboxes and sliders keep the default
-   cursor. */
+   cursor. The caret is given without weight, so a field that says it can be dragged (the system's
+   number field) keeps its own cursor. */
+:where(.workspace)
+:where(
+  input:not([type="radio"], [type="checkbox"], [type="range"]),
+  textarea,
+  [contenteditable="true"]
+) {
+  cursor: text;
+}
+
 .workspace input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
 .workspace textarea,
 .workspace [contenteditable="true"] {
-  cursor: text;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -987,90 +1000,6 @@ body:has(.view-panel-dock) .rail--right .rail__labels {
   padding: var(--pad-xs) 0;
   font-size: var(--text-size);
   cursor: default;
-}
-
-.icon-choice {
-  margin: var(--pad-sm) 0 var(--pad-sm);
-  padding: 0;
-  border: none;
-}
-
-.icon-choice__row {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 2px;
-  margin-top: var(--pad-xs);
-  padding: 2px;
-  border-radius: var(--radius-control);
-  background: var(--surface-control-glass);
-}
-
-.icon-choice__option {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  padding: 7px 4px 6px;
-  border-radius: calc(var(--radius-control) - 2px);
-  color: var(--text-dim);
-  font-size: var(--text-size-sm);
-  cursor: default;
-  transition:
-    background var(--fast) var(--ease),
-    color var(--fast) var(--ease);
-}
-
-.icon-choice__option:hover {
-  color: var(--text);
-}
-
-.icon-choice__option[data-checked] {
-  background: var(--control-hover);
-  color: var(--text);
-}
-
-/* The radio stays for keyboard and screen readers; the segment is its visual. */
-.icon-choice__option input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-}
-
-.icon-choice__option:has(input:focus-visible) {
-  outline: 1.5px solid var(--focus-ring);
-  outline-offset: 1px;
-}
-
-.icon-choice__option svg {
-  width: 20px;
-  height: 20px;
-}
-
-.icon-choice__option small {
-  color: var(--text-faint);
-  font-size: var(--text-size-badge);
-}
-
-.toggle {
-  display: flex;
-  gap: var(--pad-sm);
-  align-items: center;
-  margin-bottom: var(--pad-xs);
-  font-size: var(--text-size);
-  cursor: default;
-}
-
-.toggle:has(input:disabled) {
-  color: var(--text-faint);
-  cursor: not-allowed;
-}
-
-.toggle__hint {
-  margin-left: auto;
-  color: var(--text-faint);
-  font-size: var(--text-size-badge);
 }
 
 /* A short explanation under a group of controls, e.g. for an intentionally missing option. */

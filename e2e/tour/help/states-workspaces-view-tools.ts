@@ -28,9 +28,9 @@ export const VIEW_TOOLS: Record<string, State> = {
     await addBox(page);
     await railButton(page, 'Section View').click();
     const panel = page.getByRole('complementary', { name: 'Section View' });
-    await expect(panel.getByRole('textbox', { name: 'Z position' })).toHaveValue('7.5');
+    await expect(panel.getByRole('spinbutton', { name: 'Z position' })).toHaveValue('7.5');
     return {
-      points: [panel.getByRole('textbox', { name: 'Z position' })],
+      points: [panel.getByRole('spinbutton', { name: 'Z position' })],
       area: [panel, page.locator('canvas.viewport')],
     };
   },
