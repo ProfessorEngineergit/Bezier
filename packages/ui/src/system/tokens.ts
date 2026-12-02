@@ -84,6 +84,9 @@ interface GridBase {
   legacyPadLg: number;
 }
 
+/** Docked side panels at the default scale, measured at 262 px; they grow with the text. */
+const PANEL_WIDTH = 262;
+
 /** Sizes that never scale: hairlines, the row gap, the scrollbar, fades. */
 const FIXED = {
   rowGap: 2,
@@ -125,6 +128,7 @@ export function sizes(density: Density, scale: Scale) {
     'grid-pill': even(g.pill * f),
     'grid-menu-row': even(g.menuRow * f),
     'grid-panel-radius': panelRadius,
+    'panel-width': whole(PANEL_WIDTH * f),
     'grid-band-radius': panelRadius - inset,
     'grid-scrollbar': FIXED.scrollbar,
     'grid-fade-top': FIXED.fadeTop,

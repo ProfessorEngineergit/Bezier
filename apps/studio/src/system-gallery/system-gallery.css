@@ -1,0 +1,45 @@
+/* The gallery's own layout only. Everything inside a panel comes from the system. */
+
+.gallery {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--edge);
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: var(--edge);
+  background: linear-gradient(to bottom, var(--canvas-top), var(--canvas-bottom));
+  color: var(--text);
+  font: var(--text-size) / 1.33 var(--font);
+}
+
+.gallery__panel {
+  width: var(--panel-width);
+  height: calc(100vh - 2 * var(--edge));
+}
+
+.gallery__panel--short {
+  height: auto;
+}
+
+.gallery__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--edge);
+}
+
+.gallery__gap {
+  height: var(--grid-gap);
+}
+
+.gallery__loose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--edge);
+  align-items: flex-start;
+}
+
+.gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--grid-gap);
+}

@@ -168,6 +168,7 @@
   --grid-pill: 32px;
   --grid-menu-row: 28px;
   --grid-panel-radius: 16px;
+  --panel-width: 262px;
   --grid-band-radius: 8px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -200,6 +201,7 @@
   --grid-pill: 30px;
   --grid-menu-row: 26px;
   --grid-panel-radius: 15px;
+  --panel-width: 240px;
   --grid-band-radius: 8px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -232,6 +234,7 @@
   --grid-pill: 32px;
   --grid-menu-row: 28px;
   --grid-panel-radius: 16px;
+  --panel-width: 262px;
   --grid-band-radius: 8px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -264,6 +267,7 @@
   --grid-pill: 40px;
   --grid-menu-row: 36px;
   --grid-panel-radius: 20px;
+  --panel-width: 328px;
   --grid-band-radius: 10px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -296,6 +300,7 @@
   --grid-pill: 26px;
   --grid-menu-row: 22px;
   --grid-panel-radius: 13px;
+  --panel-width: 240px;
   --grid-band-radius: 7px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -328,6 +333,7 @@
   --grid-pill: 28px;
   --grid-menu-row: 24px;
   --grid-panel-radius: 14px;
+  --panel-width: 262px;
   --grid-band-radius: 8px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;
@@ -360,6 +366,7 @@
   --grid-pill: 36px;
   --grid-menu-row: 30px;
   --grid-panel-radius: 18px;
+  --panel-width: 328px;
   --grid-band-radius: 10px;
   --grid-scrollbar: 3px;
   --grid-fade-top: 10px;

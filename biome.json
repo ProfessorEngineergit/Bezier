@@ -16,6 +16,7 @@
       "!docs/brand/icons/bezier-icons.css",
       "!help-out",
       "!apps/studio/src/help/arrows-generated.ts",
+      "!packages/ui/src/system/tokens.generated.css",
       "!**/brand/names/*.svg",
       "!**/brand/names/*.html",
       "!apps/mcp-server/docs/agent-docs.json",

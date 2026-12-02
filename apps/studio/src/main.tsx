@@ -12,6 +12,7 @@ import { installActivityLog } from './report/activity-log.js';
 import { installLogBuffer } from './report/log-buffer.js';
 import { ReportHost } from './report/ReportHost.js';
 import { StudioWiki } from './StudioWiki.js';
+import { SystemGallery } from './system-gallery/SystemGallery.js';
 import { ViewerApp } from './viewer/ViewerApp.js';
 import { isViewer, markViewer } from './viewer.js';
 import { WhatsNew } from './whats-new/WhatsNew.js';
@@ -48,8 +49,15 @@ if ('__TAURI_INTERNALS__' in window) {
 markViewer();
 takeLinkFromAddress();
 
-// The viewer is its own page: a shared model and its comments, none of the editor.
-if (isViewer()) {
+// The design system's parts in every state, for building and for the grid test (`/?system`).
+if (new URLSearchParams(window.location.search).has('system')) {
+  createRoot(root).render(
+    <StrictMode>
+      <SystemGallery />
+    </StrictMode>,
+  );
+} else if (isViewer()) {
+  // The viewer is its own page: a shared model and its comments, none of the editor.
   createRoot(root).render(
     <StrictMode>
       <CollabProvider>

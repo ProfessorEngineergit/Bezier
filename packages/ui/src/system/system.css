@@ -1,0 +1,719 @@
+/*
+ * The parts of the design system, as `bz-*` classes. The React parts (`system/parts`) render these
+ * classes, and plugin frames get this same sheet, so a plugin's panel is built from the same rules.
+ *
+ * One grid for every panel: an inset from panel to band, a band radius that is the panel radius
+ * minus that inset, a pad inside the band, one icon column, one text column (icon + gap), one
+ * trailing column ending on the band's pad. Every size is a token (`tokens.generated.css`), so a
+ * density or interface scale moves everything together. The only literal sizes are hairlines.
+ */
+
+/* ---------------------------------------------------------------- material */
+
+/* Glass: anything that floats over the model. The one rule for its three properties. */
+.bz-glass,
+.bz-panel,
+.bz-menu,
+.bz-tooltip,
+.bz-pill {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bz-glass,
+  .bz-panel,
+  .bz-menu,
+  .bz-tooltip,
+  .bz-pill {
+    background: var(--glass-bg-opaque);
+  }
+}
+
+.bz-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--grid-icon);
+  height: var(--grid-icon);
+  color: inherit;
+}
+
+.bz-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------- panel */
+
+.bz-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--grid-panel-radius);
+  color: var(--text);
+  font: var(--text-size) / 1.33 var(--font);
+}
+
+/* Head: the title on the icon column, the last button's icon on the trailing edge. */
+.bz-panel__head {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  gap: var(--grid-row-gap);
+  align-items: center;
+  height: calc(var(--grid-row) + 2 * var(--grid-inset));
+  padding: 0 calc(var(--grid-inset) + var(--grid-pad));
+}
+
+.bz-panel__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--text-size);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bz-panel__foot {
+  flex: none;
+  margin: 0;
+  padding: var(--grid-pad) calc(var(--grid-inset) + var(--grid-pad))
+    calc(var(--grid-pad) + var(--grid-inset));
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+/* ------------------------------------------------------------------ fields */
+
+/* A field: search, a control strip, a text or number box. Same edges as the rows below it. */
+.bz-field {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  min-width: 0;
+  gap: var(--grid-gap);
+  align-items: center;
+  height: var(--grid-field);
+  margin: 0 var(--grid-inset);
+  padding: 0 var(--grid-pad);
+  border-radius: var(--grid-band-radius);
+  background: var(--surface-control-glass);
+  color: var(--text-faint);
+}
+
+.bz-field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+
+.bz-field__input {
+  flex: 1;
+  /* A text input keeps a built-in width of about twenty characters; zero lets the field set it. */
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.bz-field__input::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+/* Inside a form, a field fills its cell instead of keeping the panel inset. */
+.bz-fields .bz-field {
+  margin: 0;
+}
+
+.bz-field__unit {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+/* ---------------------------------------------------------- scroll and list */
+
+/* The view scrolls; its own scrollbar is hidden, because it would take width from the rows and move
+   them off the field's edge. `ScrollArea` draws the thumb in the inset instead. */
+.bz-scroll {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bz-scroll__view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: calc(var(--grid-row-gap) * 3) 0 calc(var(--grid-pad) + var(--grid-inset));
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.bz-scroll__view::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rows fade out at an edge only where more lies beyond it. */
+.bz-scroll[data-more-above] > .bz-scroll__view,
+.bz-scroll[data-more-below] > .bz-scroll__view {
+  -webkit-mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top, 0px),
+    #000 calc(100% - var(--fade-bottom, 0px)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top, 0px),
+    #000 calc(100% - var(--fade-bottom, 0px)),
+    transparent
+  );
+}
+
+.bz-scroll[data-more-above] {
+  --fade-top: var(--grid-fade-top);
+}
+
+.bz-scroll[data-more-below] {
+  --fade-bottom: var(--grid-fade-bottom);
+}
+
+/* The thumb sits in the inset, right of the bands, never on them. */
+.bz-scroll__thumb {
+  position: absolute;
+  right: calc((var(--grid-inset) - var(--grid-scrollbar)) / 2);
+  width: var(--grid-scrollbar);
+  border-radius: var(--grid-scrollbar);
+  background: var(--text-faint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--medium) var(--ease);
+}
+
+.bz-scroll:hover > .bz-scroll__thumb,
+.bz-scroll[data-scrolling] > .bz-scroll__thumb {
+  opacity: 0.8;
+}
+
+.bz-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bz-list:focus-visible {
+  outline: none;
+}
+
+/* A group: a quiet heading that does not look clickable, its count and chevron on the trailing
+   edge. */
+.bz-group {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  height: var(--grid-row);
+  margin: calc(var(--grid-row-gap) * 3) 0 0;
+  padding: 0 calc(var(--grid-inset) + var(--grid-pad));
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+}
+
+.bz-group:first-child {
+  margin-top: 0;
+}
+
+.bz-group__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.bz-group {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-size-sm);
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ rows */
+
+.bz-row {
+  --depth: 0;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  height: var(--grid-row);
+  margin: 0 var(--grid-inset) var(--grid-row-gap);
+  padding: 0 var(--grid-pad) 0 calc(var(--grid-pad) + var(--depth) * var(--grid-indent));
+  border-radius: var(--grid-band-radius);
+  color: var(--text);
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.bz-row__icon {
+  color: var(--text-dim);
+}
+
+.bz-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The trailing column: counts, initials, state; on hover the actions take its place. */
+.bz-row__trail {
+  display: flex;
+  flex: none;
+  gap: calc(var(--grid-gap) - var(--grid-row-gap));
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--grid-icon);
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+.bz-row__actions {
+  display: none;
+}
+
+.bz-row:hover,
+.bz-row[data-hover] {
+  background: var(--surface-control-glass);
+}
+
+.bz-row:is(:hover, [data-hover], :focus-within, [aria-selected="true"]) .bz-row__actions {
+  display: contents;
+}
+
+.bz-row:is(:hover, [data-hover], :focus-within, [aria-selected="true"]) .bz-row__quiet {
+  display: none;
+}
+
+.bz-row[aria-selected="true"] {
+  background: var(--band-selected);
+  color: var(--band-selected-text);
+}
+
+.bz-row[aria-selected="true"] .bz-row__icon {
+  color: var(--text);
+}
+
+.bz-row[data-dim],
+.bz-row[data-dim] .bz-row__icon {
+  color: var(--text-faint);
+}
+
+/* A row that something is being dragged onto. */
+.bz-row[data-drop] {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+
+.bz-row:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: -1.5px;
+}
+
+/* A name being renamed in place: the field takes the name's place on the text column. */
+.bz-row__rename {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--grid-row) - 2 * var(--grid-row-gap) - 2px);
+  margin: 0 calc(-1 * var(--grid-row-gap) - 1px);
+  padding: 0 calc(var(--grid-row-gap) + 1px);
+  border: 0;
+  border-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+  outline: none;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Open or closed, for folders and groups: the last slot of the trailing column. */
+.bz-chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--grid-icon);
+  height: var(--grid-icon);
+  color: var(--text-faint);
+}
+
+.bz-chevron::before {
+  content: "";
+  width: calc(var(--grid-icon) * 0.3);
+  height: calc(var(--grid-icon) * 0.3);
+  border: solid currentColor;
+  border-width: 0 1.3px 1.3px 0;
+  rotate: -45deg;
+  translate: -1px 0;
+}
+
+.bz-chevron[data-open]::before {
+  rotate: 45deg;
+  translate: 0 -1.5px;
+}
+
+.bz-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--grid-icon);
+  height: var(--grid-icon);
+  border-radius: 50%;
+  background: var(--person, var(--text-dim));
+  color: var(--text-on-accent);
+  font-size: calc(var(--text-size-badge) - 1px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+.bz-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  gap: calc(var(--grid-gap) * 0.75);
+  align-items: center;
+  justify-content: center;
+  height: var(--grid-control);
+  padding: 0 calc(var(--grid-pad) * 1.5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-control-glass);
+  color: var(--text);
+  font: 500 var(--text-size) / 1 var(--font);
+  white-space: nowrap;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.bz-button:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.bz-button:active:not(:disabled) {
+  background: var(--control-press);
+}
+
+/* The one main action of a view. */
+.bz-button[data-variant="primary"] {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.bz-button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.bz-button[data-variant="quiet"] {
+  background: transparent;
+}
+
+.bz-button[data-variant="danger"] {
+  background: transparent;
+  color: var(--fail);
+}
+
+.bz-button:disabled {
+  background: transparent;
+  color: var(--text-faint);
+}
+
+.bz-button:focus-visible,
+.bz-icon-button:focus-visible,
+.bz-segment__option:focus-visible,
+.bz-switch:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* An icon-only button: a square of one row, its icon centred by grid, never by font-size. */
+.bz-icon-button {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--grid-row);
+  height: var(--grid-row);
+  padding: 0;
+  border: 0;
+  border-radius: var(--grid-band-radius);
+  background: none;
+  color: var(--text-dim);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.bz-icon-button:hover:not(:disabled) {
+  background: var(--surface-control-glass);
+  color: var(--text);
+}
+
+.bz-icon-button[aria-pressed="true"] {
+  background: var(--band-selected);
+  color: var(--band-selected-text);
+}
+
+.bz-icon-button:disabled {
+  color: var(--text-faint);
+}
+
+.bz-panel__head .bz-icon-button {
+  color: var(--text);
+}
+
+/* A button's hit area is a row square; the negative margin hands back its overhang, so the icon,
+   not the hit area, lands on the trailing edge. */
+.bz-panel__head > .bz-icon-button:last-child {
+  margin-right: calc((var(--grid-icon) - var(--grid-row)) / 2);
+}
+
+/* Small buttons in the trailing column: a hit area wider than the icon, handed back by the margin. */
+.bz-row__trail .bz-icon-button {
+  width: calc(var(--grid-icon) + 2 * var(--grid-row-gap) + 2px);
+  height: calc(var(--grid-icon) + 2 * var(--grid-row-gap) + 2px);
+  margin: calc(-1 * (var(--grid-row-gap) + 1px));
+  border-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+}
+
+.bz-buttons {
+  display: flex;
+  gap: var(--grid-gap);
+  justify-content: flex-end;
+  margin: 0 var(--grid-inset);
+}
+
+/* ----------------------------------------------------------------- choices */
+
+/* Two to four short choices. The chosen one is a band like a selected row, never the accent. A
+   fieldset, so its browser frame and minimum width are taken off here. */
+.bz-segment {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: 0;
+  display: flex;
+  flex: none;
+  gap: var(--grid-row-gap);
+  height: var(--grid-field);
+  margin: 0 var(--grid-inset);
+  padding: var(--grid-row-gap);
+  border-radius: var(--grid-band-radius);
+  background: var(--surface-control-glass);
+}
+
+.bz-fields .bz-segment {
+  margin: 0;
+}
+
+.bz-segment__option {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--grid-pad);
+  border: 0;
+  border-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.bz-segment__option:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+.bz-segment__option[aria-pressed="true"] {
+  background: var(--band-selected);
+  color: var(--band-selected-text);
+}
+
+/* On and off. The track has the row's band colour when on: the interface is black and white. */
+.bz-switch {
+  position: relative;
+  flex: none;
+  width: calc(var(--grid-icon) * 1.75);
+  height: var(--grid-icon);
+  padding: 0;
+  border: 0;
+  border-radius: var(--grid-icon);
+  background: var(--surface-control-active);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.bz-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--grid-icon) - 4px);
+  height: calc(var(--grid-icon) - 4px);
+  border-radius: 50%;
+  background: var(--text);
+  transition: translate var(--fast) var(--ease);
+}
+
+.bz-switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.bz-switch[aria-checked="true"]::after {
+  background: var(--text-on-accent);
+  translate: calc(var(--grid-icon) * 0.75) 0;
+}
+
+/* A setting: name left, control right, on the same edges as a row. */
+.bz-setting {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  min-height: var(--grid-row);
+  margin: 0 var(--grid-inset) var(--grid-row-gap);
+  padding: 0 var(--grid-pad);
+}
+
+.bz-setting__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.bz-setting__note {
+  display: block;
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+/* A form: labelled controls in columns, on the panel's inset. */
+.bz-fields {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: 0 var(--grid-inset) var(--grid-gap);
+}
+
+.bz-label {
+  display: grid;
+  padding-left: var(--grid-pad);
+  gap: calc(var(--grid-row-gap) * 2);
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+}
+
+/* ---------------------------------------------------------------- floating */
+
+/* A pill over the canvas: hints, bars, Nib's line. One line, the Esc key at its end. */
+.bz-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  height: var(--grid-pill);
+  padding: 0 var(--grid-pad) 0 calc(var(--grid-pad) * 1.5);
+  border-radius: var(--grid-pill);
+  color: var(--text);
+  font: var(--text-size) / 1 var(--font);
+  white-space: nowrap;
+}
+
+.bz-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--grid-icon);
+  height: var(--grid-icon);
+  padding: 0 var(--pad-xs);
+  box-sizing: border-box;
+  border-radius: calc(var(--grid-band-radius) / 2);
+  background: var(--surface-control-glass);
+  color: var(--text-dim);
+  font: 500 var(--text-size-badge) / 1 var(--font);
+}
+
+/* ------------------------------------------------------------------ number */
+
+/* A number with its name above. The name can be dragged sideways, the box up and down. */
+.bz-number {
+  display: grid;
+  gap: calc(var(--grid-row-gap) * 2);
+  min-width: 0;
+}
+
+.bz-number__label {
+  /* On the field's text column, like the panel title above it. */
+  padding-left: var(--grid-pad);
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: ew-resize;
+}
+
+.bz-number[data-hide-label] .bz-number__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bz-number > .bz-field {
+  margin: 0;
+  cursor: ns-resize;
+}
+
+.bz-number[data-editing] > .bz-field {
+  cursor: text;
+}
+
+.bz-number > .bz-field .bz-field__input {
+  cursor: inherit;
+}
+
+.bz-number__result {
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
+.bz-number__result[data-error] {
+  color: var(--fail);
+}
+
+/* A search field is a plain text box: no native clear button or rounded search look. */
+.bz-field__input[type="search"] {
+  appearance: none;
+}
+
+.bz-field__input::-webkit-search-cancel-button,
+.bz-field__input::-webkit-search-decoration {
+  display: none;
+}

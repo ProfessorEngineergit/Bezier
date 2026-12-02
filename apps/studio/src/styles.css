@@ -5,6 +5,7 @@
 
 @import "@bezier/ui/tokens.css";
 @import "@bezier/ui/shell.css";
+@import "@bezier/ui/system.css";
 @import "./brand-ui.css";
 @import "./inspection.css";
 

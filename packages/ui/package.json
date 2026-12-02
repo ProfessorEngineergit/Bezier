@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./system": "./src/system/index.ts",
+    "./system.css": "./src/system/system.css",
     "./tokens.css": "./src/tokens.css",
     "./shell.css": "./src/shell/shell.css"
   },

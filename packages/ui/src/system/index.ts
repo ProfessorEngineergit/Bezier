@@ -16,6 +16,27 @@ export {
   refusal,
 } from './looks.js';
 export {
+  Button,
+  type ButtonProps,
+  Buttons,
+  Fields,
+  IconButton,
+  type IconButtonProps,
+  Key,
+  SearchField,
+  Segment,
+  type SegmentProps,
+  Setting,
+  Switch,
+  type SwitchProps,
+  TextField,
+  type TextFieldProps,
+} from './parts/Controls.js';
+export { Group, type GroupProps, List, type ListProps, Row, type RowProps } from './parts/List.js';
+export { NumberField, type NumberFieldProps } from './parts/NumberField.js';
+export { cx, Icon, Panel, type PanelProps } from './parts/Panel.js';
+export { ScrollArea, thumbFor } from './parts/ScrollArea.js';
+export {
   DENSITIES,
   type Density,
   SCALES,

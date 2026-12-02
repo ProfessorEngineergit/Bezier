@@ -30,9 +30,9 @@
   /* Legacy alias, used by existing right-positioning math. */
   --utility-size: 40px;
 
-  /* Docked side panels (Items left, History right), measured at 262 px. Opening Items moves the
-     left rail by this much, so the rail reads it. */
-  --panel-width: 262px;
+  /* Docked side panels (Items left, History right): `--panel-width` grows with the interface
+     scale, so it is generated with the other sizes (system/tokens.ts). Opening Items moves the left
+     rail by this much, so the rail reads it. */
   --drawer-width: 232px;
   --dialog-width: 420px;
   --dialog-list-max: 280px;
