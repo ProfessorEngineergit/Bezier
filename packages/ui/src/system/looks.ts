@@ -131,7 +131,9 @@ const NATIVE_DARK: Required<Omit<LookTokens, 'grid-panel-radius'>> = {
   'shadow-popover': '0 8px 28px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 6%)',
   'shadow-drawer': '0 0 24px rgb(0 0 0 / 40%)',
   font: '"Archivo Brand", "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif',
-  'font-mono': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  // The house look sets figures in the brand face too (sketch sizes, readouts), with tabular
+  // numbers from the sheet; a look may choose a real monospace instead.
+  'font-mono': '"Archivo Brand", "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif',
   'radius-sm': '6px',
   radius: '8px',
   'radius-control': '10px',

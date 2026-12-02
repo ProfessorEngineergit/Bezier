@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { hasLayerAbove, openLayers, pushLayer, resetLayers, setScreen } from './layers.js';
+import {
+  escapeTarget,
+  hasLayerAbove,
+  openLayers,
+  pushLayer,
+  resetLayers,
+  setScreen,
+  setToolActive,
+} from './layers.js';
 
 afterEach(resetLayers);
 
@@ -37,5 +45,17 @@ describe('layers', () => {
     });
     setScreen('library');
     expect(closed).toEqual(['report']);
+  });
+
+  it('a panel waits while the page still has a tool that takes Escape; a menu does not', () => {
+    let drawing = true;
+    setToolActive(() => drawing);
+    pushLayer('panel', () => true);
+    expect(escapeTarget()).toBeNull();
+    drawing = false;
+    expect(escapeTarget()).toBe('panel');
+    drawing = true;
+    pushLayer('menu', () => true);
+    expect(escapeTarget()).toBe('menu');
   });
 });

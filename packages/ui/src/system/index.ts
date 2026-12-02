@@ -14,15 +14,18 @@ export {
 } from './actions.js';
 export { GENERATED_HEADER, systemCss } from './generate.js';
 export {
+  escapeTarget,
   hasLayerAbove,
   type LayerKind,
   openLayers,
   pushLayer,
   screenNow,
   setScreen,
+  setToolActive,
   useLayer,
 } from './layers.js';
 export { inSafeTriangle, placeMenu, placeSubmenu, type Rect } from './logic/place.js';
+export { type RowDrag, watchRowDrag } from './logic/row-drag.js';
 export {
   applyLook,
   checkLook,

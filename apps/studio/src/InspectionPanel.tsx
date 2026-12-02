@@ -6,6 +6,7 @@
  */
 
 import { CrossIcon } from '@bezier/ui';
+import { useLayer } from '@bezier/ui/system';
 import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { obstaclesIn } from './floating-place.js';
 import { type Box, drawIn, keepClear, resizeFrom } from './panel-place.js';
@@ -27,6 +28,11 @@ export function InspectionPanel({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
+  // Escape closes it once nothing above it (a menu, a dialog, a tool) still takes Escape.
+  useLayer('panel', true, () => {
+    onClose();
+    return true;
+  });
   /** Where the user last placed it, in stage pixels; null while at its CSS position. */
   const home = useRef<Box | null>(null);
   const drag = useRef<{ x: number; y: number; start: Box } | null>(null);

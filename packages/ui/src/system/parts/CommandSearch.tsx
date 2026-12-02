@@ -47,7 +47,8 @@ export function CommandSearch({
       ...a,
       scope: undefined as string | undefined,
     }));
-    return [...own, ...app];
+    // An action that only opens a submenu has nothing to run from a search.
+    return [...own, ...app].filter((a) => a.items === undefined);
   }, [context]);
   const found = all.filter((a) => matches(a, query)).slice(0, MAX);
   const chosen = found[Math.min(at, found.length - 1)];

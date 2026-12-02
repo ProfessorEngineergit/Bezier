@@ -2,8 +2,10 @@
  * One stack for everything that floats or holds the keyboard: menus, dialogs, tools and panels.
  *
  * Escape closes the topmost layer and nothing else: a menu before the dialog under it, a dialog
- * before the tool, a tool before a panel. One listener on the window, in the capture phase, so a
- * layer's Escape is never also seen by the page (which would finish a sketch or leave full screen).
+ * before the tool, a tool before a panel. The window listens in the capture phase, so a layer's
+ * Escape is never also seen by the page (which would finish a sketch or leave full screen). In a
+ * text field the field goes first (it puts its value back); only an Escape it leaves alone closes
+ * the layer.
  * The stack lives in the module, not in React, so the app, Nib's island and the report window, each
  * in its own React root, share it.
  *
@@ -29,6 +31,11 @@ interface Layer {
 
 let layers: Layer[] = [];
 let counter = 0;
+/**
+ * Whether the page has something of its own that Escape should reach before a panel: a tool in use,
+ * a shape half drawn, an overlay not yet on this stack. Set by the app (`setToolActive`).
+ */
+let toolActive: () => boolean = () => false;
 let currentScreen: string | undefined;
 let listening = false;
 
@@ -46,20 +53,45 @@ function topmost(): Layer | undefined {
   return best;
 }
 
-function onKey(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented) return;
-  // An input method composing text owns its Escape.
-  if (event.isComposing) return;
+/** A text field keeps its own Escape (put the value back, leave the field) before any layer. */
+function editable(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target instanceof HTMLInputElement) {
+    return !['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(
+      target.type,
+    );
+  }
+  return target.closest('textarea, select, [contenteditable="true"]') !== null;
+}
+
+function take(event: KeyboardEvent) {
   const top = topmost();
   if (top === undefined) return;
+  // A panel waits while the page's own tool still takes Escape; the page's handler gets it.
+  if (top.kind === 'panel' && toolActive()) return;
   event.preventDefault();
   event.stopPropagation();
   top.close();
 }
 
+/** Before the page: Escape outside a text field goes to the topmost layer. */
+function onKeyCapture(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  if (editable(event.target)) return;
+  take(event);
+}
+
+/** After the page: Escape in a text field that the field did not use closes the topmost layer. */
+function onKeyBubble(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+  if (!editable(event.target)) return;
+  take(event);
+}
+
 function listen() {
   if (listening || typeof window === 'undefined') return;
-  window.addEventListener('keydown', onKey, true);
+  window.addEventListener('keydown', onKeyCapture, true);
+  window.addEventListener('keydown', onKeyBubble);
   listening = true;
 }
 
@@ -124,7 +156,24 @@ export function useLayer(
   }, [kind, open, tied]);
 }
 
+/**
+ * Tells the stack whether the page's own tool takes Escape now. Until every tool is a layer of its
+ * own, this keeps the order: a tool, then a panel.
+ */
+export function setToolActive(check: () => boolean): void {
+  toolActive = check;
+}
+
 /** For tests: forget every layer. */
 export function resetLayers(): void {
   layers = [];
+  toolActive = () => false;
+}
+
+/** For tests: what Escape would close now, or null when it is left to the page. */
+export function escapeTarget(): LayerKind | null {
+  const top = topmost();
+  if (top === undefined) return null;
+  if (top.kind === 'panel' && toolActive()) return null;
+  return top.kind;
 }

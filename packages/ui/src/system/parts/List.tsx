@@ -75,6 +75,8 @@ export interface RowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect
   trail?: ReactNode;
   /** Buttons shown on hover, focus and selection, in the trailing column. */
   actions?: ReactNode;
+  /** Always shown at the very end of the trailing column, after the actions: a folder's chevron. */
+  end?: ReactNode;
   depth?: number;
   selected?: boolean;
   /** Hidden, after the playhead, or otherwise not in effect. */
@@ -92,6 +94,7 @@ export function Row({
   icon,
   trail,
   actions,
+  end,
   depth = 0,
   selected = false,
   dim = false,
@@ -123,10 +126,11 @@ export function Row({
       ) : (
         <span className="bz-row__name">{name}</span>
       )}
-      {(trail !== undefined || actions !== undefined) && (
+      {(trail !== undefined || actions !== undefined || end !== undefined) && (
         <span className="bz-row__trail">
           {trail !== undefined && <span className="bz-row__quiet">{trail}</span>}
           {actions !== undefined && <span className="bz-row__actions">{actions}</span>}
+          {end}
         </span>
       )}
     </div>

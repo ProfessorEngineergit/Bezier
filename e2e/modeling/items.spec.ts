@@ -10,7 +10,8 @@ test('an empty document says it is empty, in the middle of the panel', async ({ 
   await openApp(page);
   await openItems(page);
 
-  await expect(page.locator('.items-panel__head')).toHaveText('Items');
+  // The head is the design system's panel head since the panel moved onto it.
+  await expect(page.locator('.items-panel').getByRole('heading', { name: 'Items' })).toBeVisible();
   await expect(page.locator('.items-panel__filter')).toContainText('All Items');
   await expect(page.locator('.items-panel__emptyTitle')).toHaveText('Workspace is empty');
   await expect(page.locator('.items-row')).toHaveCount(0);

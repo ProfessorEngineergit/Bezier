@@ -1,0 +1,45 @@
+/*
+ * The Items list's own pieces. Rows, groups, the search field and the scroll area come from the
+ * design system (`@bezier/ui/system.css`); only what is particular to this list is here.
+ */
+
+/* What a sketch was built into, quiet, on the trailing edge. */
+.items-list__into {
+  max-width: calc(var(--grid-row) * 3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The folder's chevron and the filter in the search field: icon-sized, on the trailing edge. */
+.items-list__fold,
+.items-list__filter {
+  width: calc(var(--grid-icon) + 2 * var(--grid-row-gap) + 2px);
+  height: calc(var(--grid-icon) + 2 * var(--grid-row-gap) + 2px);
+  margin: calc(-1 * (var(--grid-row-gap) + 1px));
+  border-radius: calc(var(--grid-band-radius) - var(--grid-row-gap));
+}
+
+/* The Bodies heading takes a body dragged out of its folder. */
+.items-list__heading[data-drop] {
+  border-radius: var(--grid-band-radius);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+
+.items-list__empty {
+  margin: 0;
+  padding: calc(var(--grid-row) * 2) calc(var(--grid-inset) + var(--grid-pad));
+  text-align: center;
+}
+
+.items-list__empty-title {
+  margin: 0 0 var(--pad-xs);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.items-list__empty-note {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}

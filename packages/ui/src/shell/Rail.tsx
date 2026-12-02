@@ -11,6 +11,7 @@
  */
 
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { flyoutShift } from './flyout-shift.js';
 import type { Shortcut } from './shortcut.js';
 import { shortcutCaps } from './shortcut.js';
 
@@ -254,7 +255,10 @@ function Label({
 /** Clear of the window's edge. */
 const FLYOUT_MARGIN = 8;
 
-/** Opens beside its button, moved up as far as it takes to stay inside the window. */
+/**
+ * Opens beside its button, moved up as far as it takes to stay inside the window, in whole rail
+ * rows (`flyout-shift.ts`), so its icons stay level with the rail's.
+ */
 function Flyout({ side, children }: { side: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -263,8 +267,12 @@ function Flyout({ side, children }: { side: string; children: ReactNode }) {
     const fit = () => {
       element.style.translate = '';
       const box = element.getBoundingClientRect();
-      // Never past the top: a window too short for the list keeps its first rows in reach.
-      const up = Math.min(box.bottom - window.innerHeight + FLYOUT_MARGIN, box.top - FLYOUT_MARGIN);
+      const pitch = Number.parseFloat(getComputedStyle(element).getPropertyValue('--rail-pitch'));
+      const up = flyoutShift(
+        box.bottom - window.innerHeight + FLYOUT_MARGIN,
+        box.top - FLYOUT_MARGIN,
+        pitch,
+      );
       if (up > 0) element.style.translate = `0 ${String(-up)}px`;
     };
     fit();

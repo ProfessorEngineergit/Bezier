@@ -3,6 +3,7 @@
  * sidebar button, and ⌘⇧R. Each screen registers its location and how to capture itself.
  */
 
+import { useLayer } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
 import { useNibSettings } from '../nib.js';
 import { VERSION } from '../version.js';
@@ -48,6 +49,17 @@ export function ReportHost() {
   // Where Nib is in the title bar he makes the post-crash offer, and this one stays hidden.
   const { level } = useNibSettings();
   const shown = open !== null;
+  // Escape closes it wherever focus is, and it belongs to the screen it was opened on: leaving the
+  // project for the library or Settings closes it instead of carrying it along.
+  useLayer(
+    'dialog',
+    shown,
+    () => {
+      setOpen(null);
+      return true;
+    },
+    { screen: true },
+  );
   useEffect(() => {
     window.dispatchEvent(new CustomEvent<boolean>(REPORT_OPEN_EVENT, { detail: shown }));
   }, [shown]);

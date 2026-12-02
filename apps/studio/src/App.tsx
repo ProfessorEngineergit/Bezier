@@ -33,7 +33,7 @@ import { faceToolTarget, lookAndMove } from './face-tool-target.js';
 import { HistorySidebar } from './HistorySidebar.js';
 import { FeatureInspector, PickedRefs } from './Inspector.js';
 import { ItemsPanel } from './ItemsPanel.js';
-import { inspectionMode, sectionCut, toggleSection } from './inspection-mode.js';
+import { inspectionMode, toggleSection } from './inspection-mode.js';
 import { useKernelWarmUp } from './kernel-warm-up.js';
 import { LibraryOverlay } from './LibraryOverlay.js';
 import { useLessons } from './lessons-host.js';
@@ -91,6 +91,7 @@ import { usePutDown } from './use-put-down.js';
 import { useQualityRebuild } from './use-quality.js';
 import { useReferences } from './use-reference-images.js';
 import { useRun } from './use-run.js';
+import { useScreen } from './use-screen.js';
 import { useSelection } from './use-selection.js';
 import { useSettingsReturn } from './use-settings-return.js';
 import { useShortcuts } from './use-shortcuts.js';
@@ -98,6 +99,7 @@ import { useSketchCommands } from './use-sketch-commands.js';
 import { useSketchMode } from './use-sketch-mode.js';
 import { useUpdateNotice } from './use-update-notice.js';
 import { useVariables } from './use-variables.js';
+import { useViewportBridge } from './use-viewport-bridge.js';
 import { useViewportSettings } from './use-viewport-settings.js';
 import { useWindowRequests } from './use-window-requests.js';
 import { useWorkspaceGuard } from './use-workspace-guard.js';
@@ -506,6 +508,7 @@ export function App() {
     activateLeft,
     category,
     cancelOffer,
+    offerOpen: mode.offer !== null,
     inactive: dash.dashboardOpen,
     workspace,
     onSketchCommand: (id) => {
@@ -556,18 +559,7 @@ export function App() {
     setSettings((current) => ({ ...current, ...patch }));
   }, []);
 
-  // Bridge between declarative settings state and the imperative viewport API.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (viewport === null) return;
-    viewport.setDisplayMode(settings.display);
-    viewport.setEdgesVisible(settings.showEdges);
-    viewport.setGridVisible(settings.showGrid);
-    viewport.setGridPlane(settings.gridPlane);
-    viewport.setAxesVisible(settings.showAxes);
-    viewport.setFieldOfView(settings.fieldOfView);
-    viewport.setSection(sectionCut(settings));
-  }, [settings]);
+  useViewportBridge(viewportRef, settings);
 
   // What DXF and SVG write: the sketch open for drawing, else the one selected.
   const sketchExport = useRef<{ name: string; sketch: Sketch } | null>(null);
@@ -586,11 +578,7 @@ export function App() {
   noteView(view);
   const bodyFolders = useBodyFolders(view?.document ?? null, view?.bodies ?? [], run);
 
-  // Keep the Dock and Window menu title in sync with the open project.
-  const openName = dash.opening?.name ?? view?.document.meta.name;
-  useEffect(() => {
-    if (!dash.dashboardOpen) window.document.title = `Bezier / ${openName ?? 'Untitled'}`;
-  }, [dash.dashboardOpen, openName]);
+  useScreen(dash.dashboardOpen, prefsOpen, dash.opening?.name ?? view?.document.meta.name);
 
   if (fatal !== null) {
     return (

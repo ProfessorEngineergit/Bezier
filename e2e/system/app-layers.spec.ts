@@ -1,0 +1,83 @@
+/**
+ * Escape in the app follows the design system's layer stack: the topmost thing closes, a tool goes
+ * before a panel, a field keeps its own Escape, and a dialog belongs to the screen it was opened on.
+ */
+
+import { addBox, canvasRect, openApp, railButton } from '../app.js';
+import { expect, test } from '../fixtures.js';
+
+test('Escape closes Section View when no tool is in use', async ({ page }) => {
+  await openApp(page);
+  await addBox(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await railButton(page, 'Section View').click();
+  const panel = page
+    .getByRole('region', { name: 'Section View' })
+    .or(page.locator('[aria-label="Section View"]'));
+  await expect(panel.first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel.first()).toBeHidden();
+});
+
+test('in a sketch Escape goes to the sketch first; the panel waits', async ({ page }) => {
+  await openApp(page);
+  await addBox(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await railButton(page, 'Section View').click();
+  const panel = page.locator('[aria-label="Section View"]').first();
+  await expect(panel).toBeVisible();
+  await railButton(page, 'Sketch').click();
+  const rect = await canvasRect(page);
+  await page.mouse.click(rect.x + rect.width * 0.5, rect.y + rect.height * 0.75);
+  await railButton(page, 'Rectangle').click();
+  // Rectangle tool off, then the sketch left: the panel stays through both.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('.rail__labelName', { hasText: 'Finish Sketch' })).toHaveCount(0);
+  // Nothing of the sketch left to take it: now the panel closes.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});
+
+test('Escape in a field puts its value back and keeps the panel; the next one closes it', async ({
+  page,
+}) => {
+  await openApp(page);
+  await addBox(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await railButton(page, 'Section View').click();
+  const panel = page.locator('[aria-label="Section View"]').first();
+  const field = panel.getByRole('textbox').or(panel.getByRole('spinbutton')).first();
+  const before = await field.inputValue();
+  await field.click();
+  await field.fill('3');
+  await page.keyboard.press('Escape');
+  await expect(field).toHaveValue(before);
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});
+
+test('the report window closes with Escape wherever focus is, and stays with its screen', async ({
+  page,
+}) => {
+  await openApp(page);
+  const report = page.locator('.wiki-window[aria-label="Report a problem"]');
+  await page.getByRole('button', { name: 'Report a problem' }).click();
+  await expect(report.first()).toBeVisible();
+  // Focus out of the window: Escape must still close it.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Escape');
+  await expect(report.first()).toBeHidden();
+
+  await page.getByRole('button', { name: 'Report a problem' }).click();
+  await expect(report.first()).toBeVisible();
+  await page.getByRole('button', { name: 'Projects' }).click();
+  await expect(page.locator('.library[data-loaded]')).toBeVisible();
+  await expect(report.first()).toBeHidden();
+});

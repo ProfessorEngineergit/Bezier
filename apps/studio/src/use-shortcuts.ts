@@ -7,6 +7,7 @@
 
 import type { CubeSide } from '@bezier/renderer';
 import { type CategoryId, type ConstraintTool, matchesShortcut, type Shortcut } from '@bezier/ui';
+import { setToolActive } from '@bezier/ui/system';
 import { type Dispatch, type RefObject, type SetStateAction, useEffect } from 'react';
 import type { SketchState } from './use-sketch.js';
 import type { StudioMode } from './workspaces/WorkspaceModes.js';
@@ -25,6 +26,8 @@ interface ShortcutDeps {
   onSketchCommand: (id: string) => void;
   /** Withdraws the offer on a clicked profile, if any. Reports whether it did. */
   cancelOffer: () => boolean;
+  /** An extrude offer on a clicked area is open: Escape takes it back before a panel closes. */
+  offerOpen: boolean;
   /** Stops a change still being built. Reports whether there was one. */
   cancelBuild: () => boolean;
   setMeasureMode: Dispatch<SetStateAction<boolean>>;
@@ -77,6 +80,19 @@ const VIEWS: Record<string, CubeSide | 'default'> = {
 };
 
 /** Routes global keys through the same command path as the rails. */
+/**
+ * Overlays that still close themselves on Escape, before they move onto the design system's layer
+ * stack. While one is open, Escape is theirs.
+ */
+const OWN_ESCAPE =
+  '.work-panel, .popover, .sketch-action-bar, .pick-through, .confirm-overlay, .library-dialog-overlay';
+
+/**
+ * Tools on screen whose Escape is this handler's (it ends them and clears the selection): Move and
+ * the picture editor. While one shows, a panel waits.
+ */
+const TOOLS_ON_SCREEN = '.move-gizmo__toolbar, .image-editor';
+
 export function useShortcuts(deps: ShortcutDeps): void {
   const {
     keymap,
@@ -88,6 +104,7 @@ export function useShortcuts(deps: ShortcutDeps): void {
     workspace,
     onSketchCommand,
     cancelOffer,
+    offerOpen,
     cancelBuild,
     setMeasureMode,
     setMeasurePoints,
@@ -242,7 +259,7 @@ export function useShortcuts(deps: ShortcutDeps): void {
           return;
         }
         // An open panel closes itself on Escape; handling it here too would also finish the sketch.
-        if (document.querySelector('.work-panel, .popover, .sketch-action-bar') !== null) {
+        if (document.querySelector(OWN_ESCAPE) !== null) {
           taken();
           return;
         }
@@ -309,9 +326,24 @@ export function useShortcuts(deps: ShortcutDeps): void {
       if (typeof action === 'string') run(action);
     };
 
+    // Panels on the design system's layer stack wait while something here still takes Escape:
+    // Settings, a tool, a half-drawn shape, an offer, or an overlay that closes itself.
+    setToolActive(
+      () =>
+        !inactive &&
+        (prefsOpen ||
+          measureMode ||
+          offerOpen ||
+          sketching ||
+          sketchRef.current.pending.length > 0 ||
+          sketchRef.current.tool !== null ||
+          document.querySelector(OWN_ESCAPE) !== null ||
+          document.querySelector(TOOLS_ON_SCREEN) !== null),
+    );
     window.addEventListener('keydown', onKey);
     window.addEventListener('bezier:action', onAction);
     return () => {
+      setToolActive(() => false);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('bezier:action', onAction);
     };
@@ -319,6 +351,7 @@ export function useShortcuts(deps: ShortcutDeps): void {
     keymap,
     activateLeft,
     cancelOffer,
+    offerOpen,
     cancelBuild,
     category,
     inactive,

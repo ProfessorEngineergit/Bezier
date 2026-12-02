@@ -17,6 +17,7 @@ Everything written down about Bezier, sorted by who is reading.
 | | |
 | --- | --- |
 | [`sdk/`](sdk/README.md) | Writing a plugin: the five-minute start, concepts, the API, recipes, publishing and versions |
+| [`design-system.md`](design-system.md) | The parts every panel, menu and plugin is built from, the grid they share, looks, and how they behave |
 | [`mcp/`](mcp/README.md) | Bezier and assistants: the MCP server, its tools, and running it on a machine of your own |
 
 ## If you want to understand it, or contribute

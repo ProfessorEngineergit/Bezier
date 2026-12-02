@@ -63,6 +63,8 @@ export interface MenuProps {
    * element that had focus is not always the trigger.
    */
   trigger?: Element | null;
+  /** Set for a submenu: closes the whole chain once an item in it is chosen. */
+  closeAll?: () => void;
 }
 
 const EDGE = 8;
@@ -80,6 +82,7 @@ export function Menu({
   minWidth,
   submenuOf,
   trigger,
+  closeAll,
 }: MenuProps) {
   const root = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
@@ -150,7 +153,8 @@ export function Menu({
       setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard });
       return;
     }
-    onClose();
+    // A choice ends the whole menu, not only the submenu it was in.
+    (closeAll ?? onClose)();
     item.run?.();
   };
 
@@ -287,6 +291,7 @@ export function Menu({
                 ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(sub.id)}"]`)
                 ?.focus({ preventScroll: true });
             }}
+            closeAll={closeAll ?? onClose}
             submenuOf={sub.rect}
           />
         </SubmenuFrame>

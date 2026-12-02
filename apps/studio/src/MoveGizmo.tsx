@@ -1,6 +1,7 @@
 /** Move, planar translation and rotation share one world pivot and one preview transaction. */
 
 import { typedNumber } from '@bezier/ui';
+import { hasLayerAbove } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GizmoArrow } from './GizmoArrow.js';
@@ -317,6 +318,8 @@ export function MoveGizmo({
     // cancel the drag and keep the tool.
     const key = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      // A menu or dialog over the tool closes first (the design system's layer stack).
+      if (hasLayerAbove('dialog')) return;
       event.preventDefault();
       if (drag.current || pending.current) {
         event.stopPropagation();

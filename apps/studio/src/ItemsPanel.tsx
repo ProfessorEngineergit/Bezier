@@ -1,18 +1,21 @@
 /**
  * The Items panel, floating at the left edge (the rail steps aside via `data-left-panel` in the
- * app stylesheet). Lists the document's bodies (ADR 0012, rows in `BodyList`) above the features
- * that built them. The filter narrows to sketches or bodies; an empty document shows a message
- * instead of a bare list.
+ * app stylesheet). Built on the design system: its list (`ItemsList`) has search, folders, a menu
+ * on every row and the filter in the search field. The developer setting `showHistory` lists the
+ * steps too, in the older rows (`BodyList`, `HistorySteps`).
  */
 
 /// <reference lib="dom" />
 
 import type { BodySummary, FeatureId, FeatureRecord, FeatureStatus } from '@bezier/core';
+import { FolderPlusIcon } from '@bezier/ui';
+import { IconButton, Panel } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { BodyList } from './BodyList.js';
 import { HistorySteps } from './HistorySteps.js';
 import './history.css';
-import { ItemsTree } from './ItemsTree.js';
+import { ItemsList } from './ItemsList.js';
+import './items-list.css';
 import { ResizeHandle } from './ResizeHandle.js';
 
 export const ITEMS_WIDTH_DEFAULT = 262;
@@ -73,6 +76,8 @@ export interface ItemsPanelProps {
   onBodyFolderVisible?: (folder: string, visible: boolean) => void;
   onRemoveBody: (key: string) => void;
   onRenameBody: (key: string, name: string) => void;
+  /** Opens Export with this body as what goes out. */
+  onExportBody?: (key: string) => void;
   width: number;
   onWidthChange: (width: number) => void;
 }
@@ -109,6 +114,7 @@ export function ItemsPanel({
   onBodyFolderVisible,
   onRemoveBody,
   onRenameBody,
+  onExportBody,
   width,
   onWidthChange,
 }: ItemsPanelProps) {
@@ -136,129 +142,162 @@ export function ItemsPanel({
     return () => window.removeEventListener('pointerdown', dismiss);
   }, [menuOpen]);
 
+  const [newFolder, setNewFolder] = useState(0);
+  const systemList = !showHistory || only !== undefined;
+  const canFile = onBodyFolder !== undefined && selectedBodies.size > 0;
+
   return (
-    <aside aria-label="Items" className="items-panel" style={{ width: `${width}px` }}>
-      <header className="items-panel__head">
-        <h2>Items</h2>
-      </header>
-
-      <div className="items-panel__filter-wrap" hidden={only !== undefined}>
-        <button
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          className="items-panel__filter"
-          onClick={() => setMenuOpen((open) => !open)}
-          ref={filterRef}
-          type="button"
-        >
-          <span>{LABELS[filter]}</span>
-          <span aria-hidden="true" className="items-panel__chevron">
-            ⌄
-          </span>
-        </button>
-
-        {menuOpen && (
-          <div className="items-panel__menu" role="menu">
-            {FILTERS.map((entry) => (
-              <button
-                aria-checked={entry.id === filter}
-                className="items-panel__menu-item"
-                key={entry.id}
-                onClick={() => {
-                  setFilter(entry.id);
-                  setMenuOpen(false);
-                  filterRef.current?.focus();
-                }}
-                role="menuitemradio"
-                type="button"
-              >
-                <span className="items-panel__tick">{entry.id === filter ? '✓' : ''}</span>
-                {entry.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="items-panel__body">
-        {!showHistory || only !== undefined ? (
-          <ItemsTree
-            bodies={bodies}
-            features={features}
-            filter={filter}
-            folders={bodyFolders ?? {}}
-            onBodiesVisible={
-              onBodiesVisible ??
-              ((keys, visible) => {
-                for (const key of keys) onToggleBodyVisible(key, visible);
-              })
+    <Panel
+      actions={
+        systemList && onBodyFolder !== undefined ? (
+          <IconButton
+            aria-disabled={canFile ? undefined : true}
+            label={
+              canFile
+                ? 'New folder from the selected bodies'
+                : 'Select bodies to put in a new folder'
             }
-            onEditSketch={onEditSketch}
-            {...(onIsolateBody !== undefined ? { onIsolateBody } : {})}
-            onRenameBody={onRenameBody}
-            onSelect={onSelect}
-            onSelectBodies={onSelectBodies}
-            onSelectBody={onSelectBody}
-            onToggleSuppressed={onToggleSuppressed}
-            {...(shownSketches !== undefined ? { shownSketches } : {})}
-            selectedBodies={selectedBodies}
-            selectedId={selectedId}
-          />
-        ) : features.length === 0 ? (
-          <div className="items-panel__empty">
-            <p className="items-panel__emptyTitle">Workspace is empty</p>
-            <p className="items-panel__emptyNote">Start modeling to view your items here</p>
-          </div>
-        ) : shown.length === 0 ? (
-          // The filter matches nothing. Say which group is empty, distinct from the empty-document
-          // message, since the fix is changing the filter.
-          <div className="items-panel__empty">
-            <p className="items-panel__emptyTitle">
-              No {filter === 'sketches' ? 'sketches' : 'bodies'} yet
-            </p>
-            <p className="items-panel__emptyNote">
-              {filter === 'sketches'
-                ? 'Draw one to see it here'
-                : 'Extrude or revolve a sketch to see it here'}
-            </p>
-          </div>
-        ) : (
-          <>
-            {headed && <h3 className="items-section">Bodies</h3>}
-            {bodiesShown.length > 0 && (
-              <BodyList
-                bodies={bodiesShown}
-                onRemove={onRemoveBody}
-                onRename={onRenameBody}
-                onSelect={onSelectBody}
-                onToggleVisible={onToggleBodyVisible}
-                selected={selectedBodies}
-                {...(bodyFolders !== undefined ? { folders: bodyFolders } : {})}
-                {...(onBodyFolder !== undefined ? { onFolder: onBodyFolder } : {})}
-                {...(onIsolateBody !== undefined ? { onIsolate: onIsolateBody } : {})}
-                {...(onBodyFolderVisible !== undefined
-                  ? { onFolderVisible: onBodyFolderVisible }
-                  : {})}
-              />
+            onClick={() => {
+              if (canFile) setNewFolder((n) => n + 1);
+            }}
+          >
+            <FolderPlusIcon />
+          </IconButton>
+        ) : undefined
+      }
+      className="items-panel"
+      label="Items"
+      style={{ width: `${width}px` }}
+      title="Items"
+    >
+      {systemList ? (
+        <ItemsList
+          bodies={bodies}
+          features={features}
+          filter={filter}
+          folders={bodyFolders ?? {}}
+          newFolderSignal={newFolder}
+          onBodiesVisible={
+            onBodiesVisible ??
+            ((keys, visible) => {
+              for (const key of keys) onToggleBodyVisible(key, visible);
+            })
+          }
+          onBodyFolder={onBodyFolder}
+          onDelete={onDelete}
+          onEditSketch={onEditSketch}
+          onExportBody={onExportBody}
+          onFilter={only === undefined ? setFilter : undefined}
+          onIsolateBody={onIsolateBody}
+          onRemoveBody={onRemoveBody}
+          onRename={onRename}
+          onRenameBody={onRenameBody}
+          onSelect={onSelect}
+          onSelectBodies={onSelectBodies}
+          onSelectBody={onSelectBody}
+          onToggleSuppressed={onToggleSuppressed}
+          selectedBodies={selectedBodies}
+          selectedId={selectedId}
+          shownSketches={shownSketches}
+        />
+      ) : (
+        <>
+          <div className="items-panel__filter-wrap" hidden={only !== undefined}>
+            <button
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="items-panel__filter"
+              onClick={() => setMenuOpen((open) => !open)}
+              ref={filterRef}
+              type="button"
+            >
+              <span>{LABELS[filter]}</span>
+              <span aria-hidden="true" className="items-panel__chevron">
+                ⌄
+              </span>
+            </button>
+
+            {menuOpen && (
+              <div className="items-panel__menu" role="menu">
+                {FILTERS.map((entry) => (
+                  <button
+                    aria-checked={entry.id === filter}
+                    className="items-panel__menu-item"
+                    key={entry.id}
+                    onClick={() => {
+                      setFilter(entry.id);
+                      setMenuOpen(false);
+                      filterRef.current?.focus();
+                    }}
+                    role="menuitemradio"
+                    type="button"
+                  >
+                    <span className="items-panel__tick">{entry.id === filter ? '✓' : ''}</span>
+                    {entry.label}
+                  </button>
+                ))}
+              </div>
             )}
-            {headed && <h3 className="items-section">History</h3>}
-            <HistorySteps
-              features={features}
-              onDelete={onDelete}
-              onEditSketch={onEditSketch}
-              onRename={onRename}
-              onSelect={onSelect}
-              onToggleSuppressed={onToggleSuppressed}
-              {...(onMove !== undefined ? { onMove } : {})}
-              {...(onRollback !== undefined ? { onRollback } : {})}
-              rollback={rollback}
-              selectedId={selectedId}
-              shown={shown}
-              statuses={statuses}
-            />
-          </>
-        )}
-      </div>
+          </div>
+
+          <div className="items-panel__body">
+            {features.length === 0 ? (
+              <div className="items-panel__empty">
+                <p className="items-panel__emptyTitle">Workspace is empty</p>
+                <p className="items-panel__emptyNote">Start modeling to view your items here</p>
+              </div>
+            ) : shown.length === 0 ? (
+              // The filter matches nothing. Say which group is empty, distinct from the empty-document
+              // message, since the fix is changing the filter.
+              <div className="items-panel__empty">
+                <p className="items-panel__emptyTitle">
+                  No {filter === 'sketches' ? 'sketches' : 'bodies'} yet
+                </p>
+                <p className="items-panel__emptyNote">
+                  {filter === 'sketches'
+                    ? 'Draw one to see it here'
+                    : 'Extrude or revolve a sketch to see it here'}
+                </p>
+              </div>
+            ) : (
+              <>
+                {headed && <h3 className="items-section">Bodies</h3>}
+                {bodiesShown.length > 0 && (
+                  <BodyList
+                    bodies={bodiesShown}
+                    onRemove={onRemoveBody}
+                    onRename={onRenameBody}
+                    onSelect={onSelectBody}
+                    onToggleVisible={onToggleBodyVisible}
+                    selected={selectedBodies}
+                    {...(bodyFolders !== undefined ? { folders: bodyFolders } : {})}
+                    {...(onBodyFolder !== undefined ? { onFolder: onBodyFolder } : {})}
+                    {...(onIsolateBody !== undefined ? { onIsolate: onIsolateBody } : {})}
+                    {...(onBodyFolderVisible !== undefined
+                      ? { onFolderVisible: onBodyFolderVisible }
+                      : {})}
+                  />
+                )}
+                {headed && <h3 className="items-section">History</h3>}
+                <HistorySteps
+                  features={features}
+                  onDelete={onDelete}
+                  onEditSketch={onEditSketch}
+                  onRename={onRename}
+                  onSelect={onSelect}
+                  onToggleSuppressed={onToggleSuppressed}
+                  {...(onMove !== undefined ? { onMove } : {})}
+                  {...(onRollback !== undefined ? { onRollback } : {})}
+                  rollback={rollback}
+                  selectedId={selectedId}
+                  shown={shown}
+                  statuses={statuses}
+                />
+              </>
+            )}
+          </div>
+        </>
+      )}
 
       <ResizeHandle
         className="items-panel__resize"
@@ -269,6 +308,6 @@ export function ItemsPanel({
         reset={ITEMS_WIDTH_DEFAULT}
         width={width}
       />
-    </aside>
+    </Panel>
   );
 }

@@ -22,7 +22,6 @@ import {
   Fields,
   Group,
   IconButton,
-  installTooltips,
   Key,
   List,
   NumberField,
@@ -51,7 +50,6 @@ function useCombination() {
     else el.removeAttribute('data-theme');
     // The page has nothing to load: the start screen from index.html goes at once.
     endLoadingNow();
-    return installTooltips();
   }, []);
 }
 

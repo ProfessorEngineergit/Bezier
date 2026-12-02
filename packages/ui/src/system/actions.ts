@@ -22,6 +22,8 @@ export interface Action {
   danger?: boolean;
   /** Words the command search also finds it by. */
   keywords?: string;
+  /** A submenu instead of running (Move to folder ▸). The command search leaves these out. */
+  items?: readonly MenuGroup[];
   run: () => void;
 }
 
@@ -63,6 +65,7 @@ export function menuFor<T>(kind: string, target: T): MenuGroup[] {
         disabled: a.disabled,
         danger: a.danger ?? a.group === 'delete',
         run: a.run,
+        items: a.items,
       })),
   })).filter((group) => group.items.length > 0);
 }

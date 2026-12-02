@@ -84,7 +84,8 @@ test('material selection retains its scroll position and each solid keeps its ow
   await page.getByRole('spinbutton', { name: 'Move distance' }).press('Enter');
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await openItems(page);
-  const bodies = page.locator('.tree-row[data-kind="body"] .tree-row__main');
+  // The whole row is the click target since the list moved onto the design system.
+  const bodies = page.locator('.tree-row[data-kind="body"]');
   await expect(bodies).toHaveCount(2);
   await mode(page, 'Visualize');
   await expect(page.getByLabel('PBR presentation viewport')).toHaveAttribute('aria-busy', 'false', {

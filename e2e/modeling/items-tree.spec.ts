@@ -29,11 +29,13 @@ test('lists bodies and sketches, with no history and no reference readout', asyn
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  const tree = page.getByRole('list', { name: 'Items' });
+  // A tree since the Items list moved onto the design system (rows are tree items).
+  const tree = page.getByRole('tree', { name: 'Items' });
   await expect(tree.locator('.tree-row[data-kind="body"]')).toHaveText(['Body 1']);
   await expect(tree.locator('.tree-row[data-kind="sketch"]')).toHaveCount(1);
   await expect(page.locator('.items-row')).toHaveCount(0);
-  await expect(page.locator('.items-panel__filter')).toContainText('All Items');
+  // The filter sits in the search field and names what it shows.
+  await expect(page.getByRole('button', { name: 'Show: All items' })).toBeVisible();
 
   await pickAt(page, { x: 20, y: 10, z: 15 });
   await expect(page.locator('.selection')).toHaveCount(0);
@@ -44,12 +46,13 @@ test('the eye shows on the selected row and under the pointer only', async ({ pa
   await addBox(page);
   await openItems(page);
   const row = page.locator('.tree-row[data-kind="body"]').first();
-  const eye = row.locator('.tree-row__eye');
+  // The row's actions (the eye among them) show on hover and selection, as a design-system row.
+  const eye = row.getByRole('button', { name: 'Hide Body 1' });
   await page.mouse.move(600, 500);
-  await expect.poll(() => eye.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
-  await row.locator('.tree-row__main').click();
-  await expect(row).toHaveAttribute('aria-current', 'true');
-  await expect.poll(() => eye.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(eye).toBeHidden();
+  await row.click();
+  await expect(row).toHaveAttribute('aria-selected', 'true');
+  await expect(eye).toBeVisible();
   await eye.click();
   await expect(row).toHaveAttribute('data-hidden', '');
 });
@@ -95,34 +98,34 @@ test('Shift-click selects the rows between, Cmd or Ctrl-click one row', async ({
   const bodies = page.locator('.tree-row[data-kind="body"]');
   await expect(bodies).toHaveCount(3);
 
-  await bodies.nth(0).locator('.tree-row__main').click();
+  await bodies.nth(0).click();
   await bodies
     .nth(2)
-    .locator('.tree-row__main')
+
     .click({ modifiers: ['Shift'] });
 
   // From the last row clicked to this one, and everything between.
   for (const index of [0, 1, 2])
-    await expect(bodies.nth(index)).toHaveAttribute('aria-current', 'true');
+    await expect(bodies.nth(index)).toHaveAttribute('aria-selected', 'true');
 
   // Cmd or Ctrl takes one row out again, and puts it back.
-  const middle = bodies.nth(1).locator('.tree-row__main');
+  const middle = bodies.nth(1);
   await middle.click({ modifiers: ['ControlOrMeta'] });
-  await expect(bodies.nth(1)).toHaveAttribute('aria-current', 'false');
-  await expect(bodies.nth(0)).toHaveAttribute('aria-current', 'true');
-  await expect(bodies.nth(2)).toHaveAttribute('aria-current', 'true');
+  await expect(bodies.nth(1)).toHaveAttribute('aria-selected', 'false');
+  await expect(bodies.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(bodies.nth(2)).toHaveAttribute('aria-selected', 'true');
   await middle.click({ modifiers: ['ControlOrMeta'] });
-  await expect(bodies.nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(bodies.nth(1)).toHaveAttribute('aria-selected', 'true');
 
   // A plain click starts over, and a Shift-click from there runs the other way.
-  await bodies.nth(2).locator('.tree-row__main').click();
-  await expect(bodies.nth(0)).toHaveAttribute('aria-current', 'false');
+  await bodies.nth(2).click();
+  await expect(bodies.nth(0)).toHaveAttribute('aria-selected', 'false');
   await bodies
     .nth(0)
-    .locator('.tree-row__main')
+
     .click({ modifiers: ['Shift'] });
   for (const index of [0, 1, 2])
-    await expect(bodies.nth(index)).toHaveAttribute('aria-current', 'true');
+    await expect(bodies.nth(index)).toHaveAttribute('aria-selected', 'true');
 });
 
 test('a consumed sketch can be selected and moved with its dependent body', async ({ page }) => {
@@ -130,9 +133,9 @@ test('a consumed sketch can be selected and moved with its dependent body', asyn
   await addBox(page);
   await openItems(page);
   const sketch = page.locator('.tree-row[data-kind="sketch"]').first();
-  await expect(sketch.locator('.tree-row__description')).toContainText('Body 1');
-  await sketch.locator('.tree-row__main').click();
-  await expect(sketch).toHaveAttribute('aria-current', 'true');
+  await expect(sketch.locator('.items-list__into')).toContainText('Body 1');
+  await sketch.click();
+  await expect(sketch).toHaveAttribute('aria-selected', 'true');
   await railButton(page, 'Transform').click();
   await railButton(page, 'Move/Rotate').click();
   await expect(page.getByRole('toolbar', { name: 'Move and rotate' })).toBeVisible();
@@ -141,6 +144,6 @@ test('a consumed sketch can be selected and moved with its dependent body', asyn
   await page.getByRole('spinbutton', { name: 'Move distance' }).press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
-  await sketch.locator('.tree-row__main').dblclick();
+  await sketch.dblclick();
   await expect(page.getByRole('textbox', { name: 'Offset', exact: true })).toHaveValue('10');
 });

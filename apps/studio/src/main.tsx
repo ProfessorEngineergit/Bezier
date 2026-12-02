@@ -1,3 +1,4 @@
+import { installTooltips } from '@bezier/ui/system';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
@@ -28,6 +29,8 @@ if (!root) {
 
 // Before the first paint, so no context menu or drag is available while the app mounts.
 installNativeFeel();
+// One tooltip layer for every root (the app, Nib's island, the report window): `data-tip`.
+installTooltips();
 // Before anything can fail, so a problem report includes the start.
 installLogBuffer();
 installActivityLog();
