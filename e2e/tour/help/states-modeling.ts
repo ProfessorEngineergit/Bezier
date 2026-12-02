@@ -110,7 +110,7 @@ async function boxAndCopy(page: Page): Promise<void> {
   await openItems(page);
   await page.locator('.body-row', { hasText: 'Body 1' }).click();
   await page.keyboard.press('ControlOrMeta+d');
-  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 2']);
+  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 1 copy']);
   await idle(page);
 }
 
@@ -254,8 +254,10 @@ export const MODELING: Record<string, State> = {
     await setField(inspector.getByLabel('X', { exact: true }), '25');
     await setField(inspector.getByLabel('Z', { exact: true }), '8');
     await idle(page);
-    await page.locator('.body-row', { hasText: 'Body 1' }).click();
-    await page.locator('.body-row', { hasText: 'Body 2' }).click({ modifiers: ['ControlOrMeta'] });
+    await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
+    await page
+      .locator('.body-row', { hasText: 'Body 1 copy' })
+      .click({ modifiers: ['ControlOrMeta'] });
     await tool(page, 'Tools', 'Combine');
     await idle(page);
     const { points } = await inspected(page, 'Combine', 'Operation', 'Union');
@@ -325,14 +327,14 @@ export const MODELING: Record<string, State> = {
   },
   'bodies-list': async (page) => {
     await boxAndCopy(page);
-    await page.locator('.body-row', { hasText: 'Body 2' }).dblclick();
-    const field = page.getByRole('textbox', { name: 'Rename Body 2' });
+    await page.locator('.body-row', { hasText: 'Body 1 copy' }).dblclick();
+    const field = page.getByRole('textbox', { name: 'Rename Body 1 copy' });
     await field.fill('Lid');
     await field.press('Enter');
     const lid = page.locator('.body-row', { hasText: 'Lid' });
     await expect(lid).toBeVisible();
-    await page.locator('.body-row', { hasText: 'Body 1' }).hover();
-    const eye = page.getByRole('button', { name: 'Hide Body 1' });
+    await page.locator('.body-row', { hasText: /^Body 1$/ }).hover();
+    const eye = page.getByRole('button', { name: 'Hide Body 1', exact: true });
     await eye.click();
     await idle(page);
     await zoomFit(page);

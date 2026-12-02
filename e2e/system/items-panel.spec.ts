@@ -84,6 +84,22 @@ test('a right-click on a body holds its actions, delete last', async ({ page }) 
   await expect(menu).toBeHidden();
 });
 
+test('Duplicate in a body’s menu copies that body, not the selection (audit F5)', async ({
+  page,
+}) => {
+  await threeBodies(page);
+  const rows = panel(page).locator('.tree-row[data-kind="body"]');
+  await rows.first().click();
+  await rows.last().click({ button: 'right' });
+  await page
+    .getByRole('menu', { name: 'Item' })
+    .getByRole('menuitem', { name: /Duplicate/ })
+    .click();
+  await expect(rows).toHaveCount(4);
+  // The copy is what is picked afterwards, so it is seen at once.
+  await expect(rows.last()).toHaveAttribute('aria-selected', 'true');
+});
+
 test('Move to folder, New folder: the body goes into a folder that is named on the spot', async ({
   page,
 }) => {

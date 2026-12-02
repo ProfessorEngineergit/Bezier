@@ -27,7 +27,7 @@ test('only the picked body is exported when asked', async ({ page }) => {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await page.keyboard.press('ControlOrMeta+d');
   await expect(page.locator('.body-row')).toHaveCount(2);
 
@@ -38,9 +38,9 @@ test('only the picked body is exported when asked', async ({ page }) => {
   await expect.poll(() => selectionCount(page)).toBe(0);
   const all = await exportAs(page, 'STL');
   // With a body picked, Export's first line names it: that is what goes out.
-  await page.locator('.body-row', { hasText: 'Body 2' }).click();
+  await page.locator('.body-row', { hasText: 'Body 1 copy' }).click();
   await page.getByRole('button', { name: 'Export', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: /^Body 2/ })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /^Body 1 copy/ })).toBeVisible();
   await page.keyboard.press('Escape');
   const one = await exportAs(page, 'STL');
   expect(stlTriangles(one) * 2).toBe(stlTriangles(all));
@@ -50,7 +50,7 @@ test('one body is exported without selecting it first', async ({ page }) => {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await page.keyboard.press('ControlOrMeta+d');
   await expect(page.locator('.body-row')).toHaveCount(2);
   await page.keyboard.press('Escape');
@@ -62,10 +62,10 @@ test('one body is exported without selecting it first', async ({ page }) => {
   const scope = page.getByRole('menuitem', { name: /^All 2 bodies/ });
   await scope.hover();
   const bodies = page.getByRole('menu', { name: /All 2 bodies/ });
-  await bodies.getByRole('menuitemcheckbox', { name: 'Body 2' }).click();
+  await bodies.getByRole('menuitemcheckbox', { name: 'Body 1 copy' }).click();
   // The list stays open to tick more, and the menu's first line says what goes out.
-  await expect(page.getByRole('menuitemcheckbox', { name: 'Body 2' })).toBeChecked();
-  await expect(page.getByRole('menuitem', { name: /^Body 2/ })).toBeVisible();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Body 1 copy' })).toBeChecked();
+  await expect(page.getByRole('menuitem', { name: /^Body 1 copy/ })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: /^STL/ }).click();
   const one = readFileSync(await (await download).path());

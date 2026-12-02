@@ -30,9 +30,9 @@ async function twoBodies(page: Page) {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await page.keyboard.press('ControlOrMeta+d');
-  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 2']);
+  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 1 copy']);
 }
 
 test('a duplicate is a body of its own, beside the original', async ({ page }) => {
@@ -45,24 +45,24 @@ test('a duplicate is a body of its own, beside the original', async ({ page }) =
 test('a hidden body is not drawn, and undo brings it back', async ({ page }) => {
   await twoBodies(page);
 
-  await page.getByRole('button', { name: 'Hide Body 1' }).click();
-  await expect(page.locator('.body-row', { hasText: 'Body 1' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Hide Body 1', exact: true }).click();
+  await expect(page.locator('.body-row', { hasText: /^Body 1$/ })).toBeDisabled();
   expect(await pickAt(page, TOP)).toBeNull();
 
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(page.locator('.body-row', { hasText: 'Body 1' })).toBeEnabled();
+  await expect(page.locator('.body-row', { hasText: /^Body 1$/ })).toBeEnabled();
   expect(await pickAt(page, TOP)).not.toBeNull();
 });
 
 test('a body is removed as a step in the history', async ({ page }) => {
   await twoBodies(page);
-  await page.getByRole('button', { name: 'Remove Body 2' }).click();
+  await page.getByRole('button', { name: 'Remove Body 1 copy' }).click();
   await expect(page.locator('.body-row')).toHaveText(['Body 1']);
   await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Duplicate',
-    'Remove Body 2',
+    'Remove Body 1 copy',
   ]);
 });
 
@@ -77,27 +77,27 @@ test('Delete removes a picked body, and a face only where the body can close ove
   await expect(page.getByText('cannot close the gap')).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
 
-  await page.locator('.body-row', { hasText: 'Body 2' }).click();
+  await page.locator('.body-row', { hasText: 'Body 1 copy' }).click();
   await page.keyboard.press('Delete');
   await expect(page.locator('.body-row')).toHaveText(['Body 1']);
 });
 
 test('a body can be named, and the name is undone like any edit', async ({ page }) => {
   await twoBodies(page);
-  await page.locator('.body-row', { hasText: 'Body 2' }).dblclick();
-  const field = page.getByRole('textbox', { name: 'Rename Body 2' });
+  await page.locator('.body-row', { hasText: 'Body 1 copy' }).dblclick();
+  const field = page.getByRole('textbox', { name: 'Rename Body 1 copy' });
   await field.fill('Lid');
   await field.press('Enter');
   await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Lid']);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 2']);
+  await expect(page.locator('.body-row')).toHaveText(['Body 1', 'Body 1 copy']);
 });
 
 test('Split cuts a picked body in two, with its plane in the panel', async ({ page }) => {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await page.keyboard.press('k');
   await expect(page.locator('.history-step', { hasText: 'Split' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
@@ -107,7 +107,7 @@ test('Split cuts a picked body in two, with its plane in the panel', async ({ pa
 
 test('combine says what to pick when fewer than two bodies are picked', async ({ page }) => {
   await twoBodies(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await page.keyboard.press('ControlOrMeta+u');
   await expect(page.getByText('Select two bodies')).toBeVisible();
   await expect(page.locator('.history-step', { hasText: 'Combine' })).toHaveCount(0);
@@ -137,7 +137,7 @@ test('Mirror and Pattern add copies of the picked part', async ({ page }) => {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   const transform = async (name: string) => {
     const button = railButton(page, name);
     if (!(await button.isVisible())) await railButton(page, 'Transform').click();
@@ -148,7 +148,7 @@ test('Mirror and Pattern add copies of the picked part', async ({ page }) => {
   await expect(page.locator('.history-step', { hasText: 'Mirror' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
 
-  await page.locator('.body-row', { hasText: 'Body 1' }).click();
+  await page.locator('.body-row', { hasText: /^Body 1$/ }).click();
   await transform('Pattern');
   await expect(page.locator('.history-step', { hasText: 'Pattern' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(4);
@@ -203,17 +203,17 @@ test('a right-click lists the bodies under it, the hidden one too (audit F-060)'
     if ((await list.count()) > 0) await page.keyboard.press('Escape');
     await afterFrames(page);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
-    await expect(list.getByRole('menuitem')).toHaveText(['Body 2nearest', 'Body 1'], {
+    await expect(list.getByRole('menuitem')).toHaveText(['Body 1 copynearest', 'Body 1'], {
       timeout: 1000,
     });
   }).toPass();
-  await list.getByRole('menuitem', { name: 'Body 1' }).click();
+  await list.getByRole('menuitem', { name: 'Body 1', exact: true }).click();
   await expect(list).toHaveCount(0);
-  await expect(page.locator('.body-row', { hasText: 'Body 1' })).toHaveAttribute(
+  await expect(page.locator('.body-row', { hasText: /^Body 1$/ })).toHaveAttribute(
     'aria-current',
     'true',
   );
-  await expect(page.locator('.body-row', { hasText: 'Body 2' })).toHaveAttribute(
+  await expect(page.locator('.body-row', { hasText: 'Body 1 copy' })).toHaveAttribute(
     'aria-current',
     'false',
   );
@@ -289,9 +289,13 @@ test('a joint turns or slides one part on another, and the bill of materials cou
 test('one body can be isolated, and brought back', async ({ page }) => {
   await twoBodies(page);
   // Alt-click an eye to show only that body; again to show all.
-  await page.getByRole('button', { name: 'Hide Body 1' }).click({ modifiers: ['Alt'] });
-  await expect(page.getByRole('button', { name: 'Show Body 2' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Hide Body 1' })).toBeVisible();
-  await page.getByRole('button', { name: 'Hide Body 1' }).click({ modifiers: ['Alt'] });
-  await expect(page.getByRole('button', { name: 'Hide Body 2' })).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Hide Body 1', exact: true })
+    .click({ modifiers: ['Alt'] });
+  await expect(page.getByRole('button', { name: 'Show Body 1 copy' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hide Body 1', exact: true })).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Hide Body 1', exact: true })
+    .click({ modifiers: ['Alt'] });
+  await expect(page.getByRole('button', { name: 'Hide Body 1 copy' })).toBeVisible();
 });

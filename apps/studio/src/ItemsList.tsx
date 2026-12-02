@@ -66,6 +66,7 @@ export interface ItemsListProps {
   onRemoveBody: (key: string) => void;
   onBodyFolder?: ((key: string, folder: string) => void) | undefined;
   onExportBody?: ((key: string) => void) | undefined;
+  onDuplicateBody?: ((key: string) => void) | undefined;
   onSelect: (id: FeatureId) => void;
   onRename: (id: FeatureId, name: string) => void;
   onDelete: (id: FeatureId) => void;
@@ -149,6 +150,7 @@ export function ItemsList({
   onRemoveBody,
   onBodyFolder,
   onExportBody,
+  onDuplicateBody,
   onSelect,
   onRename,
   onDelete,
@@ -187,6 +189,7 @@ export function ItemsList({
     file: onBodyFolder,
     newFolder: onBodyFolder === undefined ? undefined : (keys) => setPendingFolder(keys),
     exportBody: onExportBody,
+    duplicate: onDuplicateBody,
     remove: onRemoveBody,
   };
 

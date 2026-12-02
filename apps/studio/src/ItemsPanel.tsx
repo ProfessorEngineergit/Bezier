@@ -71,6 +71,8 @@ export interface ItemsPanelProps {
   onRenameBody: (key: string, name: string) => void;
   /** Opens Export with this body as what goes out. */
   onExportBody?: (key: string) => void;
+  /** A copy of this body beside it, as Cmd/Ctrl+D makes of the selection. */
+  onDuplicateBody?: (key: string) => void;
   width: number;
   onWidthChange: (width: number) => void;
 }
@@ -108,6 +110,7 @@ export function ItemsPanel({
   onRemoveBody,
   onRenameBody,
   onExportBody,
+  onDuplicateBody,
   width,
   onWidthChange,
 }: ItemsPanelProps) {
@@ -167,6 +170,7 @@ export function ItemsPanel({
           onDelete={onDelete}
           onEditSketch={onEditSketch}
           onExportBody={onExportBody}
+          onDuplicateBody={onDuplicateBody}
           onFilter={only === undefined ? setFilter : undefined}
           onIsolateBody={onIsolateBody}
           onRemoveBody={onRemoveBody}

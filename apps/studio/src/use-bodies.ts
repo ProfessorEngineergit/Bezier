@@ -53,6 +53,18 @@ function handleOf(body: BodySummary): string | null {
 }
 
 /** The faces of the bodies with these keys, or null for all of them (Export's scope). */
+/**
+ * The name of a copy: "Body 1 copy", then "Body 1 copy 2" and on while the name is taken. A copy of
+ * a copy counts on from its source's name rather than growing "copy copy".
+ */
+export function copyName(label: string, taken: readonly string[]): string {
+  const base = `${label.replace(/ copy(?: \d+)?$/, '')} copy`;
+  if (!taken.includes(base)) return base;
+  let n = 2;
+  while (taken.includes(`${base} ${String(n)}`)) n += 1;
+  return `${base} ${String(n)}`;
+}
+
 export function facesOf(bodies: readonly BodySummary[], keys: readonly string[] | null) {
   return keys === null ? null : bodies.filter((b) => keys.includes(b.key)).flatMap((b) => b.faces);
 }
@@ -365,11 +377,12 @@ export function useBodies({
   const copied = useRef<readonly string[]>([]);
 
   /**
-   * Duplicates the picked bodies beside them. Bound to Cmd/Ctrl+D, and to Copy and Paste, which
-   * split the same thing in two: Copy remembers the bodies, Paste makes each copy.
+   * Duplicates the picked bodies beside them, or the bodies `keys` (a body's own menu). Bound to
+   * Cmd/Ctrl+D, and to Copy and Paste, which split the same thing in two: Copy remembers the
+   * bodies, Paste makes each copy.
    */
   const duplicate = useCallback(
-    (step?: 'copy' | 'paste') => {
+    (step?: 'copy' | 'paste', keys?: readonly string[]) => {
       if (step === 'copy') {
         const chosen = pickedOrSay('copy');
         if (chosen !== null) copied.current = chosen.map((body) => body.key);
@@ -380,26 +393,48 @@ export function useBodies({
         say('Select a body and copy it first.');
         return;
       }
-      const picked = step === 'paste' ? remembered : pickedOrSay('duplicate');
+      const picked =
+        step === 'paste'
+          ? remembered
+          : keys !== undefined
+            ? bodies.filter((body) => keys.includes(body.key))
+            : pickedOrSay('duplicate');
       if (picked === null) return;
       const faces = picked.flatMap((body) => body.faces);
       const box = boundsOf(view?.display ?? null, faces);
       const width = box === null ? 20 : box.max[0] - box.min[0];
       const id = `copy-${String(Date.now())}`;
+      // One copy is named after its body ("Body 1 copy"); its key is the feature's id. Copies of
+      // several bodies keep numbered names, since which copy is which is not known before the build.
+      const only = picked.length === 1 ? picked[0] : undefined;
       void run(async (session) => {
         const tried = await session.tryApply(
-          {
-            op: 'addFeature',
-            id,
-            type: 'transform-copy',
-            name: 'Duplicate',
-            index: session.document.features.length,
-            // One body width plus a gap to the side, so the copy is visibly separate.
-            params: {
-              faces: picked.map(handleOf).filter((h): h is string => h !== null),
-              dx: Math.ceil(width + 10),
+          [
+            {
+              op: 'addFeature',
+              id,
+              type: 'transform-copy',
+              name: 'Duplicate',
+              index: session.document.features.length,
+              // One body width plus a gap to the side, so the copy is visibly separate.
+              params: {
+                faces: picked.map(handleOf).filter((h): h is string => h !== null),
+                dx: Math.ceil(width + 10),
+              },
             },
-          },
+            ...(only === undefined
+              ? []
+              : [
+                  {
+                    op: 'renameBody' as const,
+                    key: id,
+                    name: copyName(
+                      only.label,
+                      bodies.map((body) => body.label),
+                    ),
+                  },
+                ]),
+          ],
           id,
         );
         if (tried.refused !== null) say(`Duplicate could not be made: ${tried.refused}`);
@@ -701,6 +736,7 @@ export function useBodies({
       | 'onToggleBodyVisible'
       | 'onRemoveBody'
       | 'onRenameBody'
+      | 'onDuplicateBody'
       | 'rollback'
       | 'onRollback'
       | 'onMove'
@@ -713,8 +749,10 @@ export function useBodies({
       onToggleBodyVisible: setBodyVisible,
       onRemoveBody: removeBody,
       onRenameBody: renameBody,
+      onDuplicateBody: (key) => duplicate(undefined, [key]),
     }),
     [
+      duplicate,
       bodies,
       selectedRefs,
       selectBody,

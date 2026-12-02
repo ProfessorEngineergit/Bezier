@@ -4,6 +4,7 @@
  * all read these, so each action has one name, one key and one reason when it cannot be done.
  */
 
+import { shortcutLabel } from '@bezier/ui';
 import type { Action, MenuGroup } from '@bezier/ui/system';
 
 export interface BodyTarget {
@@ -22,6 +23,7 @@ export interface BodyHandlers {
   /** Puts it in a new folder and starts naming the folder. */
   newFolder?: ((keys: readonly string[]) => void) | undefined;
   exportBody?: ((key: string) => void) | undefined;
+  duplicate?: ((key: string) => void) | undefined;
   remove: (key: string) => void;
 }
 
@@ -53,6 +55,17 @@ export function bodyActions(
       group: 'view',
       keywords: 'only show solo alt eye',
       run: () => isolate(body.key),
+    });
+  }
+  if (on.duplicate !== undefined) {
+    const duplicate = on.duplicate;
+    actions.push({
+      id: 'duplicate',
+      label: 'Duplicate',
+      group: 'edit',
+      shortcut: shortcutLabel('Cmd+D'),
+      keywords: 'copy clone',
+      run: () => duplicate(body.key),
     });
   }
   const submenu = folderSubmenu(body, folders, on);
