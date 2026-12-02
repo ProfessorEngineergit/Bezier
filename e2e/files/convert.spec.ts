@@ -152,7 +152,7 @@ test('a closed PLY dropped on the project comes in as a body', async ({ page }) 
     '',
   ].join('\n');
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'scan.ply',
     mimeType: 'application/ply',
@@ -227,7 +227,7 @@ test('a mesh too detailed for a body comes in as a reference, and says why', asy
   test.setTimeout(120_000);
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'ball.stl',
     mimeType: 'model/stl',

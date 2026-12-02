@@ -60,7 +60,7 @@ test('the eye shows on the selected row and under the pointer only', async ({ pa
 test('an imported STEP file is a folder of its own, named after the file', async ({ page }) => {
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'bracket.step',
     mimeType: 'application/step',
@@ -84,7 +84,7 @@ test('Shift-click selects the rows between, Cmd or Ctrl-click one row', async ({
   await openApp(page);
   for (const name of ['a', 'b', 'c']) {
     const chooser = page.waitForEvent('filechooser');
-    await railButton(page, 'File').click();
+    await railButton(page, 'Import').click();
     await (await chooser).setFiles({
       name: `${name}.step`,
       mimeType: 'application/step',

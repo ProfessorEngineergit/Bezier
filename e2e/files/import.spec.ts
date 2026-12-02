@@ -16,7 +16,7 @@ const BOX_STEP = readFileSync(
 test('a STEP file comes in as a body of its own', async ({ page }) => {
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'bracket.step',
     mimeType: 'application/step',
@@ -37,7 +37,7 @@ test('a STEP file read once is kept, so opening it again does not parse it again
   test.skip(browserName === 'webkit', 'Playwright WebKit contexts have no OPFS');
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'bracket.step',
     mimeType: 'application/step',
@@ -68,7 +68,7 @@ test('a STEP file read once is kept, so opening it again does not parse it again
 
 async function importFile(page: import('@playwright/test').Page, name: string, text: string) {
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({ name, mimeType: 'model/stl', buffer: Buffer.from(text) });
 }
 
@@ -304,7 +304,7 @@ test('a STEP file of loose flat faces comes in as sketches to build from (audit 
 }) => {
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'sections.step',
     mimeType: 'application/step',

@@ -29,7 +29,7 @@ test('all projects go into one file and come back from it', async ({ page }) => 
   await page.getByRole('button', { name: 'New Project' }).first().click();
   await expect(page.locator('canvas.viewport')).toBeVisible();
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles(path);
   await expectSaid(page, 'Imported');
   await page.getByRole('button', { name: 'Projects' }).click();
@@ -75,7 +75,7 @@ test('a project with a hole and its screw opens from a backup and still builds',
   await page.getByRole('button', { name: 'New Project' }).first().click();
   await expect(page.locator('canvas.viewport')).toBeVisible();
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles(path);
   await expectSaid(page, 'Imported');
   await page.getByRole('button', { name: 'Projects' }).click();

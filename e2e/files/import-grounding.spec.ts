@@ -40,7 +40,7 @@ test('a rotated STEP dropped below the floor is grounded, saved and exported in 
     { modulePath: kernelPath, file: fixture },
   );
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({
     name: 'tilted.step',
     mimeType: 'application/step',

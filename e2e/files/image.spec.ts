@@ -14,7 +14,7 @@ const BLUE = [30, 60, 220] as const;
 
 async function importPicture(page: Page, name: string, mimeType: string, buffer: Buffer) {
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({ name, mimeType, buffer });
 }
 

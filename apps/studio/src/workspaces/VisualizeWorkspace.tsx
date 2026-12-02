@@ -26,6 +26,7 @@ import { CATEGORIES, MATERIALS, type MaterialPreset } from './materials.js';
 import { claimPresentation, releasePresentation } from './presentation-claim.js';
 import { useBodyAppearance } from './use-body-appearance.js';
 import { useCanvasPicking } from './use-canvas-picking.js';
+import { useCapture } from './use-capture.js';
 import { useFaceColours } from './use-face-colours.js';
 import { useFocusClick } from './use-focus-click.js';
 import { usePresentationRecovery } from './use-presentation-recovery.js';
@@ -358,12 +359,7 @@ export function VisualizeWorkspace({
       .catch((e) => setError(e instanceof Error ? e.message : String(e)));
   };
 
-  const capture = () => {
-    void engine.current?.capture().then((blob) => {
-      if (blob) download(blob, 'bezier-render.png', 'image/png');
-      else setError('The capture came back empty. Try again once the render has settled.');
-    });
-  };
+  const { capture, saved } = useCapture(engine, setError);
 
   const record = () => {
     if (!canvas.current || !('MediaRecorder' in window)) {
@@ -973,6 +969,11 @@ export function VisualizeWorkspace({
         )}
       </aside>
 
+      {error === '' && saved !== '' && (
+        <div className="viz__error" data-kind="saved" role="status">
+          <span>{saved}</span>
+        </div>
+      )}
       {error !== '' && (
         <div className="viz__error" role="alert">
           <span>{error}</span>

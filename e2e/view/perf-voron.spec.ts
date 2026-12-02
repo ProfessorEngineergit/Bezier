@@ -78,7 +78,7 @@ test('Voron: import, then move one part and time until it stands in its new plac
   ).toBe(true);
   const t0 = Date.now();
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles(VORON as string);
   await openItems(page);
   await expect(page.locator('.body-row').first()).toBeVisible({ timeout: 900_000 });

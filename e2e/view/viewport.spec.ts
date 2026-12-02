@@ -296,7 +296,7 @@ test('a view is saved by name and gone back to, and undoes like an edit (audit F
 test('zebra and curvature show how the surface flows (audit F-027)', async ({ page }) => {
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles(
     fileURLToPath(new URL('../fixtures-files/cylinder-r10-h10.step', import.meta.url)),
   );

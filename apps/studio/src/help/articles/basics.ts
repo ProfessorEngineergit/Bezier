@@ -24,7 +24,7 @@ export const BASICS = [
 
 - **Items** opens the list of what the project is made of. See [items](doc:items).
 - **Sketch** is a mode. The rail turns into the sketch tools until you press Finish Sketch. See [start a sketch](doc:start-a-sketch).
-- **File** brings a file in: a part, a mesh, a drawing or a [picture](doc:reference-image). See [import](doc:import).
+- **Import** brings a file in: a part, a mesh, a drawing or a [picture](doc:reference-image). See [import](doc:import).
 - **Transform** and **Tools** open a second column of commands beside the rail, each with its key. Transform holds Move/Rotate, Scale, Mirror and Pattern. Tools holds Chamfer/Fillet, Extrude, Shell, Hole, Revolve, Combine and Split. Press the same button again to put the column away.
 - **Section View** and **Measure** look at the model without changing it. See [section view](doc:section-view) and [measure](doc:measure).
 

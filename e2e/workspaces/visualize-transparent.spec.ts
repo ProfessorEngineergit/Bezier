@@ -21,6 +21,10 @@ test('the transparent backdrop stays clear in a capture with glow (audit F-057)'
   await page.getByRole('button', { name: 'Capture', exact: true }).click();
   const file = test.info().outputPath('transparent.png');
   await (await saved).saveAs(file);
+  // The capture says where the picture went (audit D3).
+  await expect(
+    page.getByRole('status').filter({ hasText: 'The picture is saved as bezier-render.png.' }),
+  ).toBeVisible();
   const encoded = (await readFile(file)).toString('base64');
   const corner = await page.evaluate(async (data) => {
     const image = new Image();

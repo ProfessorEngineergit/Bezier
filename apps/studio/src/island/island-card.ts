@@ -189,7 +189,8 @@ export function lineText(line: IslandLine | null): string | null {
     case 'message':
       return line.text;
     case 'strain':
-      return line.strain === 2 ? 'Struggling' : 'Getting slow';
+      // What is slow and what helps, in the pill itself: one word said neither (audit D4).
+      return line.strain === 2 ? 'Slow view: a lighter display helps' : 'The view is getting slow';
     case 'note':
       return line.text;
   }

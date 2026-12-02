@@ -173,7 +173,7 @@ export const FILES: Record<string, State> = {
   'import-insert': async (page) => {
     await boxAtRest(page);
     await railButton(page, 'Insert').click();
-    const file = railButton(page, 'File');
+    const file = railButton(page, 'Import');
     await expect(file).toBeVisible();
     return { points: [file], area: [railButton(page, 'Insert'), file] };
   },

@@ -24,7 +24,7 @@ async function bigStep(browserName: string): Promise<Buffer> {
 
 async function startImport(page: import('@playwright/test').Page, buffer: Buffer) {
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles({ name: 'many-boxes.step', mimeType: 'application/step', buffer });
   await expect(
     page

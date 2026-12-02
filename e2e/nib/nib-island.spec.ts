@@ -257,7 +257,10 @@ test('when the view stays slow he sweats, and Lighter display draws the model li
     requestAnimationFrame(heavy);
   });
   await expect(island(page)).toHaveAttribute('data-mood', 'strained', { timeout: 40_000 });
-  await expect(island(page)).toContainText(/Getting slow|Struggling/);
+  // The pill says what is slow, and at its worst what helps (audit D4).
+  await expect(island(page)).toContainText(
+    /The view is getting slow|Slow view: a lighter display helps/,
+  );
   await page.evaluate(() => {
     (window as { __heavy?: boolean }).__heavy = false;
   });

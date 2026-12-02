@@ -886,6 +886,11 @@
   transform: translateX(-50%);
 }
 
+.viz__error[data-kind="saved"] {
+  padding-right: 14px;
+  border-color: var(--glass-border);
+}
+
 .viz__error button {
   height: 26px;
   padding: 0 10px;

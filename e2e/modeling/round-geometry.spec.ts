@@ -11,7 +11,7 @@ test('a silhouette point of a circular rim selects and rounds the whole imported
 }) => {
   await openApp(page);
   const chooser = page.waitForEvent('filechooser');
-  await railButton(page, 'File').click();
+  await railButton(page, 'Import').click();
   await (await chooser).setFiles(CYLINDER);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   const canvas = page.locator('canvas.viewport');

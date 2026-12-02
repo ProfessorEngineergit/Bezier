@@ -122,7 +122,7 @@ export const CATEGORIES: Record<CategoryId, { label: string; commands: readonly 
 
   insert: {
     label: 'Insert',
-    commands: [{ id: 'file', label: 'File', shortcut: 'Shift+Cmd+I' }],
+    commands: [{ id: 'file', label: 'Import', shortcut: 'Shift+Cmd+I' }],
   },
 
   construct: {
