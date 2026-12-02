@@ -1371,6 +1371,21 @@
   font-size: var(--text-size-sm);
 }
 
+.wiki-palette__results + .wiki-palette__results {
+  padding-top: 0;
+}
+
+.wiki-palette__heading {
+  margin: 0;
+  padding: 6px 12px 4px;
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+}
+
+.wiki-palette__item[aria-disabled="true"] {
+  color: var(--text-faint);
+}
+
 .wiki-palette__item[aria-selected="true"] {
   background: var(--control-hover);
 }

@@ -6,6 +6,18 @@
 import { createContext, useContext } from 'react';
 import type { DocArticle } from '../format/article.js';
 
+/** A command of the app, found by the ⌘K search beside the articles. */
+export interface DocsCommand {
+  id: string;
+  label: string;
+  /** What it acts on, when it is an action of something picked: "Body 1". */
+  scope?: string | undefined;
+  shortcut?: string | undefined;
+  /** Why it cannot be run now; it is listed grey. */
+  disabled?: string | undefined;
+  run: () => void;
+}
+
 export interface DocsHost {
   /** Built-in articles. */
   articles: readonly DocArticle[];
@@ -14,6 +26,8 @@ export interface DocsHost {
   /** Actions with user-facing labels, for the editor's key picker. */
   actions?: readonly { id: string; label: string }[];
   openLink: (url: string) => void;
+  /** The app's commands matching what was typed, shown above the articles in the ⌘K search. */
+  commands?: (terms: readonly string[]) => readonly DocsCommand[];
   /**
    * Places a floating wiki window by the app's floating-window rules: clear of its controls, and
    * snapped to them or an edge when `snap`. Without it windows are only kept on screen.

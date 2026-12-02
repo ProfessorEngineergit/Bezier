@@ -52,6 +52,11 @@ function handleOf(body: BodySummary): string | null {
   return face === undefined ? null : formatRef(face);
 }
 
+/** The faces of the bodies with these keys, or null for all of them (Export's scope). */
+export function facesOf(bodies: readonly BodySummary[], keys: readonly string[] | null) {
+  return keys === null ? null : bodies.filter((b) => keys.includes(b.key)).flatMap((b) => b.faces);
+}
+
 /**
  * The bodies a selection touches, in pick order: Combine keeps the first and joins or cuts the
  * others.

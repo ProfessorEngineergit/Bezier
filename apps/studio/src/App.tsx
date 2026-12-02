@@ -70,7 +70,7 @@ import { TransformControls } from './TransformControls.js';
 import { cuedSketches } from './timelapse-script.js';
 import { useActivity } from './use-activity.js';
 import { useAnalysisPanels } from './use-analysis-panels.js';
-import { bodiesPicked, useBodies } from './use-bodies.js';
+import { bodiesPicked, facesOf, useBodies } from './use-bodies.js';
 import { useBodyFolders } from './use-body-folders.js';
 import { useBootstrap } from './use-bootstrap.js';
 import { useCancelBuild } from './use-cancel-build.js';
@@ -675,14 +675,7 @@ export function App() {
           onDismiss={project.tasks.dismiss}
           bodies={view?.bodies ?? []}
           exportStart={exportStart}
-          onExport={(format, keys) =>
-            void exportModel(
-              format,
-              keys === null
-                ? null
-                : (view?.bodies ?? []).filter((b) => keys.includes(b.key)).flatMap((b) => b.faces),
-            )
-          }
+          onExport={(format, keys) => void exportModel(format, facesOf(view?.bodies ?? [], keys))}
           selectedKeys={bodiesPicked(view?.bodies ?? [], selectedRefs).map((body) => body.key)}
           hasSketch={sketchExport.current !== null}
         />
@@ -980,7 +973,13 @@ export function App() {
         onItemsWidth={setItemsWidth}
         onItemsToggle={() => setDrawer((old) => (old === 'items' ? null : 'items'))}
       />
-      <EditorOverlays lessons={lessons} open={openAsProject} say={say} selected={selectedRefs} />
+      <EditorOverlays
+        commands={{ rail, run: activateLeft, active: !dash.dashboardOpen }}
+        lessons={lessons}
+        open={openAsProject}
+        say={say}
+        selected={selectedRefs}
+      />
       <LibraryOverlay
         open={dash.dashboardOpen}
         dash={dash}

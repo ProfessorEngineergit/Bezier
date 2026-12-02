@@ -15,7 +15,7 @@ import {
 import { createPortal } from 'react-dom';
 import { CrossIcon } from '../../ui/icons.js';
 import { findArticles } from '../format/search.js';
-import { useDocsHost } from './context.js';
+import { type DocsCommand, useDocsHost } from './context.js';
 import { WikiView } from './WikiView.js';
 import { type FloatRect, useWiki, WikiWindowScope } from './wiki-state.js';
 
@@ -203,16 +203,31 @@ export function WikiWindow() {
   );
 }
 
+/** Commands shown above the articles: the few that match best; the rest is a word away. */
+const MAX_COMMANDS = 5;
+
 export function WikiSearch() {
   const wiki = useWiki();
+  const host = useDocsHost();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   const terms = useMemo(() => query.trim().split(/\s+/).filter(Boolean), [query]);
-  const found = useMemo(
-    () => (terms.length === 0 ? wiki.articles : findArticles(terms, wiki.articles)).slice(0, 9),
-    [terms, wiki.articles],
+  // One field for everything: the articles as before (Enter opens the first), the commands under them.
+  const commands = useMemo(
+    () => (terms.length === 0 ? [] : (host.commands?.(terms) ?? []).slice(0, MAX_COMMANDS)),
+    [terms, host],
   );
+  // Fewer articles when commands match, so both fit without scrolling.
+  const found = useMemo(
+    () =>
+      (terms.length === 0 ? wiki.articles : findArticles(terms, wiki.articles)).slice(
+        0,
+        commands.length > 0 ? 5 : 9,
+      ),
+    [terms, wiki.articles, commands.length],
+  );
+  const count = commands.length + found.length;
   useEffect(() => {
     if (!wiki.searching) return;
     setQuery('');
@@ -226,6 +241,17 @@ export function WikiSearch() {
     // With a window already open, open another beside it.
     if (wiki.floating) wiki.openWindow(id);
     else wiki.open(id);
+  };
+  const run = (command: DocsCommand) => {
+    if (command.disabled !== undefined) return;
+    wiki.setSearching(false);
+    command.run();
+  };
+  const chooseAt = (index: number) => {
+    const article = found[index];
+    if (article !== undefined) return choose(article.id);
+    const command = commands[index - found.length];
+    if (command !== undefined) run(command);
   };
   return createPortal(
     // biome-ignore lint/a11y/noStaticElementInteractions: backdrop that closes on an outside click
@@ -250,15 +276,17 @@ export function WikiSearch() {
           }}
           onKeyDown={(event) => {
             if (event.key === 'Escape') wiki.setSearching(false);
-            else if (event.key === 'ArrowDown') setActive((n) => Math.min(found.length - 1, n + 1));
+            else if (event.key === 'ArrowDown') setActive((n) => Math.min(count - 1, n + 1));
             else if (event.key === 'ArrowUp') setActive((n) => Math.max(0, n - 1));
-            else if (event.key === 'Enter') {
-              const chosen = found[active];
-              if (chosen !== undefined) choose(chosen.id);
-            } else return;
+            else if (event.key === 'Enter') chooseAt(active);
+            else return;
             event.preventDefault();
           }}
-          placeholder="Search the wiki: extrude, fillet, units…"
+          placeholder={
+            host.commands === undefined
+              ? 'Search the wiki: extrude, fillet, units…'
+              : 'Search the wiki and the commands: extrude, fillet, units…'
+          }
           ref={field}
           value={query}
         />
@@ -277,8 +305,34 @@ export function WikiSearch() {
               <small>{article.area}</small>
             </button>
           ))}
-          {found.length === 0 && <p className="wiki-none">Nothing matches.</p>}
+          {count === 0 && <p className="wiki-none">Nothing matches.</p>}
         </div>
+        {commands.length > 0 && (
+          <div className="wiki-palette__results" role="listbox" aria-label="Commands">
+            <p aria-hidden="true" className="wiki-palette__heading">
+              Commands
+            </p>
+            {commands.map((command, index) => (
+              <button
+                aria-disabled={command.disabled !== undefined ? true : undefined}
+                aria-selected={found.length + index === active}
+                className="wiki-palette__item"
+                data-tip={command.disabled}
+                key={`${command.scope ?? ''}:${command.id}`}
+                onClick={() => run(command)}
+                onMouseMove={() => setActive(found.length + index)}
+                role="option"
+                type="button"
+              >
+                <span>
+                  {command.label}
+                  {command.scope !== undefined && <small> · {command.scope}</small>}
+                </span>
+                {command.shortcut !== undefined && <small>{command.shortcut}</small>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>,
     document.body,

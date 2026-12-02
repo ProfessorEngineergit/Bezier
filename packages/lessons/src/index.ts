@@ -28,7 +28,7 @@ export {
   problemWith,
 } from '../community/docs/format/article.js';
 export { findArticles } from '../community/docs/format/search.js';
-export type { DocsHost } from '../community/docs/ui/context.js';
+export type { DocsCommand, DocsHost } from '../community/docs/ui/context.js';
 export { WikiRoot } from '../community/docs/ui/WikiRoot.js';
 export { useWiki, type Wiki } from '../community/docs/ui/wiki-state.js';
 export {
