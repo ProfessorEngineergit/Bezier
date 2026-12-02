@@ -337,9 +337,9 @@ STEP, 3MF and STL write the part. They say Nothing to export when there is no so
 
 DXF and SVG write a sketch, the one that is open or the one selected in Items, and are named after it. With no sketch, they are greyed out and the menu says to open or select one.
 
-## Only what is selected
+## What goes out
 
-When one or more bodies are selected, the top of the menu offers a box: Only the selected body, or Only the 2 selected bodies. It is ticked. Untick it to export everything.
+The first line of the menu says what goes out: All 3 bodies, or the body you selected. Point at it to choose: everything, the bodies you selected, or any one body, without selecting it first. A body's own menu in Items (right-click, or its ···) has Export too, which opens the menu with that body chosen.
 
 ![](image:selected)
 

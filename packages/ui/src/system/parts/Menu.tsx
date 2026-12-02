@@ -180,7 +180,7 @@ export function Menu({
   const choose = (item: MenuItem, element: HTMLElement, keyboard: boolean) => {
     if (!usable(item)) return;
     if (item.items !== undefined) {
-      setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard });
+      setSub({ id: item.id, rect: besideMenu(element), keyboard });
       return;
     }
     if (item.keepOpen) {
@@ -267,7 +267,7 @@ export function Menu({
     outside.current = 0;
     element.focus({ preventScroll: true });
     if (item.items !== undefined && usable(item)) {
-      setSub({ id: item.id, rect: element.getBoundingClientRect(), keyboard: false });
+      setSub({ id: item.id, rect: besideMenu(element), keyboard: false });
     } else if (sub !== null && sub.id !== item.id) {
       setSub(null);
     }
@@ -411,6 +411,16 @@ function SubmenuFrame({ id, children }: { id: string; children: ReactNode }) {
     last?.setAttribute('data-parent', id);
   });
   return <>{children}</>;
+}
+
+/**
+ * Where a submenu opens: level with its item, beside the whole menu, so a submenu that flips to the
+ * left never covers the menu's own text.
+ */
+function besideMenu(item: HTMLElement): Rect {
+  const own = item.getBoundingClientRect();
+  const menu = item.closest('.bz-menu')?.getBoundingClientRect() ?? own;
+  return { left: menu.left, right: menu.right, top: own.top, bottom: own.bottom };
 }
 
 function find(groups: readonly MenuGroup[], id: string): MenuItem | undefined {

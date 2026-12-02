@@ -58,7 +58,7 @@ export const EXPORT_FORMATS: readonly FormatInfo[] = [
     label: 'STL',
     extension: 'stl',
     mime: 'model/stl',
-    note: 'A mesh — curves become triangles. For 3D printing.',
+    note: 'A mesh: curves become triangles. For 3D printing.',
     of: 'part',
   },
   {
