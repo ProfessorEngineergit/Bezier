@@ -99,6 +99,9 @@ export function IslandHost() {
           asks.current += 1;
           const key = asks.current;
           asked.current = { key, answer };
+          question.signal?.addEventListener('abort', () => {
+            if (asked.current?.key === key) give(false);
+          });
           const suggest = question.suggest ?? 'no';
           tell({
             kind: 'ask',

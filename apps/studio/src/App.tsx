@@ -210,7 +210,7 @@ export function App() {
 
   const scrollSeen = useViewportSettings(viewportRef, prefs, view, measureMode);
   /** Where a slow change shows its progress; set once the project hook exists. */
-  const run = useRun({ sessionRef, tasksRef, lock: modelLock, setBusy, setView, say });
+  const run = useRun({ sessionRef, tasksRef, lock: modelLock, setBusy, setView, say, cancelBuild });
   useBootstrap({
     depsRef,
     setNotices,

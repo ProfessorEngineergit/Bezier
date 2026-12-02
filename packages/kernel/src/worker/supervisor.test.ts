@@ -179,6 +179,76 @@ describe('when the worker hangs', () => {
   });
 });
 
+describe('when someone can decide', () => {
+  it('asks instead of ending the worker, and asks again after twice the silence', async () => {
+    vi.useFakeTimers();
+    const worker = new FakeWorker();
+    worker.hangOn.add('wedged');
+    const stalls: unknown[] = [];
+    const supervisor = new WorkerSupervisor(() => worker, {
+      timeoutMs: 1000,
+      onStall: (stall) => stalls.push(stall),
+    });
+    void supervisor.call('wedged', []).catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(stalls).toEqual([{ method: 'wedged', silentMs: 1000 }]);
+    expect(worker.terminated).toBe(false);
+
+    // Kept waiting: nothing more until twice the silence, never an end by itself.
+    await vi.advanceTimersByTimeAsync(997);
+    expect(stalls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(3);
+    expect(stalls).toEqual([
+      { method: 'wedged', silentMs: 1000 },
+      { method: 'wedged', silentMs: 2000 },
+    ]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(worker.terminated).toBe(false);
+
+    supervisor.dispose();
+    vi.useRealTimers();
+  });
+
+  it('calls the question off when the worker speaks again', async () => {
+    vi.useFakeTimers();
+    const worker = new FakeWorker();
+    worker.hangOn.add('slow');
+    const stalls: unknown[] = [];
+    const supervisor = new WorkerSupervisor(() => worker, {
+      timeoutMs: 1000,
+      onStall: (stall) => stalls.push(stall),
+    });
+    void supervisor.call('slow', []).catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(1001);
+    worker.alive();
+    expect(stalls.at(-1)).toBeNull();
+
+    supervisor.dispose();
+    vi.useRealTimers();
+  });
+
+  it('calls the question off when the person stops the work', async () => {
+    vi.useFakeTimers();
+    const worker = new FakeWorker();
+    worker.hangOn.add('wedged');
+    const stalls: unknown[] = [];
+    const supervisor = new WorkerSupervisor(() => worker, {
+      timeoutMs: 1000,
+      onStall: (stall) => stalls.push(stall),
+    });
+    const settled = supervisor.call('wedged', []).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(1001);
+    supervisor.cancel();
+    expect(String(await settled)).toMatch(/stopped on request/);
+    expect(worker.terminated).toBe(true);
+    expect(stalls.at(-1)).toBeNull();
+
+    supervisor.dispose();
+    vi.useRealTimers();
+  });
+});
+
 describe('long work that says it is alive', () => {
   it('is not taken for a hang, however long it runs', async () => {
     // Meshing the Voron assembly takes over 30 s, past a fixed deadline.

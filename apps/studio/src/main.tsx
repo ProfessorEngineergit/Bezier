@@ -9,6 +9,7 @@ import { mountIsland } from './island/mount.js';
 import { learnMachineMemory } from './machine-memory.js';
 import { NibHost } from './NibHost.js';
 import { installNativeFeel } from './native-feel.js';
+import { sayAlive } from './page-alive.js';
 import { installActivityLog } from './report/activity-log.js';
 import { installLogBuffer } from './report/log-buffer.js';
 import { ReportHost } from './report/ReportHost.js';
@@ -43,6 +44,7 @@ if ('__TAURI_INTERNALS__' in window) {
   if (/Mac/i.test(navigator.platform || navigator.userAgent)) {
     document.documentElement.dataset.platform = 'mac';
   }
+  sayAlive();
 }
 
 // A shared link in the address: out of the address bar first, opened once the start page shows.

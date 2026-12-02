@@ -8,11 +8,14 @@ import { type MutableRefObject, useCallback, useRef } from 'react';
 import { tellIsland } from './island/island-feed.js';
 import type { ModelLock } from './model-lock.js';
 import type { Session, SessionView } from './session.js';
+import { followSlowWork, slowWork } from './slow-work.js';
 import { traced } from './trace.js';
 import type { TaskHandle, TasksHandle } from './use-tasks.js';
 
 /** How long a change may take before it shows as a task. */
 const SLOW_CHANGE_MS = 250;
+/** Past this, saying nothing reads as stuck: the island names the step and how far it is. */
+const LONG_CHANGE_MS = 1000;
 
 /** The steps that do not build, each with why. */
 function brokenSteps(view: SessionView): ReadonlyMap<string, string> {
@@ -62,6 +65,7 @@ export function useRun({
   setBusy,
   setView,
   say,
+  cancelBuild,
 }: {
   sessionRef: MutableRefObject<Session | null>;
   /** Where slow changes show progress; set once the project hook exists. */
@@ -70,6 +74,8 @@ export function useRun({
   setBusy: (busy: boolean) => void;
   setView: (view: SessionView) => void;
   say: (message: string) => void;
+  /** Stops the change in flight (`cancelBuild`), when the person answers Nib's question so. */
+  cancelBuild: () => boolean;
 }): Run {
   const problems = useRef<ReadonlyMap<string, string>>(new Map());
   return useCallback(
@@ -81,13 +87,20 @@ export function useRun({
       // drag commit) that must not be lost.
       const release = await lock.acquire();
       setBusy(true);
+      slowWork.reset();
       const known = problems.current;
       const depth = session.undoDepth;
       // Most changes finish within a frame or two and show nothing; slow ones get a progress bar.
       let slow: TaskHandle | undefined;
+      let unfollow = () => {};
       const wait = setTimeout(() => {
         slow = tasksRef.current?.begin('Updating the model', { light: true });
       }, SLOW_CHANGE_MS);
+      const long = setTimeout(() => {
+        slow?.done();
+        slow = tasksRef.current?.begin('Taking longer than usual');
+        if (slow !== undefined) unfollow = followSlowWork(slow, cancelBuild);
+      }, LONG_CHANGE_MS);
       try {
         const view = await traced('change', () => change(session));
         problems.current = brokenSteps(view);
@@ -113,6 +126,8 @@ export function useRun({
         say(error instanceof Error ? error.message : String(error));
       } finally {
         clearTimeout(wait);
+        clearTimeout(long);
+        unfollow();
         // Whatever was being loaded into the project has arrived or failed.
         session.expecting = false;
         slow?.done();
@@ -120,6 +135,6 @@ export function useRun({
         release();
       }
     },
-    [sessionRef, tasksRef, lock, setBusy, setView, say],
+    [sessionRef, tasksRef, lock, setBusy, setView, say, cancelBuild],
   );
 }

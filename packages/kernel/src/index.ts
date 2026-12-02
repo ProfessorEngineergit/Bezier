@@ -57,7 +57,12 @@ export { DEFAULT_TESSELLATION } from './types.js';
  */
 export { WorkerKernel } from './worker/client.js';
 export { transferablesOf } from './worker/protocol.js';
-export type { SupervisedWorker, SupervisorOptions, WorkerFactory } from './worker/supervisor.js';
+export type {
+  Stall,
+  SupervisedWorker,
+  SupervisorOptions,
+  WorkerFactory,
+} from './worker/supervisor.js';
 export { WorkerSupervisor } from './worker/supervisor.js';
 
 /**
@@ -73,6 +78,10 @@ export async function createKernel(
     onRestart?: (reason: string) => void;
     /** Parts of a large mesh while it is being made (`MeshPiece`). */
     onPiece?: (piece: import('./types.js').MeshPiece) => void;
+    /** A silent engine is reported here and left running; see `SupervisorOptions.onStall`. */
+    onStall?: (stall: import('./worker/supervisor.js').Stall | null) => void;
+    /** How long the engine may be silent before it is reported (or, without `onStall`, ended). */
+    silenceMs?: number;
   },
 ): Promise<import('./kernel.js').GeometryKernel> {
   const { areWorkersAvailable, spawnKernelWorker } = await import('./worker/browser.js');
@@ -88,6 +97,8 @@ export async function createKernel(
   const supervisor = new WorkerSupervisor(() => spawnKernelWorker(options?.wasmUrl), {
     ...(options?.onRestart === undefined ? {} : { onRestart: options.onRestart }),
     ...(options?.onPiece === undefined ? {} : { onPiece: options.onPiece }),
+    ...(options?.onStall === undefined ? {} : { onStall: options.onStall }),
+    ...(options?.silenceMs === undefined ? {} : { timeoutMs: options.silenceMs }),
   });
   return new WorkerKernel(supervisor);
 }

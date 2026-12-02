@@ -14,6 +14,11 @@ export interface Question {
   no: string;
   /** The highlighted answer; defaults to the one that costs nothing. */
   suggest?: 'yes' | 'no';
+  /**
+   * Withdraws the question when it no longer applies (the work it was about went on): Nib's card
+   * closes with the no-cost answer. A native or browser dialog cannot be withdrawn.
+   */
+  signal?: AbortSignal;
 }
 
 let nibAsks: ((question: Question) => Promise<boolean>) | null = null;

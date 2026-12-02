@@ -28,6 +28,19 @@ export interface SupervisorOptions {
   onRestart?: (reason: string) => void;
   /** Parts of a large mesh as the worker makes them (`MeshPiece`). */
   onPiece?: (piece: import('../types.js').MeshPiece) => void;
+  /**
+   * Set when a person can decide: a silent worker is then not ended but reported here, again after
+   * twice the silence while it stays silent, and null once it speaks again or is stopped. Ending it
+   * is `cancel`, at that person's request. Without it, silence past the deadline is a crash.
+   */
+  onStall?: (stall: Stall | null) => void;
+}
+
+export interface Stall {
+  /** The call that is waiting. */
+  method: string;
+  /** How long the worker has been silent, in milliseconds. */
+  silentMs: number;
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -51,6 +64,9 @@ export class WorkerSupervisor {
   readonly #crashLimit: number;
   readonly #onRestart: ((reason: string) => void) | undefined;
   readonly #onPiece: SupervisorOptions['onPiece'];
+  readonly #onStall: SupervisorOptions['onStall'];
+  /** Whether a stall was reported and not yet called off. */
+  #stalled = false;
 
   #worker: SupervisedWorker | null = null;
   #starting: Promise<SupervisedWorker> | null = null;
@@ -69,6 +85,7 @@ export class WorkerSupervisor {
     this.#crashLimit = options.crashesBeforeRefusing ?? DEFAULT_CRASHES_BEFORE_REFUSING;
     this.#onRestart = options.onRestart;
     this.#onPiece = options.onPiece;
+    this.#onStall = options.onStall;
   }
 
   /** Whether a method has crashed often enough to be refused without trying. */
@@ -104,30 +121,42 @@ export class WorkerSupervisor {
     const id = this.#nextId++;
 
     return new Promise((resolve, reject) => {
-      // A wedged worker never replies; treat it as a crash.
-      const deadline = () =>
-        setTimeout(() => {
-          this.#fail(`"${method}" did not answer for ${timeoutMs} ms`, method);
-        }, timeoutMs);
       const pending: Pending = {
         method,
         resolve,
         reject,
-        timer: deadline(),
+        timer: setTimeout(() => this.#silent(pending, timeoutMs), timeoutMs),
         // The call's own deadline, or what a heavy piece announced.
         rearm: (allowMs = timeoutMs) => {
           clearTimeout(pending.timer);
-          pending.timer = setTimeout(
-            () => {
-              this.#fail(`"${method}" did not answer for ${allowMs} ms`, method);
-            },
-            Math.max(allowMs, timeoutMs),
-          );
+          const ms = Math.max(allowMs, timeoutMs);
+          pending.timer = setTimeout(() => this.#silent(pending, ms), ms);
         },
       };
       this.#pending.set(id, pending);
       worker.post({ kind: 'call', id, method, args }, transfer);
     });
+  }
+
+  /**
+   * A call heard nothing for `silentMs`. A wedged worker never replies: with nobody to ask, that is
+   * a crash; with someone to ask, they are asked, and asked again after as long again.
+   */
+  #silent(pending: Pending, silentMs: number): void {
+    if (this.#onStall === undefined) {
+      this.#fail(`"${pending.method}" did not answer for ${silentMs} ms`, pending.method);
+      return;
+    }
+    this.#stalled = true;
+    this.#onStall({ method: pending.method, silentMs });
+    pending.timer = setTimeout(() => this.#silent(pending, silentMs * 2), silentMs);
+  }
+
+  /** The worker spoke or was stopped: a reported stall is over. */
+  #calm(): void {
+    if (!this.#stalled) return;
+    this.#stalled = false;
+    this.#onStall?.(null);
   }
 
   async #ensureWorker(): Promise<SupervisedWorker> {
@@ -157,6 +186,7 @@ export class WorkerSupervisor {
 
   #receive(message: unknown): void {
     const reply = message as { kind?: string; id?: number; result?: unknown; message?: string };
+    this.#calm();
 
     // The deadline measures silence, not duration: meshing a large assembly outlasts any deadline
     // that would catch a real hang. Every waiting call is rearmed, since calls queued behind a long
@@ -205,6 +235,7 @@ export class WorkerSupervisor {
       pending.reject(new Error(`the geometry engine restarted: ${reason}`));
     }
     this.#pending.clear();
+    this.#calm();
 
     this.#worker?.terminate();
     this.#worker = null;
@@ -226,6 +257,7 @@ export class WorkerSupervisor {
       pending.reject(new Error('the geometry engine was stopped on request'));
     }
     this.#pending.clear();
+    this.#calm();
     this.#worker?.terminate();
     this.#worker = null;
     this.#starting = null;
@@ -254,6 +286,7 @@ export class WorkerSupervisor {
       pending.reject(new Error('the geometry engine was replaced'));
     }
     this.#pending.clear();
+    this.#calm();
     this.#worker?.terminate();
     this.#starting = null;
     this.#attach(worker);
@@ -269,6 +302,7 @@ export class WorkerSupervisor {
       pending.reject(new Error('the geometry engine was shut down'));
     }
     this.#pending.clear();
+    this.#calm();
     this.#worker?.terminate();
     this.#worker = null;
   }

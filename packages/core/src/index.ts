@@ -79,7 +79,7 @@ export {
 } from './rebuild/plane.js';
 export type { ProfilesResult, SketchProfile } from './rebuild/profile.js';
 export { sketchProfiles } from './rebuild/profile.js';
-export type { RebuildDeps } from './rebuild/rebuild.js';
+export type { RebuildDeps, RebuildStep } from './rebuild/rebuild.js';
 export { rebuild } from './rebuild/rebuild.js';
 export type { SketchGeometry, SketchRegion } from './rebuild/regions.js';
 export { drawnGeometry, regionAt, sketchRegions } from './rebuild/regions.js';

@@ -83,6 +83,8 @@ export interface SessionDeps {
   tessellation?: TessellationChoice;
   /** Receives an import's outline while it is being built. */
   onPreview?: RebuildDeps['onPreview'];
+  /** Each step as it starts, and no step given up on by time: the person decides (`SlowWork`). */
+  watch?: Pick<RebuildDeps, 'onProgress' | 'patient'>;
   /** Documents are in OPFS, so a worker can load them (`load-document.ts`). */
   loadOffThread?: boolean;
   /** Where the camera stands now, kept with each new step (`step-camera.ts`). */
@@ -438,6 +440,7 @@ export class Session {
         solver: deps.solver,
         ...(deps.cache === undefined ? {} : { cache: deps.cache }),
         ...(deps.onPreview === undefined ? {} : { onPreview: deps.onPreview }),
+        ...deps.watch,
         display: false,
       });
       return result.statuses;
@@ -758,6 +761,7 @@ export class Session {
       kernel: deps.kernel,
       solver: deps.solver,
       ...(deps.cache === undefined ? {} : { cache: deps.cache }),
+      ...deps.watch,
       display: false,
     });
   }
@@ -813,6 +817,7 @@ export class Session {
         ...(deps.cache === undefined ? {} : { cache: deps.cache }),
         ...(deps.tessellation === undefined ? {} : { tessellation: deps.tessellation }),
         ...(deps.onPreview === undefined ? {} : { onPreview: deps.onPreview }),
+        ...deps.watch,
         display: false,
       }),
     );

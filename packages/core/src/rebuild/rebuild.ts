@@ -42,6 +42,19 @@ export interface RebuildDeps {
    * outline's points, since exact extents of an unmeshed assembly can take a minute.
    */
   onPreview?: (outline: { edges: EdgeSet; box: Bounds }) => void;
+  /** Told as each step starts: how many are built already, of how many, and the step's name. */
+  onProgress?: (step: RebuildStep) => void;
+  /**
+   * No step is given up on by time. The worker supervisor asks the person instead, who may keep
+   * waiting or stop; without one (tests, benchmarks) a step is given up on after its deadline.
+   */
+  patient?: boolean;
+}
+
+export interface RebuildStep {
+  done: number;
+  total: number;
+  name: string;
 }
 
 /**
@@ -50,7 +63,16 @@ export interface RebuildDeps {
  */
 export async function rebuild(
   document: CadDocument,
-  { kernel, solver, cache, tessellation, display: triangulate = true, onPreview }: RebuildDeps,
+  {
+    kernel,
+    solver,
+    cache,
+    tessellation,
+    display: triangulate = true,
+    onPreview,
+    onProgress,
+    patient = false,
+  }: RebuildDeps,
 ): Promise<RebuildResult> {
   const startedAt = Date.now();
   const statuses = new Map<FeatureId, FeatureStatus>();
@@ -72,11 +94,15 @@ export async function rebuild(
   const ownedByCache = new Set<ShapeId>();
   const variables = lookupIn(evaluateVariables(document.meta.variables ?? []));
 
+  const total = document.features.filter((record) => record.suppressed !== true).length;
+  let done = 0;
   for (const record of document.features) {
     if (record.suppressed === true) {
       statuses.set(record.id, { state: 'suppressed' });
       continue;
     }
+    onProgress?.({ done, total, name: record.name });
+    done += 1;
 
     const definition = getFeature(record.type);
     if (definition === undefined) {
@@ -176,7 +202,7 @@ export async function rebuild(
         path: (id: FeatureId) => sketches.get(id)?.path() ?? null,
         ...(onPreview === undefined ? {} : { preview: previewer(kernel, onPreview, tessellation) }),
       }),
-      definition.deadlineMs?.(params.params as never) ?? FEATURE_DEADLINE_MS,
+      patient ? null : (definition.deadlineMs?.(params.params as never) ?? FEATURE_DEADLINE_MS),
     );
 
     if (outcome === 'timeout') {
@@ -412,7 +438,8 @@ function previewer(
  * Stops waiting for an operation after `ms`. OCCT can hang on pathological geometry (ADR 0009);
  * this does not stop the kernel, the worker supervisor does.
  */
-async function withDeadline<T>(work: Promise<T>, ms: number): Promise<T | 'timeout'> {
+async function withDeadline<T>(work: Promise<T>, ms: number | null): Promise<T | 'timeout'> {
+  if (ms === null) return work;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const expiry = new Promise<'timeout'>((resolve) => {
     timer = setTimeout(() => resolve('timeout'), ms);

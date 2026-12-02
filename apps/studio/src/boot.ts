@@ -17,6 +17,7 @@ import {
 import { importPreview } from './import-preview.js';
 import { loadSolver } from './placeholder-solver.js';
 import type { SessionDeps } from './session.js';
+import { SILENCE_MS, slowWork } from './slow-work.js';
 
 export type { DocumentInfo };
 
@@ -44,6 +45,9 @@ export async function boot(): Promise<Booted> {
     },
     // A large model builds up on screen as it is meshed, part by part.
     onPiece: (piece) => importPreview.piece(piece),
+    // A stuck step is never ended by itself: the canvas asks whether to keep waiting.
+    onStall: slowWork.stall,
+    silenceMs: SILENCE_MS,
   });
 
   const { solver, placeholder, reason } = await loadSolver();
@@ -58,6 +62,7 @@ export async function boot(): Promise<Booted> {
     cache: new RebuildCache(),
     loadOffThread: backend instanceof OpfsBackend,
     onPreview: (outline) => importPreview.show(outline),
+    watch: { onProgress: slowWork.step, patient: true },
   };
 
   // Nothing is open yet, so every empty project is one left behind.

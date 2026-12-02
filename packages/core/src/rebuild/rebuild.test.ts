@@ -97,6 +97,18 @@ describe('rebuild', () => {
     expect(result.edges).not.toBeNull();
   });
 
+  it('says which step it is on, of how many, as each one starts', async () => {
+    const steps: unknown[] = [];
+    await rebuild(documentWith(sketch, extrude(15)), {
+      ...deps(),
+      onProgress: (step) => steps.push(step),
+    });
+    expect(steps).toEqual([
+      { done: 0, total: 2, name: sketch.name },
+      { done: 1, total: 2, name: extrude(15).name },
+    ]);
+  });
+
   it('keeps an open sketch valid while refusing to extrude it', async () => {
     const open: FeatureRecord = {
       ...sketch,
