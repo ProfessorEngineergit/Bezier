@@ -1,0 +1,153 @@
+/*
+ * The lines map (BranchMap.tsx). The rows are the system's list; the picture lies over them and
+ * takes its places from a lane in each row. Lines are the text colours: the one you are on is
+ * full, the others quieter, and pointing at one quiets the rest. No new colour: people are told
+ * apart by their initials and the line they stand on.
+ */
+
+.branch-map {
+  position: relative;
+}
+
+/* Name, then the lane the picture draws in, then who is on the line. */
+.branch-map .bz-row__name {
+  display: flex;
+  gap: var(--grid-gap);
+  align-items: center;
+  overflow: visible;
+}
+
+.branch-map__name {
+  flex: none;
+  width: calc(var(--grid-row) * 3.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.branch-map__lane {
+  flex: 1;
+  min-width: calc(var(--grid-row) * 3);
+  align-self: stretch;
+}
+
+/* The trail stays visible on the selected row: the people are the point, not actions. */
+.branch-map__people {
+  display: inline-flex;
+  gap: var(--grid-row-gap);
+  align-items: center;
+  min-width: calc(var(--grid-icon) * 2);
+  justify-content: flex-end;
+}
+
+.branch-map__you {
+  color: var(--text);
+  font-size: var(--text-size-sm);
+  font-weight: 600;
+}
+
+.branch-map__person {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
+  height: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
+  border-radius: 50%;
+  background: var(--surface-control);
+  color: var(--text);
+  font-size: var(--text-size-badge);
+  font-weight: 600;
+}
+
+/* Someone only looking stands a little back. */
+.branch-map__person[data-mode="viewing"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-dim);
+}
+
+.branch-map__more {
+  color: var(--text-dim);
+  font-size: var(--text-size-badge);
+}
+
+.branch-map__picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.branch-map__picture > g {
+  --track: var(--text-dim);
+  color: var(--track);
+  transition: opacity var(--fast) var(--ease);
+}
+
+.branch-map__picture > g[data-state="here"] {
+  --track: var(--text);
+}
+
+.branch-map__picture > g[data-state="quiet"] {
+  opacity: 0.35;
+}
+
+.branch-map__track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.branch-map__picture g[data-state="here"] > .branch-map__track,
+.branch-map__picture g[data-state="here"] > g > .branch-map__track {
+  stroke-width: 2.5;
+}
+
+/* Only looking: the lines are dashed, as is everything one cannot change. */
+.branch-map[data-readonly] .branch-map__track {
+  stroke-dasharray: 1 5;
+}
+
+.branch-map__end,
+.branch-map__stop {
+  fill: currentColor;
+}
+
+.branch-map__ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+/* A merge is a stop on Main with the line's colour inside it. */
+.branch-map__merge {
+  fill: var(--surface-panel);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* What Merge would add, before it is pressed: the bend back into Main, drawn as it would go. */
+.branch-map__preview {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  animation: branch-map-draw var(--medium) var(--ease);
+}
+
+@keyframes branch-map-draw {
+  from {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+}
+
+.branch-map__now {
+  fill: var(--text-faint);
+  font: var(--text-size-badge) var(--font);
+  text-anchor: middle;
+}

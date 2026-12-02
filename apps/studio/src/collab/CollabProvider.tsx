@@ -52,6 +52,10 @@ export interface OpenProject {
   readonly status: LiveStatus;
   /** Other users with it open. */
   readonly present: readonly Present[];
+  /** Other users with any project of the vault open: who is on which line of this one. */
+  readonly everyone: readonly Present[];
+  /** The branch's own name when this is a branch ("Taller lid"), null on Main. */
+  readonly line: string | null;
   /** Its id in the vault. */
   readonly project: string;
   /** The model as shown. */

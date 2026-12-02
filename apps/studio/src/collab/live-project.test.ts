@@ -29,7 +29,8 @@ import { rectangleSketch } from '@bezier/ui';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { placeholderSolver } from '../placeholder-solver.js';
 import { Session, type SessionView } from '../session.js';
-import { createBranch, discardBranch, historyOf, mergeBranch } from './branches.js';
+import { branchMap } from './branch-map.js';
+import { createBranch, discardBranch, historyOf, mergeBranch, previewMerge } from './branches.js';
 import { startLiveProject } from './live-project.js';
 import {
   download,
@@ -319,9 +320,16 @@ describe('branches of a live project', () => {
     );
     expect(sa.document.features.find((f) => f.id === 'extrude-1')?.params.distance).toBe(10);
 
+    // Before merging, what would come in is known, and nothing has been sent.
+    expect(await previewMerge(b.ws, b.channel, branchLink.project)).toEqual({
+      changes: 1,
+      conflicts: 0,
+    });
+    expect(sa.document.features.find((f) => f.id === 'extrude-1')?.params.distance).toBe(10);
+
     // Merged back: the open project gets the height and keeps its rename and its name.
     const merged = await mergeBranch(b.ws, b.channel, branchLink.project);
-    expect(merged).toEqual({ conflicts: 0, changed: true });
+    expect(merged).toMatchObject({ conflicts: 0, changed: true });
     await until(
       () => sa.document.features.find((f) => f.id === 'extrude-1')?.params.distance === 40,
       'the project has the branch',
@@ -330,6 +338,26 @@ describe('branches of a live project', () => {
     expect(sa.document.meta.name).toBe('Housing');
     // Merging again changes nothing.
     expect((await mergeBranch(b.ws, b.channel, branchLink.project)).changed).toBe(false);
+
+    // The map, from the vault's own history: Main and the branch, started and merged once.
+    const head = (await b.ws.state()).branch?.head;
+    if (head === undefined) throw new Error('no head');
+    const map = branchMap(project, await b.ws.repo.history([head]), [], () => 'Alice');
+    expect(map.lines.map((line) => line.name)).toEqual(['Main', 'Taller']);
+    expect(map.lines[1]?.started?.by).toBe('Alice');
+    expect(map.lines[1]?.merges).toHaveLength(1);
+
+    // Undoing the merge takes the height out again, and keeps what was done since.
+    await sa.apply({ op: 'renameFeature', id: 'extrude-1', name: 'Housing body' });
+    await until(() => la.sync.snapshot.pending.length === 0, 'rename sent');
+    await merged.undo?.();
+    await until(
+      () => sa.document.features.find((f) => f.id === 'extrude-1')?.params.distance === 10,
+      'the merge is undone',
+    );
+    expect(sa.document.features.find((f) => f.id === 'extrude-1')?.name).toBe('Housing body');
+    // And the branch can be merged again, since its work is not in the project any more.
+    expect((await previewMerge(b.ws, b.channel, branchLink.project)).changes).toBe(1);
 
     await discardBranch(b.ws, branchLink.project);
     expect((await b.ws.state()).tree[branchLink.project]).toBeUndefined();

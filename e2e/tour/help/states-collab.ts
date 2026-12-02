@@ -116,8 +116,11 @@ export const COLLAB: Record<string, State> = {
     await expect(page.locator('html[data-busy]')).toHaveCount(0);
     await page.getByTestId('project-people').click();
     const list = page.getByTestId('project-changes');
-    const branch = list.getByRole('button', { name: 'Branch from before' }).first();
-    await expect(branch).toBeVisible({ timeout: 20_000 });
-    return { points: [branch], area: [list] };
+    // A change's actions are in its menu, on the row's "…".
+    const row = list.getByRole('listbox', { name: 'Recent changes' }).getByRole('option').first();
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await row.hover();
+    const more = row.getByRole('button', { name: /^More for/ });
+    return { points: [more], area: [list] };
   },
 };

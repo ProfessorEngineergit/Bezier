@@ -113,14 +113,26 @@ export interface MergeResult {
   readonly conflicts: number;
   /** Whether the project changed at all. */
   readonly changed: boolean;
+  /**
+   * Takes the merge out again as a new live edit. Only what the merge brought in goes back; what
+   * others changed since stays. Null when nothing changed.
+   */
+  readonly undo: (() => Promise<void>) | null;
 }
 
-/** Brings what a branch changed into the project it came from, as one live edit. */
-export async function mergeBranch(
+/** What a merge would do, worked out without sending anything. */
+export interface MergePlan {
+  /** Edits it would send to the project: how much comes in. */
+  readonly changes: number;
+  /** Features both sides changed; the branch's version would be taken. */
+  readonly conflicts: number;
+}
+
+async function planMerge(
   ws: Workspace,
   channelFor: (project: string) => Promise<Channel>,
   branch: string,
-): Promise<MergeResult> {
+) {
   const entry = (await ws.state()).tree[branch];
   if (entry?.branchOf === undefined) throw new Error('This project is not a branch.');
   const base = projectCodec.decode(await ws.repo.getDocument(entry.document));
@@ -129,22 +141,79 @@ export async function mergeBranch(
   // Compared as read-back files: reading fills in default parameters, and a default written out
   // on one side only is not a change.
   const theirs = normal(await current(parentChannel));
-  const ours = withName(mine, theirs.meta.name);
   const merged = mergeDocuments(
     asOrThrow(withName(base, theirs.meta.name)),
-    asOrThrow(ours),
+    asOrThrow(withName(mine, theirs.meta.name)),
     asOrThrow(theirs),
   );
   const result = parseProjectFile(JSON.stringify(merged.document));
-  const ops = diffOperations(theirs, result);
+  return {
+    entry,
+    mine,
+    theirs,
+    result,
+    parentChannel,
+    conflicts: merged.conflicts.length,
+    ops: diffOperations(theirs, result),
+  };
+}
+
+/** How much a merge of `branch` would bring in, for showing before it is done. */
+export async function previewMerge(
+  ws: Workspace,
+  channelFor: (project: string) => Promise<Channel>,
+  branch: string,
+): Promise<MergePlan> {
+  const plan = await planMerge(ws, channelFor, branch);
+  return { changes: plan.ops.length, conflicts: plan.conflicts };
+}
+
+/** Brings what a branch changed into the project it came from, as one live edit. */
+export async function mergeBranch(
+  ws: Workspace,
+  channelFor: (project: string) => Promise<Channel>,
+  branch: string,
+): Promise<MergeResult> {
+  const { entry, mine, theirs, result, parentChannel, conflicts, ops } = await planMerge(
+    ws,
+    channelFor,
+    branch,
+  );
   if (ops.length > 0) await parentChannel.send({ id: randomId(), ops });
   // The branch's model is now in the project; the next merge starts from here.
+  const before = entry.document;
   const stored = await ws.repo.putDocument(projectCodec.encode(mine));
-  await ws.change(`Merge ${entry.name}`, (tree) => {
+  // Only a merge that brought something is a merge on the map (`branch-map.ts`).
+  await ws.change(`${ops.length > 0 ? 'Merge' : 'Up to date'} ${entry.name}`, (tree) => {
     const now = tree[branch];
     return now === undefined ? tree : { ...tree, [branch]: { ...now, document: stored } };
   });
-  return { conflicts: merged.conflicts.length, changed: ops.length > 0 };
+  const undo = async () => {
+    // A merge the other way: from the merged model back to the one before, onto the project as it
+    // is now, so later edits by others are kept.
+    const now = normal(await current(parentChannel));
+    const back = mergeDocuments(asOrThrow(result), asOrThrow(theirs), asOrThrow(now));
+    const reverted = parseProjectFile(JSON.stringify(back.document));
+    const reverse = diffOperations(now, reverted);
+    if (reverse.length > 0) await parentChannel.send({ id: randomId(), ops: reverse });
+    await ws.change(`Undo merge ${entry.name}`, (tree) => {
+      const at = tree[branch];
+      return at === undefined ? tree : { ...tree, [branch]: { ...at, document: before } };
+    });
+  };
+  return { conflicts, changed: ops.length > 0, undo: ops.length > 0 ? undo : null };
+}
+
+/** Opens a line of the project here: from the library if it is there, fetched otherwise. */
+export async function openLine(
+  ws: Workspace,
+  channelFor: (project: string) => Promise<Channel>,
+  local: LocalProjects,
+  links: LinkStore,
+  target: { vault: string; project: string; readOnly: boolean },
+): Promise<string> {
+  const { localId } = await download(await channelFor(target.project), ws, local, links, target);
+  return localId;
 }
 
 /** Removes a branch from the vault. Library copies stay as ordinary projects. */

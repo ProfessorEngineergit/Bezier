@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
 import { addBox, choose, expectSaid, onBeta, openApp, openItems } from '../app.js';
 import { expect, test } from '../fixtures.js';
+import { measurePanels } from '../system/measure.js';
 
 /** One server per running worker: Chromium and WebKit run at once and must not share one. */
 const BASE_PORT = 18_950;
@@ -201,15 +202,24 @@ test('two people work in one project at the same time, and branch from a change'
   // Alice branches from before Bob's rename to try her own.
   await page.getByTestId('project-people').click();
   const changes = page.getByTestId('project-changes');
-  const bobs = changes.locator('li').filter({ hasText: 'Bob' }).first();
+  // The history is a list; a change's own actions are in its menu.
+  const bobs = changes
+    .getByRole('listbox', { name: 'Recent changes' })
+    .getByRole('option')
+    .filter({ hasText: 'Bob' })
+    .first();
   await expect(bobs).toBeVisible();
-  await bobs.getByRole('button', { name: 'Branch from before' }).click();
+  await bobs.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Branch from before' }).click();
   await changes.getByLabel('Branch name').fill('idea');
   await changes.getByRole('button', { name: 'Start branch' }).click();
   await expect(page.locator('.titlebar__name')).toHaveText(`${project} (idea)`, {
     timeout: 20_000,
   });
-  await expect(page.getByTestId('project-people')).toContainText('Live');
+  // The pill says which line this is, without opening anything.
+  await expect(page.getByTestId('project-people')).toContainText('Live on idea', {
+    timeout: 15_000,
+  });
   // A change on the branch: name the extrusion.
   await openItems(page);
   await page.locator('.history-step', { hasText: 'Extrude' }).dblclick();
@@ -217,13 +227,69 @@ test('two people work in one project at the same time, and branch from a change'
   await page.locator('.history-step .bz-row__rename').press('Enter');
   await expect(page.locator('.history-step', { hasText: 'Base Plate' })).toBeVisible();
 
+  // The map of lines: Alice is on the branch, Bob on Main, live.
+  const pill = page.getByTestId('project-people');
+  // Closed and opened again with the pill, so the panel reads the lines afresh.
+  const reread = async () => {
+    await pill.click();
+    await expect(page.getByTestId('project-changes')).toHaveCount(0);
+    await pill.click();
+  };
+  await pill.click();
+  const lines = page.getByRole('listbox', { name: 'Lines of this project' });
+  await expect(lines.getByRole('option')).toHaveCount(2, { timeout: 15_000 });
+  await expect(lines.getByRole('option', { name: /idea/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(lines.getByRole('option', { name: /idea/ })).toContainText('You');
+  // Bob shows on Main once the panel reads presence again; reopened until his heartbeat is in.
+  await expect(async () => {
+    await reread();
+    await expect(lines.getByRole('option', { name: /Main/ })).toContainText('B', {
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 30_000 });
+  // Pointing at Merge draws the bend back into Main and says what goes in, before anything is sent.
+  const merge = page.getByRole('button', { name: /^Merge into/ });
+  await merge.hover();
+  await expect(page.locator('.branch-map__preview')).toHaveCount(1);
+  await expect(page.getByTestId('project-changes')).toContainText('One change goes into Main');
+  await page.getByTestId('project-changes').screenshot({
+    path: test.info().outputPath('lines-before-merge.png'),
+  });
+
   // Merge: the branch's change lands in the project Bob has open.
-  await page.getByTestId('project-people').click();
-  await page.getByRole('button', { name: /^Merge into/ }).click();
+  await merge.click();
   await expect(page.getByTestId('project-changes')).toContainText('Merged');
+  await expect(
+    page.getByTestId('project-changes').getByRole('button', { name: 'Undo' }),
+  ).toBeVisible();
+  // Read again, the map has the merge as a stop on Main.
+  await reread();
+  await expect(page.locator('.branch-map__merge')).toHaveCount(1, { timeout: 15_000 });
+  await page.getByTestId('project-changes').screenshot({
+    path: test.info().outputPath('lines-after-merge.png'),
+  });
+  // On the grid, as every panel.
+  const reports = await measurePanels(page, '.collab-changes');
+  expect(reports.flatMap((r) => r.problems)).toEqual([]);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByTestId('project-changes').screenshot({
+    path: test.info().outputPath('lines-after-merge-dark.png'),
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  // Main is the way back: one click on its line.
+  await lines.getByRole('option', { name: /Main/ }).click();
+  await expect(page.locator('.titlebar__name')).toHaveText(project, { timeout: 20_000 });
+  await expect(page.getByTestId('project-people')).not.toContainText('on idea');
   // Bob's project updates live, and its history shows who did what.
   await bob.getByTestId('project-people').click();
-  const latest = bob.getByTestId('project-changes').locator('li').first();
+  const latest = bob
+    .getByTestId('project-changes')
+    .getByRole('listbox', { name: 'Recent changes' })
+    .getByRole('option')
+    .first();
   await expect(latest).toContainText('Alice', { timeout: 15_000 });
   await expect(latest).toContainText('Base Plate');
   await bob.screenshot({ path: test.info().outputPath('live-changes.png') });

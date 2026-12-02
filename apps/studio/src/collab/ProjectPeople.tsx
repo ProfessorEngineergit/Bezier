@@ -4,6 +4,7 @@
  * nothing for unshared projects.
  */
 
+import { useLayer } from '@bezier/ui/system';
 import { useState } from 'react';
 import { useCollab } from './CollabProvider.js';
 import { ProjectChanges } from './ProjectChanges.js';
@@ -11,8 +12,13 @@ import { ProjectChanges } from './ProjectChanges.js';
 export function ProjectPeople() {
   const { openProject } = useCollab();
   const [open, setOpen] = useState(false);
+  // A panel on the layer stack: Escape closes it, after any menu above it.
+  useLayer('panel', open && openProject !== null, () => {
+    setOpen(false);
+    return true;
+  });
   if (openProject === null) return null;
-  const { present, status, readOnly } = openProject;
+  const { present, status, readOnly, line } = openProject;
   const offline = status === 'offline';
   return (
     <div className="collab-presence__anchor">
@@ -22,15 +28,13 @@ export function ProjectPeople() {
         data-offline={offline ? '' : undefined}
         data-testid="project-people"
         onClick={() => setOpen((o) => !o)}
-        data-tip="Changes and branches"
+        data-tip="Lines and changes"
         type="button"
       >
         <span className="collab-presence__state">
           {offline
             ? 'Offline. Your changes wait on this device.'
-            : readOnly
-              ? 'Live, view only'
-              : 'Live'}
+            : `${readOnly ? 'Live, view only' : 'Live'}${line === null ? '' : ` on ${line}`}`}
         </span>
         {present.map((person) => (
           <span

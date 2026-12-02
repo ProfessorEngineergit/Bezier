@@ -11,6 +11,7 @@ import { type MutableRefObject, useEffect, useRef } from 'react';
 import type { Session, SessionDeps } from '../session.js';
 import type { Run } from '../use-run.js';
 import type { TasksHandle } from '../use-tasks.js';
+import { shortName } from './branch-map.js';
 import { type Collab, useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
 import { type LiveProject, startLiveProject } from './live-project.js';
@@ -70,6 +71,8 @@ export function useCollabProject({
         tasksRef.current.notify({ title: 'View only', detail: READ_ONLY_MESSAGE });
       }
       let present: import('@bezier/sync').Present[] = [];
+      let everyone: import('@bezier/sync').Present[] = [];
+      let line: string | null = null;
       let status: 'live' | 'offline' = 'live';
       const publish = () =>
         live &&
@@ -80,6 +83,8 @@ export function useCollabProject({
           readOnly,
           status,
           present,
+          everyone,
+          line,
           document: () => session.document,
           restore: (document) =>
             runRef.current((s) => s.apply(diffOperations(s.document, document))),
@@ -114,6 +119,18 @@ export function useCollabProject({
         return;
       }
 
+      // On a branch, the pill names it, so where one is shows without opening anything.
+      try {
+        const tree = (await (await c.workspace(vault)).state()).tree;
+        const entry = tree[link.project];
+        if (entry?.branchOf !== undefined) {
+          line = shortName(entry.name, tree[entry.branchOf]?.name ?? '');
+          publish();
+        }
+      } catch {
+        // The name is a nicety; the project works without it.
+      }
+
       // Via a read-only link there is no account to show presence for.
       if (c.isLink(vault.id)) return;
       const client = new PresenceClient(c.vaultClient().conn, vault, c.config.device);
@@ -128,7 +145,9 @@ export function useCollabProject({
           branch: 'main',
           mode: readOnly ? 'viewing' : 'editing',
         });
-        present = othersOn(await client.list(), link.project);
+        const listed = await client.list();
+        present = othersOn(listed, link.project);
+        everyone = listed.filter((person) => !person.self);
         publish();
       };
       await beat().catch(() => undefined);

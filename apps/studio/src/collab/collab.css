@@ -337,88 +337,36 @@
   color: var(--text-dim);
 }
 
-/* Changes and branches of the open shared project (ProjectChanges.tsx). */
+/* Lines and changes of the open shared project (ProjectChanges.tsx). Layout only: the panel,
+   rows, fields and buttons are the design system's. */
 .collab-changes {
-  display: grid;
-  gap: 12px;
-  width: min(420px, 90vw);
-  max-height: min(560px, 70vh);
-  padding: 14px;
-  overflow: auto;
-  font: var(--text-size-sm) / 1.4 var(--font);
+  width: min(calc(var(--grid-row) * 15), 90vw);
+  max-height: min(calc(var(--grid-row) * 22), 70vh);
 }
 
-.collab-changes h2 {
-  margin: 4px 0 0;
-  font-size: var(--text-size);
-  font-weight: 600;
+/* A sentence in the panel: on the text column, quieter than the controls. */
+.collab-changes__text {
+  margin: 0 0 var(--grid-gap);
+  padding: 0 calc(var(--grid-inset) + var(--grid-pad));
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+  line-height: 1.45;
 }
 
-.collab-changes p {
-  margin: 0;
-}
-
-.collab-changes__field {
-  display: grid;
-  gap: 6px;
-}
-
-.collab-changes__new,
-.collab-changes__branch {
-  display: grid;
-  gap: 8px;
-}
-
-.collab-changes__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+.collab-changes__merge,
 .collab-changes__said {
-  color: var(--text-dim);
+  display: grid;
+  gap: var(--grid-gap);
+  margin: var(--grid-gap) 0;
 }
 
-.collab-changes__list {
-  display: grid;
-  gap: 2px;
+.collab-changes__merge .collab-changes__text,
+.collab-changes__said .collab-changes__text {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.collab-changes__list li {
-  display: grid;
-  gap: 4px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-}
-
-.collab-changes__list small {
-  margin-left: 6px;
-  color: var(--text-dim);
-}
-
-.collab-changes__actions {
-  display: flex;
-  gap: 12px;
-}
-
-.collab-changes__actions button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-dim);
-  font: inherit;
-  cursor: pointer;
-}
-
-.collab-changes__actions button:hover {
-  color: var(--text);
-}
-
-.collab-changes__actions button:focus-visible {
-  outline: var(--focus-ring);
+.collab-changes .bz-row__name b {
+  font-weight: 600;
 }
 
 /* Sharing from the start page (ShareDialog.tsx): wide enough for the people in it, and
