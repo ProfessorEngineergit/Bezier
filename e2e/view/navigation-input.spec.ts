@@ -358,3 +358,75 @@ test('the view is a parallel one on every place of the cube and a lens elsewhere
   await page.keyboard.press('Space');
   await expect.poll(squared).toBe(1);
 });
+
+/** The camera's distance to its target and the direction it looks from, once it has stopped. */
+async function still(page: Page): Promise<{ distance: number; from: number[] }> {
+  const read = () =>
+    page.evaluate(() => {
+      const view = (
+        window as unknown as {
+          __bezierViewport: { cameraView(): { position: number[]; target: number[] } };
+        }
+      ).__bezierViewport.cameraView();
+      const d = view.position.map((p, i) => p - (view.target[i] ?? 0));
+      const distance = Math.hypot(...d);
+      return { distance, from: d.map((v) => v / distance) };
+    });
+  let last = JSON.stringify(await read());
+  for (let tries = 0; tries < 50; tries++) {
+    await page.waitForTimeout(80);
+    const now = JSON.stringify(await read());
+    if (now === last) break;
+    last = now;
+  }
+  return JSON.parse(last) as { distance: number; from: number[] };
+}
+
+/** How far the viewing direction turned between two poses, as 1 - cos of the angle. */
+const turned = (a: { from: number[] }, b: { from: number[] }) =>
+  1 - a.from.reduce((sum, v, i) => sum + v * (b.from[i] ?? 0), 0);
+
+// WebKit sends a wheel's notches and a finger's steps in the same shape, as the macOS and Linux
+// apps see them; Playwright's wheel in WebKit has that shape too. Chromium tells them apart by
+// the event alone.
+test('Automatic scrolling follows a mouse plugged in and the trackpad after it', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'webkit', 'the ambiguous shape is WebKit’s');
+  await page.addInitScript(() => window.localStorage.setItem('bezier.e2e', '1'));
+  await openApp(page);
+  await addBox(page);
+  const rect = await canvasRect(page);
+  await page.mouse.move(rect.x + rect.width * 0.5, rect.y + rect.height * 0.5);
+  const notches = async () => {
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.wheel(0, 4);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(400);
+  };
+
+  // Nothing learned yet: the first spaced notches still read as a trackpad and turn the view, as
+  // before. They teach the wheel.
+  const start = await still(page);
+  await notches();
+  const taught = await still(page);
+  expect(turned(start, taught)).toBeGreaterThan(1e-4);
+
+  // The next notches zoom: the distance changes, the direction stays.
+  await notches();
+  const zoomed = await still(page);
+  expect(Math.abs(zoomed.distance - taught.distance)).toBeGreaterThan(taught.distance * 0.01);
+  expect(turned(taught, zoomed)).toBeLessThan(1e-3);
+
+  // Two fingers drift sideways: the trackpad again, and the view turns.
+  await page.mouse.wheel(3, 4);
+  await page.waitForTimeout(400);
+  const back = await still(page);
+  await page.mouse.wheel(0, 4);
+  await page.waitForTimeout(400);
+  const after = await still(page);
+  expect(turned(back, after)).toBeGreaterThan(1e-4);
+  expect(Math.abs(after.distance - back.distance)).toBeLessThan(back.distance * 0.01);
+});

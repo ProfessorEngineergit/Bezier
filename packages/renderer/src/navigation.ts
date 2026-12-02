@@ -11,13 +11,13 @@ import {
   DEFAULT_PRESET,
   type DragBinding,
   isPinch,
-  isTrackpadScroll,
   type Modifiers,
   type NavAction,
   type NavigationMap,
   type NavigationPresetId,
   resolveNavigation,
 } from './navigation-map.js';
+import { scrollDevices } from './scroll-device.js';
 import { allowTumble } from './tumble.js';
 import { wheelShape } from './wheel-input.js';
 
@@ -67,7 +67,7 @@ export interface NavigationPrefs {
   /** Whether pushing the wheel away pulls the model closer. */
   invertZoom: boolean;
   /**
-   * What a scroll comes from. `auto` guesses from the event (`isTrackpadScroll`); the guess can be
+   * What a scroll comes from. `auto` learns it as the person scrolls (`scroll-device.ts`); it can be
    * wrong in WebKit, so the user can say.
    */
   scrollDevice: 'auto' | 'mouse' | 'trackpad';
@@ -80,9 +80,6 @@ export const DEFAULT_NAVIGATION: NavigationPrefs = {
   invertZoom: false,
   scrollDevice: 'auto',
 };
-
-/** How long a pause ends a trackpad gesture, in milliseconds. */
-const GESTURE_GAP_MS = 250;
 
 /** How a press's damping is chosen: a pan glides, an orbit stops with the hand. */
 export function dampingFor(action: NavAction | null): number {
@@ -236,6 +233,7 @@ export function installNavigation(
   // OrbitControls' own handler reads it on the same event.
   const onPress = (event: PointerEvent) => {
     if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'mouse') scrollDevices.pressed(event.button);
     const action = actionForPress(map, event.button, modifiersOf(event));
     const held = event.ctrlKey || event.metaKey || event.shiftKey;
     const binding = mouseFor(action, held);
@@ -247,9 +245,7 @@ export function installNavigation(
     controls.dampingFactor = dampingFor(action);
   };
   // Two-finger trackpad scrolls orbit or pan per the preset; pinches and real wheels go to
-  // OrbitControls' zoom. A fast push mixes in large steps that look like a wheel, so once a scroll
-  // reads as a trackpad, the rest of that gesture is treated the same.
-  let trackpadUntil = 0;
+  // OrbitControls' zoom. Which one sent a scroll is learned across scrolls (scroll-device.ts).
   let detectListener: ((device: 'mouse' | 'trackpad') => void) | null = null;
   let detected: 'mouse' | 'trackpad' | null = null;
   const detect = (found: 'mouse' | 'trackpad') => {
@@ -289,16 +285,14 @@ export function installNavigation(
       pivotOnSurface(event);
       return;
     }
-    const now = event.timeStamp;
     const trackpad =
       device === 'trackpad' ||
-      (device === 'auto' && (now < trackpadUntil || isTrackpadScroll(shape)));
+      (device === 'auto' && scrollDevices.read(shape, event.timeStamp) === 'trackpad');
     if (device === 'auto') detect(trackpad ? 'trackpad' : 'mouse');
     if (!trackpad) {
       pivotOnSurface(event);
       return;
     }
-    trackpadUntil = now + GESTURE_GAP_MS;
     const action = actionForTrackpadScroll(map, modifiersOf(event));
     if (action === 'zoom') {
       pivotOnSurface(event);

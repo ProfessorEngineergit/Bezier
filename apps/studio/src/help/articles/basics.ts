@@ -75,7 +75,7 @@ To look from exactly the front, the top or another side, use the orientation cub
 
 ## If the wheel does the wrong thing
 
-A browser cannot tell a mouse wheel from a trackpad, so Bezier guesses. If the wheel turns the model when you meant to zoom, or two fingers zoom when you meant to orbit, say which you use: Settings, Interaction, Scrolling comes from, or Scrolling with under View in the quick settings. The switch Wheel zooms the other way reverses the wheel.
+A browser cannot tell a mouse wheel from a trackpad, so Bezier learns it from how you scroll: plug in a mouse and a couple of clicks of the wheel switch it over, and two fingers on the trackpad switch it back. If the wheel turns the model when you meant to zoom, or two fingers zoom when you meant to orbit, say which you use: Settings, Interaction, Scrolling comes from, or Scrolling with under View in the quick settings. The switch Wheel zooms the other way reverses the wheel.
 
 > To look straight at a face, see [square up to a face](doc:square-view).`,
     shots: { settings: 'Settings, Interaction, with Navigate like and the Mouse actions' },

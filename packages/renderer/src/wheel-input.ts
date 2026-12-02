@@ -10,6 +10,8 @@ export interface WheelShape {
   deltaY: number;
   deltaMode: number;
   ctrlKey: boolean;
+  /** With Shift a wheel scrolls sideways, which is no sign of a trackpad. */
+  shiftKey?: boolean;
   wheelDeltaY?: number;
 }
 
@@ -25,6 +27,7 @@ export function wheelShape(event: WheelEvent): WheelShape {
     deltaY: event.deltaY,
     deltaMode: event.deltaMode,
     ctrlKey: event.ctrlKey,
+    shiftKey: event.shiftKey,
     ...(legacy === undefined ? {} : { wheelDeltaY: legacy }),
   };
 }
