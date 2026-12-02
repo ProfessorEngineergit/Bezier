@@ -14,21 +14,32 @@ import { addBox, onBeta, openApp } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 const PORT = 5297;
+const PANEL_PORT = 5298;
 let dir: string;
-let server: Server;
+let server: Server | undefined;
+let panelServer: Server | undefined;
+
+async function serve(id: string, template: 'command' | 'panel', port: number) {
+  const folder = mkdtempSync(join(tmpdir(), 'plugin-dev-'));
+  for (const [name, text] of Object.entries(scaffold(id, template))) {
+    writeFileSync(join(folder, name), text);
+  }
+  const running = devServer(folder);
+  await new Promise<void>((resolve) => running.listen(port, '127.0.0.1', resolve));
+  return { folder, running };
+}
 
 test.beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'plugin-dev-'));
-  for (const [name, text] of Object.entries(scaffold('ada.step-count', 'command'))) {
-    writeFileSync(join(dir, name), text);
-  }
-  server = devServer(dir);
-  await new Promise<void>((resolve) => server.listen(PORT, '127.0.0.1', resolve));
+  ({ folder: dir, running: server } = await serve('ada.step-count', 'command', PORT));
+  ({ running: panelServer } = await serve('ada.model-data', 'panel', PANEL_PORT));
 });
 
 test.afterAll(() => {
-  server.closeAllConnections();
-  server.close();
+  // A server that could not start (its port taken) has nothing to close.
+  for (const running of [server, panelServer]) {
+    running?.closeAllConnections();
+    running?.close();
+  }
 });
 
 test('a plugin in development runs in the editor and again on every save', async ({ page }) => {
@@ -52,4 +63,46 @@ test('a plugin in development runs in the editor and again on every save', async
   await page.getByRole('button', { name: 'Plugin commands' }).click();
   await expect(page.getByRole('menuitem', { name: 'Count every step' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Count the steps' })).toHaveCount(0);
+});
+
+test('a plugin panel is drawn with the system, follows the theme, and gets the app menu', async ({
+  page,
+}) => {
+  await onBeta(page);
+  await page.addInitScript((address) => {
+    if (window === window.top) window.localStorage.setItem('bezier.plugin-dev', address);
+  }, `http://127.0.0.1:${PANEL_PORT}`);
+  await openApp(page);
+  await addBox(page);
+
+  await page.getByRole('button', { name: 'Plugin commands' }).click();
+  await page.getByRole('menuitem', { name: 'Show the model as data' }).click();
+  const panel = page.getByRole('region', { name: 'Model data' });
+  await expect(panel.getByRole('heading', { name: 'Model as data' })).toBeVisible();
+
+  // The frame has the app's tokens and parts: its rows are the system's rows.
+  const frame = panel.frameLocator('iframe');
+  const row = frame.locator('.bz-row', { hasText: 'Bodies' });
+  await expect(row).toBeVisible();
+  const height = () => row.evaluate((el) => el.getBoundingClientRect().height);
+  const appRow = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--grid-row')),
+  );
+  expect(await height()).toBeCloseTo(appRow, 0);
+
+  // A theme change reaches the open frame without a reload.
+  const scheme = () => frame.locator('body').evaluate((el) => getComputedStyle(el).colorScheme);
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await expect.poll(scheme).toBe('dark');
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+  });
+  await expect.poll(scheme).toBe('light');
+
+  // Its menu is drawn by the app, outside the frame, and answers the plugin.
+  await frame.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Hide' }).click();
+  await expect(panel).toBeHidden();
 });

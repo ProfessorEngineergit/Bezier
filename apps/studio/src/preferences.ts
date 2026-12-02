@@ -88,6 +88,8 @@ export interface AppPrefs {
    * (audit D12).
    */
   selectionColour: string;
+  /** The look: `native`, or the id of an installed look plugin (use-look.ts). */
+  look: string;
 }
 
 /** Selection colours offered; any other `#rrggbb` is kept as is. */
@@ -131,6 +133,7 @@ export const DEFAULT_PREFS: AppPrefs = {
   nibStyle: DEFAULT_NIB_STYLE,
   showReferences: false,
   selectionColour: '#22b8e6',
+  look: 'native',
 };
 
 export const PREFS_STORAGE_KEY = 'bezier.preferences';
@@ -199,6 +202,10 @@ export function parsePrefs(value: unknown): AppPrefs {
       typeof source.selectionColour === 'string' && /^#[0-9a-f]{6}$/i.test(source.selectionColour)
         ? source.selectionColour.toLowerCase()
         : DEFAULT_PREFS.selectionColour,
+    look:
+      typeof source.look === 'string' && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(source.look)
+        ? source.look
+        : DEFAULT_PREFS.look,
   };
 }
 

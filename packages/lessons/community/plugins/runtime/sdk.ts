@@ -37,11 +37,22 @@ export const SDK_SOURCE = `"use strict";
       } else if (data.type === "command") {
         const run = commands.get(data.id);
         if (run) Promise.resolve().then(run).catch((error) => console.error(error));
+      } else if (data.type === "look") {
+        // The look changed in the app: the frame's tokens follow without a reload.
+        const style = document.getElementById("bezier-look");
+        if (style) style.textContent = String(data.css);
       } else if (data.type === "ping") {
         port.postMessage({ type: "pong", n: data.n });
       }
     };
     for (const message of queued.splice(0)) port.postMessage(message);
+    // The panel is as tall as what the plugin draws; the runtime keeps it within bounds.
+    let sized = 0;
+    const size = () => {
+      cancelAnimationFrame(sized);
+      sized = requestAnimationFrame(() => port.postMessage({ type: "size", height: document.documentElement.offsetHeight }));
+    };
+    new ResizeObserver(size).observe(document.documentElement);
   });
 
   const bezier = Object.freeze({
@@ -63,6 +74,19 @@ export const SDK_SOURCE = `"use strict";
     panel: Object.freeze({
       show: (title) => call("ui.panel", true, String(title ?? "")),
       hide: () => call("ui.panel", false, ""),
+    }),
+    ui: Object.freeze({
+      /** A menu drawn by Bezier; resolves with the chosen id, or null. */
+      menu: (items, at) => {
+        const list = Array.isArray(items) ? items : [];
+        const place = !at || typeof at !== "object" ? null
+          : "clientX" in at ? { x: Number(at.clientX), y: Number(at.clientY) }
+          : "left" in at ? { x: Number(at.left), y: Number(at.bottom) }
+          : { x: Number(at.x), y: Number(at.y) };
+        return call("ui.menu", list.map((item) => ({ id: String(item.id), label: String(item.label), disabled: item.disabled === true })), place);
+      },
+      /** The tokens by name with their current values. */
+      tokens: () => call("ui.tokens"),
     }),
     files: Object.freeze({
       save: (name, type, data) => call("files.export", String(name), String(type), data),

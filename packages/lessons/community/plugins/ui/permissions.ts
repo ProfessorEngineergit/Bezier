@@ -12,6 +12,7 @@ const SENTENCES: Record<Permission, string> = {
   'files:import': 'Read files you choose for it',
   storage: 'Keep up to 1 MB of its own settings',
   network: 'Connect to the internet',
+  'ui:look': 'Change how Bezier looks, once you choose its look in Settings',
 };
 
 const ORDER: Permission[] = Object.keys(PERMISSIONS) as Permission[];

@@ -9,13 +9,16 @@
 import { getInstalled, type InstalledPlugin, saveInstalled } from '../client/installed.js';
 import { handleCall } from './calls.js';
 import type { PluginHost, PluginIdentity, PluginPanel } from './contract.js';
-import { pluginDocument, themeCss } from './sandbox.js';
+import { pluginDocument, styleText, themeCss } from './sandbox.js';
 
 const PING_MS = 5_000;
 /** The `source` of a plugin loaded from its author's development server rather than a store. */
 export const DEVELOPMENT = 'development:';
 /** Calls per second before further calls are refused. */
 const CALLS_PER_SECOND = 50;
+/** The heights a plugin's frame may take, as it reports what it draws. */
+const FRAME_MIN = 40;
+const FRAME_MAX = 480;
 
 export interface Running {
   plugin: InstalledPlugin;
@@ -49,11 +52,7 @@ export class PluginRuntime {
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.setAttribute('allow', '');
     frame.title = plugin.manifest.name;
-    frame.srcdoc = await pluginDocument(
-      plugin.manifest,
-      plugin.code,
-      themeCss(getComputedStyle(document.documentElement)),
-    );
+    frame.srcdoc = await pluginDocument(plugin.manifest, plugin.code, this.lookCss());
     const channel = new MessageChannel();
     const panel = this.host.panel(identity, frame);
     const running: Running = {
@@ -81,9 +80,22 @@ export class PluginRuntime {
     let lastPong = Date.now();
     let ping = 0;
     channel.port1.onmessage = (event: MessageEvent<unknown>) => {
-      const data = event.data as { type?: unknown; id?: unknown; method?: unknown; args?: unknown };
+      const data = event.data as {
+        type?: unknown;
+        id?: unknown;
+        method?: unknown;
+        args?: unknown;
+        height?: unknown;
+      };
       if (data?.type === 'pong') {
         lastPong = Date.now();
+        return;
+      }
+      if (data?.type === 'size') {
+        if (typeof data.height === 'number' && Number.isFinite(data.height)) {
+          const height = Math.min(Math.max(Math.ceil(data.height), FRAME_MIN), FRAME_MAX);
+          frame.style.height = `${String(height)}px`;
+        }
         return;
       }
       if (data?.type !== 'call' || typeof data.id !== 'number' || typeof data.method !== 'string')
@@ -113,7 +125,18 @@ export class PluginRuntime {
       ping += 1;
       channel.port1.postMessage({ type: 'ping', n: ping });
     }, PING_MS);
-    running.cleanup = () => clearInterval(watchdog);
+    // The frame follows the look: a theme, density or look plugin change reaches it at once.
+    const unlook = this.host.onLook?.(() =>
+      channel.port1.postMessage({ type: 'look', css: styleText(this.lookCss()) }),
+    );
+    running.cleanup = () => {
+      clearInterval(watchdog);
+      unlook?.();
+    };
+  }
+
+  private lookCss(): string {
+    return this.host.frameCss?.() ?? themeCss(getComputedStyle(document.documentElement));
   }
 
   stop(id: string): void {

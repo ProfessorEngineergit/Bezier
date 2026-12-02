@@ -18,6 +18,9 @@ const NEEDS: Record<string, Permission | null> = {
   'selection.read': 'selection:read',
   'ui.command': 'ui:command',
   'ui.panel': 'ui:panel',
+  // A menu belongs to the plugin's panel; the tokens are the look everyone already sees.
+  'ui.menu': 'ui:panel',
+  'ui.tokens': null,
   'files.export': 'files:export',
   'files.import': 'files:import',
   'storage.get': 'storage',
@@ -30,6 +33,29 @@ const NEEDS: Record<string, Permission | null> = {
 const MAX_PROJECT = 50_000_000;
 const MAX_FILE = 100_000_000;
 const MAX_COMMANDS = 20;
+const MAX_MENU = 30;
+
+/** A menu's items and place as a plugin sent them, checked before the host draws anything. */
+function menuOf(itemsArg: unknown, atArg: unknown) {
+  if (!Array.isArray(itemsArg) || itemsArg.length === 0 || itemsArg.length > MAX_MENU)
+    throw new Error(`A menu has 1 to ${String(MAX_MENU)} items.`);
+  const items = itemsArg.map((item: unknown) => {
+    const entry = (item ?? {}) as { id?: unknown; label?: unknown; disabled?: unknown };
+    return {
+      id: text(entry.id, 40, 'The item id'),
+      label: text(entry.label, 60, 'The item label'),
+      disabled: entry.disabled === true,
+    };
+  });
+  let at: { x: number; y: number } | null = null;
+  if (atArg !== null && atArg !== undefined) {
+    const point = atArg as { x?: unknown; y?: unknown };
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y))
+      throw new Error('The menu place is not valid.');
+    at = { x: point.x as number, y: point.y as number };
+  }
+  return { items, at };
+}
 
 const text = (value: unknown, max: number, what: string): string => {
   if (typeof value !== 'string' || value.length > max) throw new Error(`${what} is not valid.`);
@@ -80,6 +106,13 @@ export async function handleCall(
       if (args[0] === true) running.panel.show(text(args[1], 60, 'The panel title') || me.name);
       else running.panel.hide();
       return null;
+    case 'ui.menu': {
+      if (host.menu === undefined) throw new Error('This app draws no plugin menus.');
+      const { items, at } = menuOf(args[0], args[1]);
+      return host.menu(me, items, at, running.frame);
+    }
+    case 'ui.tokens':
+      return host.tokens?.() ?? {};
     case 'files.export': {
       const name = fileName(args[0]);
       const type = text(args[1], 100, 'The file type');

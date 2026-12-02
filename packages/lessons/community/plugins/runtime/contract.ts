@@ -14,6 +14,13 @@ export interface PluginPanel {
   dispose(): void;
 }
 
+/** One entry of a menu a plugin asks the host to draw. */
+export interface PluginMenuItem {
+  id: string;
+  label: string;
+  disabled?: boolean;
+}
+
 export interface PluginHost {
   /** The open model as Bezier project text; null when no project is open. */
   snapshot(): Promise<string | null>;
@@ -40,4 +47,24 @@ export interface PluginHost {
   notify(plugin: PluginIdentity, text: string): void;
   /** Mounts the plugin's frame in the panel area, hidden until the plugin shows it. */
   panel(plugin: PluginIdentity, frame: HTMLIFrameElement): PluginPanel;
+  /**
+   * The look as CSS for a plugin's frame: every token with its current value, and the design
+   * system's `bz-*` classes, so a plugin panel is drawn like the app's own. Without it the frame
+   * gets a few colours from the page.
+   */
+  frameCss?(): string;
+  /** Calls `listener` when the look, the theme or the density changes. Returns how to stop. */
+  onLook?(listener: () => void): () => void;
+  /** The tokens by name with their current values, for a plugin that draws on a canvas. */
+  tokens?(): Record<string, string>;
+  /**
+   * Draws a menu in the host's own UI, so it looks like every other menu and is not clipped by the
+   * frame: at `at` in the frame, or under the panel's head. Resolves with the chosen id, or null.
+   */
+  menu?(
+    plugin: PluginIdentity,
+    items: readonly PluginMenuItem[],
+    at: { x: number; y: number } | null,
+    frame: HTMLIFrameElement,
+  ): Promise<string | null>;
 }

@@ -11,6 +11,8 @@
     ".": "./src/index.ts",
     "./system": "./src/system/index.ts",
     "./system.css": "./src/system/system.css",
+    "./system/overlays.css": "./src/system/overlays.css",
+    "./system/tokens.generated.css": "./src/system/tokens.generated.css",
     "./tokens.css": "./src/tokens.css",
     "./shell.css": "./src/shell/shell.css"
   },

@@ -44,38 +44,13 @@
 
 .plugin-panel {
   overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-panel);
-  background: var(--glass-bg);
   box-shadow: var(--shadow-popover);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   pointer-events: auto;
 }
 
-.plugin-panel > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--pad-sm) var(--pad-sm) var(--pad-sm) var(--pad);
-  color: var(--text);
-  font-size: var(--text-size-sm);
-  font-weight: 600;
-}
-
-.plugin-panel__close {
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-dim);
-  font-size: var(--text-size-title);
-  line-height: 1;
-}
-
-.plugin-panel__close:hover {
-  background: var(--control-hover);
+/* The system's panel is a flex box, which would beat the hidden attribute. */
+.plugin-panel[hidden] {
+  display: none;
 }
 
 .plugin-panel > iframe {
@@ -83,6 +58,6 @@
   width: 100%;
   height: 260px;
   border: none;
-  /* The frame draws its own background from the theme passed to it. */
+  /* The frame draws on the panel's glass with the look passed to it (plugin-look.ts). */
   background: transparent;
 }

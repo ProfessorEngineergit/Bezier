@@ -30,6 +30,7 @@ import {
   type StartupWorkspace,
 } from './preferences.js';
 import { CATEGORIES, type SettingsTab, settingsMatching } from './settings-catalog.js';
+import { useInstalledLooks } from './use-look.js';
 
 export type { AppPrefs } from './preferences.js';
 export { DEFAULT_PREFS, QUALITY_DEFLECTION } from './preferences.js';
@@ -180,9 +181,24 @@ function General({ prefs, set }: { prefs: AppPrefs; set: Setter }) {
 }
 
 function Appearance({ prefs, set }: { prefs: AppPrefs; set: Setter }) {
+  const looks = useInstalledLooks(true);
   return (
     <>
       <Group label="Color">
+        {/* Only with a look plugin installed: otherwise there is one look and nothing to choose. */}
+        {looks.length > 0 && (
+          <Row label="Look" note="Colours, type and corners from a plugin; sizes stay Bezier's.">
+            <Select
+              label="Look"
+              onChange={(value) => set('look', value)}
+              options={[
+                ['native', 'Bezier'],
+                ...looks.map((look) => [look.id, look.name] as const),
+              ]}
+              value={looks.some((look) => look.id === prefs.look) ? prefs.look : 'native'}
+            />
+          </Row>
+        )}
         <Row label="Theme">
           <Segmented
             name="theme"

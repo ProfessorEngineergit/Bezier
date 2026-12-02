@@ -1,6 +1,6 @@
 /**
  * Files written by `bezier-plugin new`: manifest, a working main.js, editor types and a README.
- * Three templates for the common plugin kinds.
+ * One template for each common plugin kind.
  */
 
 import type {
@@ -12,6 +12,7 @@ export const TEMPLATES = {
   command: 'a command that reads the model and says something about it',
   panel: 'a panel beside the model that shows the model as data',
   exporter: 'a command that saves the model in a format of your own',
+  look: 'a look: colours, type and corners for the whole app',
 } as const;
 
 export type Template = keyof typeof TEMPLATES;
@@ -20,6 +21,13 @@ const PERMISSIONS: Record<Template, Permission[]> = {
   command: ['project:read', 'ui:command'],
   panel: ['project:read', 'ui:panel', 'ui:command'],
   exporter: ['project:read', 'files:export', 'ui:command'],
+  look: ['ui:look'],
+};
+
+/** A look's values, by token name; the rest stays Bezier's. Sizes are never a look's. */
+const LOOK = {
+  dark: { accent: '#ff7a45', select: '#ff7a45', 'grid-panel-radius': '10px' },
+  light: { accent: '#d9541e', select: '#d9541e', 'grid-panel-radius': '10px' },
 };
 
 const CODE: Record<Template, string> = {
@@ -35,24 +43,26 @@ await bezier.commands.add('Count the steps', async () => {
   await bezier.notify(\`\${model.steps.length} steps, \${failed} not building.\`);
 });
 `,
-  panel: `// A panel is an ordinary page: draw into document.body. Bezier's colours are CSS variables.
+  panel: `// A panel is an ordinary page, already dressed as Bezier: its tokens and its parts are
+// here as bz-* classes, and follow the person's look, density and text size.
 
-const list = document.createElement('dl');
-document.body.append(list);
+document.body.innerHTML = \`
+  <ul class="bz-list" id="rows"></ul>
+  <div class="bz-buttons"><button class="bz-button" id="more" type="button">More</button></div>\`;
+const rows = document.getElementById('rows');
 
 function row(label, value) {
-  const term = document.createElement('dt');
-  const detail = document.createElement('dd');
-  term.textContent = label;
-  detail.textContent = String(value);
-  detail.style.margin = '0 0 var(--pad-sm)';
-  detail.style.fontWeight = '600';
-  list.append(term, detail);
+  const item = document.createElement('li');
+  item.className = 'bz-row';
+  item.innerHTML = '<span class="bz-row__name"></span><span class="bz-row__trail"></span>';
+  item.children[0].textContent = label;
+  item.children[1].textContent = String(value);
+  rows.append(item);
 }
 
-await bezier.commands.add('Show the model as data', async () => {
+async function show() {
   const model = await bezier.model.read();
-  list.replaceChildren();
+  rows.replaceChildren();
   if (model === null) row('Model', 'none open');
   else {
     row('Name', model.name);
@@ -60,6 +70,20 @@ await bezier.commands.add('Show the model as data', async () => {
     row('Bodies', model.bodies.length);
     if (model.bounds) row('Size (mm)', model.bounds.size.join(' × '));
   }
+}
+
+// Menus are drawn by Bezier, so they look like every other one and are never cut off.
+document.getElementById('more').addEventListener('click', async (event) => {
+  const chosen = await bezier.ui.menu(
+    [{ id: 'refresh', label: 'Read the model again' }, { id: 'hide', label: 'Hide' }],
+    event.currentTarget.getBoundingClientRect(),
+  );
+  if (chosen === 'refresh') await show();
+  if (chosen === 'hide') await bezier.panel.hide();
+});
+
+await bezier.commands.add('Show the model as data', async () => {
+  await show();
   await bezier.panel.show('Model as data');
 });
 `,
@@ -77,6 +101,9 @@ await bezier.commands.add('Export the steps as CSV', async () => {
   if (saved) await bezier.notify('Saved.');
 });
 `,
+  look: `// A look plugin needs no code: its colours, type and corners are in plugin.json under "look".
+// The person chooses it in Settings, Appearance, Look.
+`,
 };
 
 export function scaffold(id: string, template: Template): Record<string, string> {
@@ -90,6 +117,7 @@ export function scaffold(id: string, template: Template): Record<string, string>
     description: `${TEMPLATES[template].charAt(0).toUpperCase()}${TEMPLATES[template].slice(1)}.`,
     pluginVersion: '0.1.0',
     permissions: PERMISSIONS[template],
+    ...(template === 'look' ? { look: LOOK } : {}),
   };
   return {
     'plugin.json': `${JSON.stringify(manifest, null, 2)}\n`,

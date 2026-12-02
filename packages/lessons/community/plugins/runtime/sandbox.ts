@@ -10,7 +10,10 @@
 import type { PluginManifest } from '../format/manifest.js';
 import { SDK_SOURCE } from './sdk.js';
 
-/** Design tokens passed into the frame so plugin panels can match Bezier's look. */
+/**
+ * The few tokens passed into the frame when the host gives no `frameCss`, so a plugin panel still
+ * matches Bezier's colours.
+ */
 const TOKENS = [
   '--text',
   '--text-dim',
@@ -54,8 +57,18 @@ export function themeCss(styles: Pick<CSSStyleDeclaration, 'getPropertyValue'>):
   // browser, so pass the page's scheme in.
   const asked = styles.getPropertyValue('color-scheme').trim();
   const scheme = asked === 'dark' || asked === 'light' ? `color-scheme: ${asked};` : '';
-  return `:root { ${scheme} ${values} } body { margin: 0; padding: var(--pad, 10px); color: var(--text); font: var(--text-size, 12px) / 1.45 var(--font, system-ui); background: transparent; }`;
+  return `:root { ${scheme} ${values} }`;
 }
+
+/**
+ * The frame's own page, under the look: the app's type, text on the panel's text column, and the
+ * system's parts stepping out to the panel's edge, where they keep their own inset.
+ */
+const BASE =
+  'body { margin: 0; padding: 0 var(--grid-inset, 8px) var(--grid-inset, 8px); color: var(--text); font: var(--text-size, 12px) / 1.45 var(--font, system-ui); background: transparent; } body > :is(.bz-list, .bz-row, .bz-buttons, .bz-fields, .bz-named, .bz-setting) { margin-inline: calc(-1 * var(--grid-inset, 8px)); }';
+
+/** What may not reach a style element: the end of the element. */
+export const styleText = (css: string) => css.replace(/</g, '');
 
 export async function pluginDocument(
   manifest: PluginManifest,
@@ -80,5 +93,5 @@ export async function pluginDocument(
     "form-action 'none'",
     "base-uri 'none'",
   ].join('; ');
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>${css.replace(/</g, '')}</style></head><body><script>${script}</script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style id="bezier-look">${styleText(css)}</style><style>${BASE}</style></head><body><script>${script}</script></body></html>`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginManifest } from '../format/manifest.js';
-import { pluginDocument, themeCss, unsafeForInlineScript } from './sandbox.js';
+import { pluginDocument, styleText, themeCss, unsafeForInlineScript } from './sandbox.js';
 
 const manifest: PluginManifest = {
   format: 'bezier-plugin',
@@ -42,5 +42,15 @@ describe('plugin document', () => {
       getPropertyValue: (name) => (name === '--text' ? 'red; } body { x' : ''),
     });
     expect(css).toContain('--text: red  body  x;');
+  });
+});
+
+describe('the look in the frame', () => {
+  it('sits in its own style element, which the look message replaces, and cannot close it', async () => {
+    const html = await pluginDocument(manifest, '', ':root { --text: red; } </style><script>x');
+    expect(html).toContain(
+      '<style id="bezier-look">:root { --text: red; } /style>script>x</style>',
+    );
+    expect(styleText('a</style>')).toBe('a/style>');
   });
 });

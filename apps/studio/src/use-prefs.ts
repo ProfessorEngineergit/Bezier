@@ -5,6 +5,7 @@ import { glassFor, paintFor } from './glass-fallback.js';
 import { setNibSettings } from './nib.js';
 import { type AppPrefs, PREFS_STORAGE_KEY, readPrefs, serializePrefs } from './preferences.js';
 import { LIGHTER_DISPLAY, onSettingsRequest } from './settings-request.js';
+import { useLook } from './use-look.js';
 
 export interface PrefsHandle {
   prefs: AppPrefs;
@@ -60,6 +61,8 @@ export function usePrefs(): PrefsHandle {
     window.addEventListener(LIGHTER_DISPLAY, lighter);
     return () => window.removeEventListener(LIGHTER_DISPLAY, lighter);
   }, []);
+
+  useLook(prefs.look);
 
   live.prefs = prefs;
   live.setPrefs = setPrefs;

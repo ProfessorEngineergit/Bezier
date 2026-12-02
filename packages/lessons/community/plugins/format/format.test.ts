@@ -29,6 +29,20 @@ describe('plugin manifest', () => {
     expect(manifestProblem({ ...manifest, permissions: ['__proto__'] })).toContain('permission');
   });
 
+  it('ties a look to ui:look and keeps it to names and plain values', () => {
+    const look = { ...manifest, permissions: ['ui:look'] };
+    expect(manifestProblem(look)).toContain('look');
+    expect(manifestProblem({ ...look, look: { dark: { accent: '#ff7a45' } } })).toBeNull();
+    expect(manifestProblem({ ...manifest, look: { dark: { accent: '#ff7a45' } } })).toContain(
+      'ui:look',
+    );
+    expect(manifestProblem({ ...look, look: { dim: { accent: 'red' } } })).toContain('dark');
+    expect(manifestProblem({ ...look, look: { dark: { 'Accent!': 'red' } } })).toContain('name');
+    for (const value of ['red; } body { x', 'url(https://x)', '@import x', 'a\\b']) {
+      expect(manifestProblem({ ...look, look: { dark: { accent: value } } })).toContain('value');
+    }
+  });
+
   it('ties network to a list of https origins', () => {
     const net = { ...manifest, permissions: ['network'] };
     expect(manifestProblem(net)).toContain('origins');

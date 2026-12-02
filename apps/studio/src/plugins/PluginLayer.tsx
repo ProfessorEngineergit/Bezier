@@ -12,6 +12,7 @@ import {
   listInstalledPlugins,
   type PluginHost,
   type PluginIdentity,
+  type PluginMenuItem,
   PluginRuntime,
   reaches,
   useChannel,
@@ -22,6 +23,7 @@ import { modelSummary } from '../automation/answers.js';
 import { live } from '../automation/live.js';
 import type { Said } from '../said.js';
 import { useDevPlugin } from './dev-plugin.js';
+import { frameCss, lookTokens, onLook } from './plugin-look.js';
 import { setPluginState } from './plugin-state.js';
 
 interface Command {
@@ -36,6 +38,15 @@ interface Ask {
   message: string;
   action: string;
   answer: (yes: boolean) => void;
+}
+
+/** A menu a plugin asked for, drawn here so it looks like every other menu. */
+interface PluginMenu {
+  plugin: string;
+  items: readonly PluginMenuItem[];
+  anchor: DOMRect;
+  frame: HTMLIFrameElement;
+  answer: (id: string | null) => void;
 }
 
 export interface PluginLayerProps {
@@ -55,6 +66,8 @@ export function PluginLayer(props: PluginLayerProps) {
   /** The rail button while its menu is open. The menu follows the commands as plugins reload. */
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
+  const [pluginMenu, setPluginMenu] = useState<PluginMenu | null>(null);
+  const openMenu = useRef<PluginMenu | null>(null);
   const panels = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const counter = useRef(0);
@@ -102,18 +115,60 @@ export function PluginLayer(props: PluginLayerProps) {
         setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
       },
       notify: (plugin, text) => latest.current.say({ title: plugin.name, detail: text }),
+      frameCss: () => frameCss(),
+      onLook: (listener) => onLook(listener),
+      tokens: () =>
+        Object.fromEntries(
+          Object.entries(lookTokens()).map(([name, value]) => [name.slice(2), value]),
+        ),
+      menu: (plugin, items, at, frame) =>
+        new Promise<string | null>((resolve) => {
+          const box = frame.getBoundingClientRect();
+          // At the point in the frame, or under the panel's head when the plugin names none.
+          const anchor =
+            at === null
+              ? new DOMRect(box.left, box.top, box.width, 0)
+              : new DOMRect(
+                  box.left + Math.min(Math.max(at.x, 0), box.width),
+                  box.top + Math.min(Math.max(at.y, 0), box.height),
+                  0,
+                  0,
+                );
+          // One plugin menu at a time: a new one answers the old with nothing chosen.
+          openMenu.current?.answer(null);
+          let settled = false;
+          const menu: PluginMenu = {
+            plugin: plugin.name,
+            items,
+            anchor,
+            frame,
+            answer: (id) => {
+              if (settled) return;
+              settled = true;
+              if (openMenu.current === menu) openMenu.current = null;
+              setPluginMenu((now) => (now === menu ? null : now));
+              resolve(id);
+            },
+          };
+          openMenu.current = menu;
+          setPluginMenu(menu);
+        }),
       panel: (plugin, frame) => {
         const box = document.createElement('section');
-        box.className = 'plugin-panel';
+        // The system's panel, built by hand: the frame is moved in, never re-rendered by React.
+        box.className = 'bz-panel plugin-panel';
         box.hidden = true;
         box.setAttribute('aria-label', plugin.name);
         const head = document.createElement('header');
-        const title = document.createElement('span');
+        head.className = 'bz-panel__head';
+        const title = document.createElement('h2');
+        title.className = 'bz-panel__title';
         const close = document.createElement('button');
         close.type = 'button';
-        close.className = 'plugin-panel__close';
-        close.textContent = '×';
+        close.className = 'bz-icon-button';
+        close.innerHTML = CLOSE;
         close.setAttribute('aria-label', `Close ${plugin.name}`);
+        close.dataset.tip = `Close ${plugin.name}`;
         close.onclick = () => {
           box.hidden = true;
         };
@@ -216,10 +271,34 @@ export function PluginLayer(props: PluginLayerProps) {
           <p className="bz-dialog__text">{ask.message}</p>
         </Dialog>
       )}
+      {pluginMenu !== null && (
+        <Menu
+          anchor={pluginMenu.anchor}
+          groups={[
+            {
+              label: pluginMenu.plugin,
+              items: pluginMenu.items.map((item) => ({
+                id: item.id,
+                label: item.label,
+                disabled: item.disabled === true ? 'Not available now.' : undefined,
+                run: () => pluginMenu.answer(item.id),
+              })),
+            },
+          ]}
+          label={pluginMenu.plugin}
+          // The menu closes before it runs the chosen item; the choice answers first.
+          onClose={() => setTimeout(() => pluginMenu.answer(null))}
+          trigger={pluginMenu.frame}
+        />
+      )}
       <input hidden ref={picker} type="file" />
     </div>
   );
 }
+
+/** The system's cross, as markup for the hand-built panel head. */
+const CLOSE =
+  '<span class="bz-icon"><svg aria-hidden="true" fill="none" height="16" viewBox="0 0 16 16" width="16"><path d="M4.5 4.5l7 7m0-7l-7 7" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg></span>';
 
 /** A puzzle piece: the brand's 16 grid, round caps, 1.9 stroke. */
 function PluginIcon() {

@@ -30,6 +30,8 @@ export const PERMISSIONS = {
   storage: 'low',
   /** Connect to the https origins listed in `network`, and nowhere else. */
   network: 'high',
+  /** Offer the colours, type and corners in `look` as a look of Bezier, chosen in Settings. */
+  'ui:look': 'low',
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -49,6 +51,16 @@ export interface PluginManifest {
   permissions: Permission[];
   /** The https origins it may reach, with the `network` permission; otherwise absent or empty. */
   network?: string[];
+  /**
+   * A look, with the `ui:look` permission: token values by name (`"accent": "#7a5cff"`), for the
+   * dark and the light theme. Only the keys a look may set are applied, each checked by the app.
+   */
+  look?: PluginLook;
+}
+
+export interface PluginLook {
+  dark?: Record<string, string>;
+  light?: Record<string, string>;
 }
 
 export const PLUGIN_LIMITS = {
@@ -60,6 +72,9 @@ export const PLUGIN_LIMITS = {
   name: 60,
   description: 500,
   networkOrigins: 4,
+  /** Tokens a look may set per theme, and the longest value. */
+  lookKeys: 80,
+  lookValue: 160,
   /** Storage quota in bytes with the `storage` permission. */
   storageBytes: 1_000_000,
 } as const;
@@ -129,6 +144,46 @@ export function manifestProblem(value: unknown): string | null {
   }
   if (permissions.includes('network') !== network.length > 0) {
     return 'List the origins the plugin connects to, together with the network permission.';
+  }
+  if (permissions.includes('ui:look') !== (m.look !== undefined)) {
+    return 'A look goes together with the ui:look permission.';
+  }
+  if (m.look !== undefined) return lookProblem(m.look);
+  return null;
+}
+
+const LOOK_KEY = /^[a-z][a-z0-9-]{0,40}$/;
+
+/**
+ * The shape of a look: names and plain values. Which names a look may set, and what each value may
+ * be, the app decides when it applies the look, so a newer app can allow more.
+ */
+export function lookProblem(look: unknown): string | null {
+  if (look === null || typeof look !== 'object' || Array.isArray(look)) {
+    return 'The look must name its dark and light values.';
+  }
+  const entries = Object.entries(look as Record<string, unknown>);
+  if (entries.length === 0 || entries.some(([theme]) => theme !== 'dark' && theme !== 'light')) {
+    return 'The look must name its dark and light values.';
+  }
+  for (const [theme, tokens] of entries) {
+    if (tokens === null || typeof tokens !== 'object' || Array.isArray(tokens)) {
+      return `The ${theme} look must be a list of names and values.`;
+    }
+    const pairs = Object.entries(tokens as Record<string, unknown>);
+    if (pairs.length > PLUGIN_LIMITS.lookKeys) {
+      return `A look may set at most ${PLUGIN_LIMITS.lookKeys} values per theme.`;
+    }
+    for (const [key, value] of pairs) {
+      if (!LOOK_KEY.test(key)) return `“${key}” is not a name a look can use.`;
+      if (
+        typeof value !== 'string' ||
+        value.length > PLUGIN_LIMITS.lookValue ||
+        /[;{}<>\\]|url\(|expression|@/i.test(value)
+      ) {
+        return `The value of “${key}” is not one a look can use.`;
+      }
+    }
   }
   return null;
 }

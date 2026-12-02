@@ -38,6 +38,14 @@ declare namespace Bezier {
     bytes: Uint8Array;
   }
 
+  /** One entry of a menu Bezier draws for the plugin (`ui.menu`). */
+  interface MenuItem {
+    id: string;
+    label: string;
+    /** Shown grey; it cannot be chosen now. */
+    disabled?: boolean;
+  }
+
   interface Api {
     /** Plugin API version of this window. */
     readonly api: 1;
@@ -64,9 +72,27 @@ declare namespace Bezier {
       add(title: string, run: () => void | Promise<void>): Promise<null>;
     };
     readonly panel: {
-      /** Shows the plugin's panel beside the model; draw into `document.body`. Needs `ui:panel`. */
+      /**
+       * Shows the plugin's panel beside the model; draw into `document.body`. The frame already has
+       * Bezier's tokens and its parts as `bz-*` classes (`docs/design-system.md`), which follow the
+       * person's look, density and text size. Needs `ui:panel`.
+       */
       show(title?: string): Promise<null>;
       hide(): Promise<null>;
+    };
+    readonly ui: {
+      /**
+       * Opens a menu drawn by Bezier, so it looks like every other menu and is not cut off by the
+       * frame: up to 30 items. `at` is a point in the frame, a pointer event, or the box of the
+       * element that opened it (the menu opens under it); without it, under the panel's head.
+       * Resolves with the chosen id, or null when it was closed. Needs `ui:panel`.
+       */
+      menu(
+        items: MenuItem[],
+        at?: { x: number; y: number } | { clientX: number; clientY: number } | DOMRect | null,
+      ): Promise<string | null>;
+      /** The token values in effect now, by name without the dashes (`accent`). Always allowed. */
+      tokens(): Promise<Record<string, string>>;
     };
     readonly files: {
       /** Offers a file to save; the user confirms. Resolves true if saved. Needs `files:export`. */

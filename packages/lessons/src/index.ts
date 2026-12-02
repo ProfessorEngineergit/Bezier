@@ -31,7 +31,10 @@ export { findArticles } from '../community/docs/format/search.js';
 export type { DocsHost } from '../community/docs/ui/context.js';
 export { WikiRoot } from '../community/docs/ui/WikiRoot.js';
 export { useWiki, type Wiki } from '../community/docs/ui/wiki-state.js';
-export { listInstalled as listInstalledPlugins } from '../community/plugins/client/installed.js';
+export {
+  type InstalledPlugin,
+  listInstalled as listInstalledPlugins,
+} from '../community/plugins/client/installed.js';
 export {
   isPluginManifest,
   manifestProblem,
@@ -41,6 +44,7 @@ export { DEVELOPMENT, PluginRuntime } from '../community/plugins/runtime/bridge.
 export type {
   PluginHost,
   PluginIdentity,
+  PluginMenuItem,
   PluginPanel,
 } from '../community/plugins/runtime/contract.js';
 export {
