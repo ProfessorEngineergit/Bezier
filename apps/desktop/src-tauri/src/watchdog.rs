@@ -15,15 +15,29 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 /// Silence before asking: where attention leaves a task (Nielsen's response-time limits), the same
 /// as for a stuck step in the geometry engine (`slow-work.ts`).
 const SILENT: Duration = Duration::from_secs(10);
+/// A tick of the watch that took this long means the watch itself was not running: the machine
+/// slept, or the system held the whole app back. The page could not speak meanwhile either, so
+/// that time says nothing about it.
+const PAUSED: Duration = Duration::from_secs(3);
 
-/// When the page last said it was alive; none until it first does, and again after a reload.
+/// When the page last said it was alive (none until it first does, and again after a reload), and
+/// whether it last said it is hidden.
 #[derive(Default)]
-pub struct Heartbeat(Mutex<Option<Instant>>);
+pub struct Heartbeat(Mutex<Beat>);
 
+#[derive(Default)]
+pub struct Beat {
+    last: Option<Instant>,
+    hidden: bool,
+}
+
+/// A hidden page (a locked screen, another Space, a covered window) has its timers held back by
+/// the system and cannot keep time, so it says so and is not waited on until it speaks again.
 #[tauri::command]
-pub fn page_alive(beat: tauri::State<'_, Heartbeat>) {
-    if let Ok(mut last) = beat.0.lock() {
-        *last = Some(Instant::now());
+pub fn page_alive(beat: tauri::State<'_, Heartbeat>, hidden: Option<bool>) {
+    if let Ok(mut now) = beat.0.lock() {
+        now.last = Some(Instant::now());
+        now.hidden = hidden.unwrap_or(false);
     }
 }
 
@@ -47,8 +61,15 @@ pub fn watch(window: WebviewWindow) {
         let mut in_front_since: Option<Instant> = None;
         let mut limit = SILENT;
         let mut answered: Option<Instant> = None;
+        let mut tick = Instant::now();
         loop {
             std::thread::sleep(Duration::from_secs(1));
+            let woke = Instant::now();
+            let paused = woke.saturating_duration_since(tick) >= PAUSED;
+            tick = woke;
+            if paused {
+                in_front_since = None;
+            }
             let in_front = window.is_visible().unwrap_or(false)
                 && !window.is_minimized().unwrap_or(true)
                 && window.is_focused().unwrap_or(false);
@@ -57,16 +78,17 @@ pub fn watch(window: WebviewWindow) {
                 in_front_since = None;
                 continue;
             }
-            let since = *in_front_since.get_or_insert(now);
-            let Some(last) = window
-                .state::<Heartbeat>()
-                .0
-                .lock()
-                .ok()
-                .and_then(|beat| *beat)
-            else {
+            let Some(last) = window.state::<Heartbeat>().0.lock().ok().and_then(|beat| {
+                if beat.hidden {
+                    None
+                } else {
+                    beat.last
+                }
+            }) else {
+                in_front_since = None;
                 continue;
             };
+            let since = *in_front_since.get_or_insert(now);
             // The page spoke since the last answer: the next silence is judged afresh.
             if answered.is_some_and(|at| last > at) {
                 limit = SILENT;
@@ -90,7 +112,7 @@ pub fn watch(window: WebviewWindow) {
                 .blocking_show();
             if reload {
                 if let Ok(mut beat) = window.state::<Heartbeat>().0.lock() {
-                    *beat = None;
+                    *beat = Beat::default();
                 }
                 if let Ok(mut url) = window.url() {
                     url.set_fragment(Some("recovered"));

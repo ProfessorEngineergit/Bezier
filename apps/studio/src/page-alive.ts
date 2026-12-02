@@ -8,7 +8,10 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 
 export function sayAlive(): void {
   if (!isTauri()) return;
-  window.setInterval(() => {
-    invoke('page_alive').catch(() => undefined);
-  }, 1000);
+  // A hidden page's timers are held back by the system (a locked screen, another Space), so it
+  // says it is hidden rather than fall silent, and speaks at once when it is shown again.
+  const say = () =>
+    invoke('page_alive', { hidden: document.visibilityState === 'hidden' }).catch(() => undefined);
+  window.setInterval(say, 1000);
+  document.addEventListener('visibilitychange', say);
 }
