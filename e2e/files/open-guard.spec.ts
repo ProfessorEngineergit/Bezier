@@ -32,7 +32,7 @@ test('a project whose last open did not finish opens without its last step', asy
   await expectSaid(page, 'This project is open without its last step');
   // Left out, not deleted: the round is still in the list.
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(3);
+  await expect(page.locator('.history-step')).toHaveCount(3);
   // Finished this time: the next open is a normal one.
   expect(await page.evaluate(() => localStorage.getItem('bezier.opening'))).toBeNull();
 });

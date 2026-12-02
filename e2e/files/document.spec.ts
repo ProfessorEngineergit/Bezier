@@ -69,7 +69,7 @@ test('reopens the document after a reload', async ({ page }) => {
 
   // Local-first: the work survives without any server involvement.
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('keeps a fillet on the edge that was picked when an earlier feature changes', async ({
@@ -85,21 +85,21 @@ test('keeps a fillet on the edge that was picked when an earlier feature changes
 
   await railButton(page, 'Chamfer/Fillet').click();
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(3);
+  await expect(page.locator('.history-step')).toHaveCount(3);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   // Nothing may be marked broken.
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 
   // Change the extrusion the fillet sits on.
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   await page.locator('.property-panel__number').first().fill('25');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   // The fillet is still there, healthy, on the picked edge.
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('says which reference was lost rather than rounding something else', async ({ page }) => {
@@ -112,9 +112,9 @@ test('says which reference was lost rather than rounding something else', async 
 
   await railButton(page, 'Chamfer/Fillet').click();
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(3);
+  await expect(page.locator('.history-step')).toHaveCount(3);
 
-  await page.locator('.items-row', { hasText: 'Fillet' }).click();
+  await page.locator('.history-step', { hasText: 'Fillet' }).click();
 
   // The reference is shown in words, with the canonical name as its title. It is stored as text;
   // rendering it as an object would show an empty row.
@@ -128,12 +128,12 @@ test('says which reference was lost rather than rounding something else', async 
   await page.locator('.property-panel__row--refs button').first().click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
-  const fillet = page.locator('.items-row', { hasText: 'Fillet' });
+  const fillet = page.locator('.history-step', { hasText: 'Fillet' });
   await expect(fillet).toHaveAttribute('data-state', /failed|dangling/);
-  await expect(fillet.locator('.items-row__problem')).not.toBeEmpty();
+  await expect(fillet.locator('.history-step__problem')).not.toBeEmpty();
 
   // The rest of the model survives: one bad feature must not cost the document (ADR 0009).
-  await expect(page.locator('.items-row', { hasText: 'Extrude' })).toHaveAttribute(
+  await expect(page.locator('.history-step', { hasText: 'Extrude' })).toHaveAttribute(
     'data-state',
     'ok',
   );

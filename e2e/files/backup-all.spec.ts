@@ -52,7 +52,7 @@ test('a project with a hole and its screw opens from a backup and still builds',
   await sheet.locator('.parts-sizes label', { hasText: /^M5$/ }).click();
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row', { hasText: 'Hole' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Hole' })).toBeVisible();
   await page.getByRole('button', { name: 'Projects' }).click();
   const cards = page.locator('.library [data-doc-id]');
   await expect(cards.first()).toBeVisible();
@@ -88,6 +88,6 @@ test('a project with a hole and its screw opens from a backup and still builds',
   await expect(page.locator('canvas.viewport')).toBeVisible();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Hole' })).toBeVisible();
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Hole' })).toBeVisible();
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });

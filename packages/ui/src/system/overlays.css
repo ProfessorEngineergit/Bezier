@@ -303,9 +303,18 @@
 }
 
 /* What a dragged row would land on. */
-[data-drop-target][data-drop] {
+[data-drop-target][data-drop=""] {
   border-radius: var(--grid-band-radius);
   box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+
+/* Reordering: a line in the gap above or below the row, where it will go. */
+[data-drop-target][data-drop="above"] {
+  box-shadow: 0 calc(-1 * var(--grid-row-gap) / 2 - 1px) 0 0 var(--focus-ring);
+}
+
+[data-drop-target][data-drop="below"] {
+  box-shadow: 0 calc(var(--grid-row-gap) / 2 + 1px) 0 0 var(--focus-ring);
 }
 
 :root[data-row-dragging] body {

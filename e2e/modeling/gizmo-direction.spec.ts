@@ -75,10 +75,10 @@ test('a side pull commits its own feature and updates independently of sketch ex
   await input.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await page
-    .locator('.items-row')
+    .locator('.history-step')
     .filter({ hasText: /^Extrude$/ })
     .click();
   await expect(page.locator('.inspector').getByLabel('Distance')).toHaveValue('15');
@@ -133,8 +133,8 @@ test('a face pull has the result menu, and it and the sign of the distance say t
   await expect(input).toHaveValue('5');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a face pull is drawn live from its own part, and kept once on release', async ({ page }) => {
@@ -158,10 +158,10 @@ test('a face pull is drawn live from its own part, and kept once on release', as
   const preview = page.locator('canvas.viewport[data-part-preview]');
   await expect(preview).toHaveCount(1);
   expect(Number(await preview.getAttribute('data-part-preview'))).toBeGreaterThan(0);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
   await page.mouse.up();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Extrude face']);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   // The rebuilt model replaces the preview.
   await expect(preview).toHaveCount(0);
@@ -182,6 +182,6 @@ test('a face accepts direct typing while selection keeps Delete and deselect sho
   await page.keyboard.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
-  await expect(page.locator('.items-row', { hasText: 'Extrude face' })).toBeVisible();
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Extrude face' })).toBeVisible();
 });

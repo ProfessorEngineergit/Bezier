@@ -36,7 +36,7 @@ async function twoBodies(page: Page) {
 
 test('a duplicate is a body of its own, beside the original', async ({ page }) => {
   await twoBodies(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Duplicate']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Duplicate']);
   await expect(page.locator('.items-section')).toHaveText(['Bodies', 'History']);
   expect(await pickAt(page, TOP)).not.toBeNull();
 });
@@ -57,7 +57,7 @@ test('a body is removed as a step in the history', async ({ page }) => {
   await twoBodies(page);
   await page.getByRole('button', { name: 'Remove Body 2' }).click();
   await expect(page.locator('.body-row')).toHaveText(['Body 1']);
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Duplicate',
@@ -98,7 +98,7 @@ test('Split cuts a picked body in two, with its plane in the panel', async ({ pa
   await openItems(page);
   await page.locator('.body-row', { hasText: 'Body 1' }).click();
   await page.keyboard.press('k');
-  await expect(page.locator('.items-row', { hasText: 'Split' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Split' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
   await expect(page.locator('.inspector .move-gizmo__heading strong')).toHaveText('Split');
   await expect(page.locator('.inspector').getByLabel('Offset')).toHaveValue('7.5');
@@ -109,7 +109,7 @@ test('combine says what to pick when fewer than two bodies are picked', async ({
   await page.locator('.body-row', { hasText: 'Body 1' }).click();
   await page.keyboard.press('ControlOrMeta+u');
   await expect(page.getByText('Select two bodies')).toBeVisible();
-  await expect(page.locator('.items-row', { hasText: 'Combine' })).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Combine' })).toHaveCount(0);
 });
 
 test('moving with several bodies and nothing picked asks which', async ({ page }) => {
@@ -127,7 +127,7 @@ test('Split along a picked face takes a lid off the part', async ({ page }) => {
   await shiftPickAt(page, { x: 20, y: 10, z: 15 });
   await page.keyboard.press('k');
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Split' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Split' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
   await expect(page.locator('.inspector').getByLabel('Offset')).toHaveValue('-1');
 });
@@ -144,12 +144,12 @@ test('Mirror and Pattern add copies of the picked part', async ({ page }) => {
     await expect(page.locator('html[data-busy]')).toHaveCount(0);
   };
   await transform('Mirror');
-  await expect(page.locator('.items-row', { hasText: 'Mirror' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Mirror' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
 
   await page.locator('.body-row', { hasText: 'Body 1' }).click();
   await transform('Pattern');
-  await expect(page.locator('.items-row', { hasText: 'Pattern' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Pattern' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(4);
   await page.locator('.inspector').getByLabel('Count').fill('5');
   await expect(page.locator('.body-row')).toHaveCount(6);
@@ -180,7 +180,7 @@ test('Align sets one body on another, face to face (audit F-066)', async ({ page
   if (!(await align.isVisible())) await railButton(page, 'Transform').click();
   await align.click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row', { hasText: 'Align' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Align' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await click(TOP);
@@ -222,7 +222,7 @@ test('the history rolls back to a step and forward again, and refuses an impossi
   page,
 }) => {
   await twoBodies(page);
-  const row = (name: string) => page.locator('.items-row', { hasText: name });
+  const row = (name: string) => page.locator('.history-step', { hasText: name });
   await row('Extrude').click({ button: 'right' });
   const menu = page.getByRole('menu', { name: 'Extrude in the history' });
   await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeEnabled();
@@ -230,7 +230,7 @@ test('the history rolls back to a step and forward again, and refuses an impossi
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await expect(page.locator('.history-marker')).toContainText('1 later step paused');
   await expect(page.locator('.body-row')).toHaveCount(1);
-  await expect(page.locator('.items-entry[data-paused]')).toHaveText(['DuplicatePaused']);
+  await expect(page.locator('.history-step[data-paused]')).toHaveText(['DuplicatePaused']);
   await page.locator('.history-marker').getByRole('button', { name: 'Roll forward' }).click();
   await expect(page.locator('.history-marker')).toHaveCount(0);
   await expect(page.locator('.body-row')).toHaveCount(2);
@@ -238,7 +238,7 @@ test('the history rolls back to a step and forward again, and refuses an impossi
   await row('Extrude').focus();
   await page.keyboard.press('Alt+ArrowUp');
   await expect(page.getByText('Extrude is built on Sketch 1')).toBeVisible();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Duplicate']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Duplicate']);
 });
 
 test('a joint turns or slides one part on another, and the bill of materials counts equal parts (audit F-054)', async ({
@@ -264,7 +264,7 @@ test('a joint turns or slides one part on another, and the bill of materials cou
   if (!(await joint.isVisible())) await railButton(page, 'Transform').click();
   await joint.click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row', { hasText: 'Joint' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Joint' })).toBeVisible();
   const inspector = page.locator('.inspector');
   // A revolute joint offers an angle and its limits, not a distance.
   await expect(inspector.getByLabel('Angle', { exact: true })).toBeVisible();
@@ -272,7 +272,7 @@ test('a joint turns or slides one part on another, and the bill of materials cou
   await inspector.getByLabel('Angle', { exact: true }).fill('90');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await expect(
-    page.locator('.items-row', { hasText: 'Joint' }).locator('.items-row__problem'),
+    page.locator('.history-step', { hasText: 'Joint' }).locator('.history-step__problem'),
   ).toHaveCount(0);
   await inspector.getByLabel('Kind').selectOption('slider');
   await expect(inspector.getByLabel('Distance', { exact: true })).toBeVisible();

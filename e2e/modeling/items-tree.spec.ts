@@ -33,7 +33,7 @@ test('lists bodies and sketches, with no history and no reference readout', asyn
   const tree = page.getByRole('tree', { name: 'Items' });
   await expect(tree.locator('.tree-row[data-kind="body"]')).toHaveText(['Body 1']);
   await expect(tree.locator('.tree-row[data-kind="sketch"]')).toHaveCount(1);
-  await expect(page.locator('.items-row')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(0);
   // The filter sits in the search field and names what it shows.
   await expect(page.getByRole('button', { name: 'Show: All items' })).toBeVisible();
 

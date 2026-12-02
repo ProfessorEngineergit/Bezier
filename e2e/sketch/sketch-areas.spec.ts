@@ -83,17 +83,17 @@ test('a second sketch drawn before extruding the first leaves both extrudable', 
   await finish(page);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Sketch 2']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Sketch 2']);
 
   await extrudeAt(page, 0.35, 0.5, '10');
   await extrudeAt(page, 0.65, 0.5, '10');
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Sketch 2',
     'Extrude',
     'Extrude',
   ]);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await expect(page.locator('.body-row')).toHaveCount(2);
 });
 
@@ -106,10 +106,10 @@ test('two shapes in one sketch are two areas, each extruded on its own', async (
 
   await extrudeAt(page, 0.65, 0.5, '8');
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
   // The other area is still available in the same sketch.
   await extrudeAt(page, 0.35, 0.5, '8');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Extrude']);
   await expect(page.locator('.body-row')).toHaveCount(2);
 });
 
@@ -123,12 +123,12 @@ test('a shape inside another is a hole in it', async ({ page }) => {
   // The ring between the two, clicked near the outer edge.
   await extrudeAt(page, 0.35, 0.35, '5');
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   // Exposed in the panel's data, not shown: the bar only has room for fields.
   await expect(
     page.locator('.inspector').getByText('One area, picked in the viewport'),
   ).toHaveCount(1);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a part drawn into another asks whether to join, cut, or keep it apart', async ({ page }) => {
@@ -154,9 +154,9 @@ test('a part drawn into another asks whether to join, cut, or keep it apart', as
   await expect(prompt).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Join' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Join' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(1);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('two parts from one extrude, both drawn into another, all join it', async ({ page }) => {
@@ -188,7 +188,7 @@ test('two parts from one extrude, both drawn into another, all join it', async (
   await expect(prompt).toHaveCount(0);
   await openItems(page);
   await expect(page.locator('.body-row')).toHaveCount(1);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('keeping a part apart leaves two bodies and asks nothing more', async ({ page }) => {
@@ -263,13 +263,13 @@ test('a sketch drawn on a face of a part adds to that part', async ({ page }) =>
   await extrudeAt(page, 0.5, 0.5, '5');
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Sketch 2',
     'Extrude',
   ]);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   // Joined to the part it stands on: still one body.
   await expect(page.locator('.body-row')).toHaveCount(1);
 });
@@ -280,12 +280,13 @@ test('a sketch can be reopened from the Items list and edited in place', async (
   await rectangle(page, { x0: 0.3, y0: 0.42, x1: 0.4, y1: 0.58 });
   await finish(page);
   await openItems(page);
-  await page.getByRole('button', { name: 'Edit Sketch' }).click();
+  // A sketch opens on a double-click, as on the model (audit S12); its menu has Edit sketch too.
+  await page.locator('.history-step', { hasText: 'Sketch 1' }).dblclick();
   await expect(railButton(page, 'Finish Sketch')).toBeVisible();
   await rectangle(page, { x0: 0.6, y0: 0.42, x1: 0.7, y1: 0.58 });
   await finish(page);
   // Still one sketch, now with two areas.
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
   await extrudeAt(page, 0.65, 0.5, '5');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });

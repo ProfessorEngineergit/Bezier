@@ -1,15 +1,35 @@
 /**
- * The history's steps as a list, oldest first: the same rows in the Items panel and in the History
- * sidebar. A step can be renamed, hidden, deleted, dragged to another place, and rolled back to.
+ * The history's steps as a list, oldest first, on the design system's rows: the same list in the
+ * History sidebar and, with the developer setting, in the Items panel. Every action of a step is in
+ * its menu (right-click or "…", from `history-actions.ts`); the eye sits on the row, and a sketch
+ * opens on a double-click. A step is dragged above or below another to move it, or moved with Alt and the arrows.
  */
 
 /// <reference lib="dom" />
 
 import type { FeatureId, FeatureRecord, FeatureStatus } from '@bezier/core';
-import { DeleteIcon, EyeIcon, EyeOffIcon, SketchIcon, stepIcon } from '@bezier/ui';
-import { Fragment, useState } from 'react';
+import { EyeIcon, EyeOffIcon, MoreIcon, stepIcon } from '@bezier/ui';
+import {
+  IconButton,
+  List,
+  type MenuGroup,
+  menuFor,
+  Row,
+  registerActions,
+  useMenu,
+  watchRowDrag,
+} from '@bezier/ui/system';
+import {
+  Fragment,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { HistoryMarker } from './HistoryMarker.js';
-import { HistoryMenu } from './HistoryMenu.js';
+import { type StepHandlers, type StepTarget, stepActions } from './history-actions.js';
+import './history.css';
 
 export interface HistoryStepsProps {
   features: readonly FeatureRecord[];
@@ -69,182 +89,170 @@ export function HistorySteps({
   onHover,
 }: HistoryStepsProps) {
   const [renaming, setRenaming] = useState<FeatureId | null>(null);
-  const [stepMenu, setStepMenu] = useState<{ id: FeatureId; x: number; y: number } | null>(null);
-  const [dragging, setDragging] = useState<FeatureId | null>(null);
-  const [dropAt, setDropAt] = useState<{ id: FeatureId; below: boolean } | null>(null);
+  const menu = useMenu('Step');
   const indexOf = (id: FeatureId) => features.findIndex((feature) => feature.id === id);
   const stops = head ?? rollback;
 
+  // The registry reads the handlers of the latest render.
+  const handlers = useRef<StepHandlers>({
+    edit: () => {},
+    rename: () => {},
+    setSuppressed: () => {},
+    remove: () => {},
+  });
+  handlers.current = {
+    edit: (id) => onEditSketch(id as FeatureId),
+    rename: (id) => setRenaming(id as FeatureId),
+    setSuppressed: (id, suppressed) => onToggleSuppressed(id as FeatureId, suppressed),
+    move: onMove === undefined ? undefined : (id, to) => onMove(id as FeatureId, to),
+    rollBack: onRollback,
+    remove: (id) => onDelete(id as FeatureId),
+  };
+  useEffect(
+    () =>
+      registerActions<StepTarget>('step', (step) =>
+        stepActions(step, {
+          edit: (id) => handlers.current.edit(id),
+          rename: (id) => handlers.current.rename(id),
+          setSuppressed: (id, on) => handlers.current.setSuppressed(id, on),
+          move: handlers.current.move && ((id, to) => handlers.current.move?.(id, to)),
+          rollBack: handlers.current.rollBack && ((at) => handlers.current.rollBack?.(at)),
+          remove: (id) => handlers.current.remove(id),
+        }),
+      ),
+    [],
+  );
+
+  const targetOf = (feature: FeatureRecord): StepTarget => ({
+    id: feature.id,
+    name: feature.name,
+    isSketch: feature.type === 'sketch',
+    suppressed: feature.suppressed === true,
+    index: indexOf(feature.id),
+    count: features.length,
+  });
+  const openMenu = (event: ReactMouseEvent, feature: FeatureRecord) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const groups: MenuGroup[] = menuFor('step', targetOf(feature));
+    menu.open(event, groups, `${feature.name} in the history`);
+  };
+
+  const onKey = (event: KeyboardEvent, feature: FeatureRecord, index: number) => {
+    if (event.altKey && onMove !== undefined) {
+      if (event.key === 'ArrowUp' && index > 0) onMove(feature.id, index - 1);
+      else if (event.key === 'ArrowDown' && index < features.length - 1)
+        onMove(feature.id, index + 1);
+      else return;
+    } else if (event.key === 'F2') setRenaming(feature.id);
+    else if (event.key === 'Enter') onSelect(feature.id);
+    else if (event.key === 'Backspace' || event.key === 'Delete') onDelete(feature.id);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  // Pressed and dragged above or below another step, it moves there.
+  const drag = (event: ReactMouseEvent & { nativeEvent: PointerEvent }, feature: FeatureRecord) => {
+    if (onMove === undefined || event.button !== 0 || renaming !== null) return;
+    if ((event.target as Element).closest('button') !== null) return;
+    watchRowDrag(event.nativeEvent, {
+      label: feature.name,
+      between: true,
+      accepts: (target) => target.startsWith('step:') && target !== `step:${feature.id}`,
+      onDrop: (target, edge) => {
+        // The index is counted with the dragged step taken out of the list.
+        const from = indexOf(feature.id);
+        const onto = indexOf(target.slice('step:'.length) as FeatureId);
+        if (from < 0 || onto < 0) return;
+        const to = onto + (edge === 'below' ? 1 : 0);
+        onMove(feature.id, to > from ? to - 1 : to);
+      },
+    });
+  };
+
   return (
     <>
-      <ul className="items-list">
+      <List className="history-steps" label="History steps">
         {(shown ?? features).map((feature) => {
           const status = statuses.get(feature.id);
           const index = indexOf(feature.id);
           // Below the marker a step is paused, not suppressed: rolling forward builds it.
           const paused = stops !== null && index >= stops;
-          // `suppressed` here only means paused; a playhead over the list says that by itself.
+          // A playhead over the list says "paused" by itself.
           const problem = paused ? (head === undefined ? 'Paused' : null) : problemOf(status);
+          const hidden = feature.suppressed === true;
           return (
             <Fragment key={feature.id}>
               {head === undefined && rollback === index && onRollback !== undefined && (
                 <HistoryMarker onResume={() => onRollback(null)} paused={features.length - index} />
               )}
-              <li>
-                {renaming === feature.id ? (
-                  <input
-                    aria-label={`Rename ${feature.name}`}
-                    className="items-row items-row--input"
-                    defaultValue={feature.name}
-                    onBlur={(event) => {
-                      const next = event.target.value.trim();
-                      setRenaming(null);
-                      if (next !== '' && next !== feature.name) onRename(feature.id, next);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') event.currentTarget.blur();
-                      // Restore the old name before blurring, or the commit on blur saves the
-                      // abandoned edit.
-                      if (event.key === 'Escape') {
-                        event.currentTarget.value = feature.name;
-                        event.currentTarget.blur();
-                      }
-                    }}
-                    // biome-ignore lint/a11y/noAutofocus: the field only exists once asked for
-                    autoFocus
-                    type="text"
-                  />
-                ) : (
-                  // biome-ignore lint/a11y/noStaticElementInteractions: a drop target for dragging steps; the keyboard has Alt+arrows and the row's menu
-                  <div
-                    className="items-entry"
-                    data-drop={
-                      dropAt?.id === feature.id ? (dropAt.below ? 'below' : 'above') : undefined
-                    }
-                    data-hidden={feature.suppressed === true ? '' : undefined}
-                    data-paused={paused ? '' : undefined}
-                    draggable={onMove !== undefined}
-                    onPointerEnter={() => onHover?.(feature.id)}
-                    onPointerLeave={() => onHover?.(null)}
-                    onDragEnd={() => {
-                      setDragging(null);
-                      setDropAt(null);
-                    }}
-                    onDragOver={(event) => {
-                      if (dragging === null || dragging === feature.id) return;
-                      event.preventDefault();
-                      const box = event.currentTarget.getBoundingClientRect();
-                      setDropAt({
-                        id: feature.id,
-                        below: event.clientY > box.y + box.height / 2,
-                      });
-                    }}
-                    onDragStart={(event) => {
-                      setDragging(feature.id);
-                      event.dataTransfer.effectAllowed = 'move';
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (dragging !== null && dropAt !== null && onMove !== undefined) {
-                        // Index computed with the dragged step removed from the list.
-                        const from = indexOf(dragging);
-                        const target = indexOf(dropAt.id) + (dropAt.below ? 1 : 0);
-                        onMove(dragging, target > from ? target - 1 : target);
-                      }
-                      setDragging(null);
-                      setDropAt(null);
-                    }}
+              <Row
+                actions={
+                  <IconButton
+                    label={`More for ${feature.name}`}
+                    onClick={(event) => openMenu(event, feature)}
                   >
-                    <button
-                      aria-current={feature.id === selectedId}
-                      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                      className="items-row"
-                      data-state={status?.state ?? 'ok'}
-                      onClick={() => onSelect(feature.id)}
-                      onContextMenu={(event) => {
-                        if (onMove === undefined && onRollback === undefined) return;
-                        event.preventDefault();
-                        setStepMenu({ id: feature.id, x: event.clientX, y: event.clientY });
-                      }}
-                      // Keyboard reordering, alongside dragging.
-                      onKeyDown={(event) => {
-                        if (!event.altKey || onMove === undefined) return;
-                        if (event.key === 'ArrowUp' && index > 0) onMove(feature.id, index - 1);
-                        else if (event.key === 'ArrowDown' && index < features.length - 1)
-                          onMove(feature.id, index + 1);
-                        else return;
-                        event.preventDefault();
-                      }}
-                      // Rename in place, like the project name in the title bar.
-                      onDoubleClick={() => setRenaming(feature.id)}
-                      type="button"
-                    >
-                      <span aria-hidden="true" className="items-row__icon">
-                        {stepIcon(feature.type)}
-                      </span>
-                      <span className="items-row__text">
-                        <span className="items-row__name">{feature.name}</span>
-                        {/* A broken step is marked here; Nib says why (`use-run.ts`), and hovering repeats it. */}
-                        {problem !== null && (
-                          <span
-                            className="items-row__problem"
-                            role="status"
-                            {...(status !== undefined && 'message' in status
-                              ? { title: status.message }
-                              : {})}
-                          >
-                            {problem}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                    <span className="items-row__actions">
-                      {feature.type === 'sketch' && (
-                        <button
-                          aria-label={`Edit ${feature.name}`}
-                          onClick={() => onEditSketch(feature.id)}
-                          title="Edit sketch"
-                          type="button"
-                        >
-                          <SketchIcon />
-                        </button>
-                      )}
-                      <button
-                        aria-label={`${feature.suppressed === true ? 'Show' : 'Hide'} ${feature.name}`}
-                        onClick={() => onToggleSuppressed(feature.id, feature.suppressed !== true)}
-                        title={feature.suppressed === true ? 'Show' : 'Hide'}
-                        type="button"
+                    <MoreIcon />
+                  </IconButton>
+                }
+                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown F2"
+                className="history-step"
+                data-drop-target={onMove === undefined ? undefined : `step:${feature.id}`}
+                data-paused={paused ? '' : undefined}
+                data-state={status?.state ?? 'ok'}
+                dim={paused || hidden}
+                end={
+                  // The eye stays when the step is off, so an off step always says so.
+                  <IconButton
+                    className="history-step__eye"
+                    data-off={hidden ? '' : undefined}
+                    label={`${hidden ? 'Show' : 'Hide'} ${feature.name}`}
+                    onClick={() => onToggleSuppressed(feature.id, !hidden)}
+                  >
+                    {hidden ? <EyeOffIcon /> : <EyeIcon />}
+                  </IconButton>
+                }
+                icon={stepIcon(feature.type)}
+                name={
+                  <>
+                    {feature.name}
+                    {/* A broken step is marked here; Nib says why (`use-run.ts`), the tip repeats it. */}
+                    {problem !== null && (
+                      <span
+                        className="history-step__problem"
+                        data-tip={
+                          status !== undefined && 'message' in status ? status.message : undefined
+                        }
+                        role="status"
                       >
-                        {feature.suppressed === true ? <EyeOffIcon /> : <EyeIcon />}
-                      </button>
-                      <button
-                        aria-label={`Delete ${feature.name}`}
-                        onClick={() => onDelete(feature.id)}
-                        title="Delete"
-                        type="button"
-                      >
-                        <DeleteIcon />
-                      </button>
-                    </span>
-                  </div>
-                )}
-              </li>
+                        {problem}
+                      </span>
+                    )}
+                  </>
+                }
+                onClick={() => onSelect(feature.id)}
+                onContextMenu={(event) => openMenu(event, feature)}
+                onDoubleClick={() =>
+                  feature.type === 'sketch' ? onEditSketch(feature.id) : setRenaming(feature.id)
+                }
+                onKeyDown={(event) => onKey(event, feature, index)}
+                onPointerDown={(event) => drag(event, feature)}
+                onPointerEnter={() => onHover?.(feature.id)}
+                onPointerLeave={() => onHover?.(null)}
+                onRename={(name) => {
+                  setRenaming(null);
+                  if (name !== null && name !== feature.name) onRename(feature.id, name);
+                }}
+                renameValue={feature.name}
+                renaming={renaming === feature.id}
+                selected={feature.id === selectedId}
+              />
             </Fragment>
           );
         })}
-      </ul>
-      {stepMenu !== null && (
-        <HistoryMenu
-          at={stepMenu}
-          canDown={onMove !== undefined && indexOf(stepMenu.id) < features.length - 1}
-          canUp={onMove !== undefined && indexOf(stepMenu.id) > 0}
-          name={features[indexOf(stepMenu.id)]?.name ?? 'Step'}
-          onClose={() => setStepMenu(null)}
-          onDown={() => onMove?.(stepMenu.id, indexOf(stepMenu.id) + 1)}
-          onRollBack={() => onRollback?.(indexOf(stepMenu.id) + 1)}
-          onUp={() => onMove?.(stepMenu.id, indexOf(stepMenu.id) - 1)}
-        />
-      )}
+      </List>
+      {menu.element}
     </>
   );
 }

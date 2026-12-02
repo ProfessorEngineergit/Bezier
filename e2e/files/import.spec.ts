@@ -23,9 +23,9 @@ test('a STEP file comes in as a body of its own', async ({ page }) => {
     buffer: BOX_STEP,
   });
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Import bracket']);
+  await expect(page.locator('.history-step')).toHaveText(['Import bracket']);
   await expect(page.locator('.body-row')).toHaveText(['Body 1']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a STEP file read once is kept, so opening it again does not parse it again', async ({
@@ -79,9 +79,9 @@ test('an STL mesh comes in as a reference, not as a body', async ({ page }) => {
   await openApp(page);
   await importFile(page, 'scan.stl', TRIANGLE_STL);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['scan']);
+  await expect(page.locator('.history-step')).toHaveText(['scan']);
   await expect(page.locator('.body-row')).toHaveCount(0);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await expectSaid(page, 'As a reference mesh to model against');
 });
 
@@ -89,10 +89,10 @@ test('an OBJ mesh comes in too, and an empty mesh is refused with the reason', a
   await openApp(page);
   await importFile(page, 'quad.obj', 'v 0 0 0\nv 10 0 0\nv 10 10 0\nv 0 10 0\nf 1 2 3 4\n');
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['quad']);
+  await expect(page.locator('.history-step')).toHaveText(['quad']);
   await importFile(page, 'empty.stl', 'solid part\nendsolid part\n');
   await expectSaid(page, 'This file holds no triangles.');
-  await expect(page.locator('.items-row')).toHaveCount(1);
+  await expect(page.locator('.history-step')).toHaveCount(1);
 });
 
 const SQUARE_DXF = [
@@ -147,19 +147,19 @@ test('a DXF drawing comes in as a sketch that extrudes', async ({ page }) => {
   await openApp(page);
   await importFile(page, 'plate.dxf', SQUARE_DXF);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['plate']);
+  await expect(page.locator('.history-step')).toHaveText(['plate']);
   if (!(await railButton(page, 'Extrude').isVisible())) await railButton(page, 'Tools').click();
   await railButton(page, 'Extrude').click();
   await commitExtrude(page);
-  await expect(page.locator('.items-row')).toHaveText(['plate', 'Extrude']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['plate', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('an SVG drawing comes in, and a selected sketch goes out as DXF and SVG', async ({ page }) => {
   await openApp(page);
   await importFile(page, 'logo.svg', '<svg><rect x="0" y="0" width="40" height="20"/></svg>');
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'logo' }).click();
+  await page.locator('.history-step', { hasText: 'logo' }).click();
   for (const [label, needle] of [
     ['DXF', 'LINE'],
     ['SVG', '<line'],
@@ -192,7 +192,7 @@ test('a file handed over by the desktop shell is imported like a picked one', as
     shell.__bezierImport?.('bracket.dxf', 'import-0');
   }, SQUARE_DXF);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['bracket']);
+  await expect(page.locator('.history-step')).toHaveText(['bracket']);
 });
 
 test('the Mac app leaves room for the window buttons in the editor too', async ({ page }) => {
@@ -313,11 +313,11 @@ test('a STEP file of loose flat faces comes in as sketches to build from (audit 
     ),
   });
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['sections 1', 'sections 2']);
+  await expect(page.locator('.history-step')).toHaveText(['sections 1', 'sections 2']);
   await expect(page.getByText('holds no solid')).toHaveCount(0);
   // The two sections loft into a solid.
   await railButton(page, 'Tools').click();
   await railButton(page, 'Loft').click();
-  await expect(page.locator('.items-row', { hasText: 'Loft' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Loft' })).toBeVisible();
   await expect(page.locator('.body-row')).toHaveCount(1);
 });

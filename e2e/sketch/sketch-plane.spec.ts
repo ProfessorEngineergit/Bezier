@@ -44,9 +44,9 @@ test('a sketch tilted to 45° while drawing keeps the tilt and builds from it', 
   await commitExtrude(page, '5');
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
-  await page.locator('.items-row', { hasText: 'Sketch 1' }).click();
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
+  await page.locator('.history-step', { hasText: 'Sketch 1' }).click();
   await expect(page.locator('.inspector').getByLabel('Tilt')).toHaveValue('45');
 });
 

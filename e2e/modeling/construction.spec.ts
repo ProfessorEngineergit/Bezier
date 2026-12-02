@@ -50,7 +50,7 @@ test('a closed chain of centerlines encloses no area to extrude', async ({ page 
   await finish(page);
   await extrudeRail(page);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 });
 
 test('a side switched to construction opens the rectangle it was part of', async ({ page }) => {
@@ -67,7 +67,7 @@ test('a side switched to construction opens the rectangle it was part of', async
   await finish(page);
   await extrudeRail(page);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 });
 
 test('Project brings the edges of the face into the sketch on it', async ({ page }) => {
@@ -103,13 +103,13 @@ test('Project brings the edges of the face into the sketch on it', async ({ page
   await signed.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Sketch 2',
     'Extrude',
   ]);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a sketch can stand off its plane, and its part moves with it', async ({ page }) => {
@@ -123,11 +123,11 @@ test('a sketch can stand off its plane, and its part moves with it', async ({ pa
   await finish(page);
   await extrudeRail(page);
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Sketch' }).click();
+  await page.locator('.history-step', { hasText: 'Sketch' }).click();
   const offset = page.locator('.inspector').getByLabel('Offset');
   await expect(offset).toHaveValue('0');
   await offset.fill('20');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await expect(page.locator('.body-row')).toHaveCount(1);
 });

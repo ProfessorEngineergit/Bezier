@@ -21,7 +21,7 @@ test('pressing E extrudes, the same as the rail command', async ({ page }) => {
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('R picks up the rectangle tool rather than building anything', async ({ page }) => {
@@ -32,7 +32,7 @@ test('R picks up the rectangle tool rather than building anything', async ({ pag
   // Drawing tools need a plane first; the hint is shown over the canvas for a few seconds.
   await expectSaid(page, 'Choose a plane to sketch on first.');
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(0);
 });
 
 test('a shortcut key does nothing while a text field has focus', async ({ page }) => {
@@ -41,18 +41,18 @@ test('a shortcut key does nothing while a text field has focus', async ({ page }
   await page.keyboard.press('e');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(2);
+  await expect(page.locator('.history-step')).toHaveCount(2);
 
   // Focus the extrude's dimension field and type a value containing a shortcut letter. Nothing
   // must be built.
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   const field = page.locator('.inspector .property-panel__number').first();
   await field.focus();
   await page.keyboard.type('12e1');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   // Still one sketch and one extrude: the typing fired no tool.
-  await expect(page.locator('.items-row')).toHaveCount(2);
+  await expect(page.locator('.history-step')).toHaveCount(2);
 });
 
 test('a shortcut with a modifier is not confused for the bare key', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a shortcut with a modifier is not confused for the bare key', async ({ pag
   await page.keyboard.press('ControlOrMeta+e');
   await page.waitForTimeout(200);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(0);
 });
 
 test('Cmd+A selects the full body and Escape deselects it', async ({ page }) => {
@@ -99,5 +99,5 @@ test('Enter finishes the current sketch', async ({ page }) => {
   await expect(railButton(page, 'Sketch')).toBeVisible();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 });

@@ -39,7 +39,7 @@ test('draws a solid when a box is added', async ({ page }) => {
   await addBox(page);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
   // A viewport that renders black would pass every DOM assertion.
   const drawn = await page.locator('canvas.viewport').screenshot();
@@ -148,7 +148,7 @@ test('leaves the camera alone when a parameter changes', async ({ page }) => {
   expect(whileZoomed).not.toBeNull();
 
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   await page.locator('.property-panel__number').first().fill('18');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   // The corner lies under Items; close it so this tests a new viewport hit, not a stale selection.

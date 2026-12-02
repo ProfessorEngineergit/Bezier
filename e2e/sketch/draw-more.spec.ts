@@ -20,7 +20,7 @@ test('a rectangle from three points, at an angle, closes into an area', async ({
   await railButton(page, 'Finish Sketch').click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await at(0.52, 0.5);
   await expect(page.getByRole('spinbutton', { name: 'Extrude distance' })).toBeVisible();
 });
@@ -31,7 +31,7 @@ test('Copy and Paste make a second body', async ({ page }) => {
   await openItems(page);
   await page.keyboard.press('Escape');
   await page.keyboard.press('ControlOrMeta+v');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
   await page.locator('.body-row').first().click();
   await page.keyboard.press('ControlOrMeta+c');
   await expect(page.locator('.body-row')).toHaveCount(1);

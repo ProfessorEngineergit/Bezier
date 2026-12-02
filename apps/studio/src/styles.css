@@ -331,6 +331,8 @@ body {
  */
 .items-panel {
   position: absolute;
+  /* The stored width is the width seen, border included, as on every design-system panel. */
+  box-sizing: border-box;
   top: var(--edge);
   bottom: var(--floor);
   left: var(--rail-inset);

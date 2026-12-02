@@ -2,7 +2,8 @@
  * The history down the right side of the model, the counterpart of the Items panel on the left. The
  * steps run from the top down and the playhead stands where they stop being built: drag it, or use
  * the controls at the head of the panel, and the model follows. That is the session's rollback, so
- * nothing is written to the document. While it moves, the list keeps it in view.
+ * nothing is written to the document. While it moves, the list keeps it in view. The panel, its
+ * buttons and its rows are the design system's.
  */
 
 /// <reference lib="dom" />
@@ -17,6 +18,7 @@ import {
   ToEndIcon,
   ToStartIcon,
 } from '@bezier/ui';
+import { IconButton, Panel, ScrollArea } from '@bezier/ui/system';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -96,7 +98,7 @@ export function HistorySidebar({
   // it stands in, after every render, since a row's height changes with its note.
   useLayoutEffect(() => {
     const line = headRef.current;
-    const rows = body.current?.querySelectorAll('.items-entry');
+    const rows = body.current?.querySelectorAll('.history-step');
     if (line === null || rows === undefined || rows.length === 0) return;
     const top = line.parentElement?.getBoundingClientRect().top ?? 0;
     const before = rows[head - 1]?.getBoundingClientRect().bottom;
@@ -122,7 +124,7 @@ export function HistorySidebar({
   }, [head, dragged]);
 
   const gapUnder = (event: PointerEvent) => {
-    const rows = body.current?.querySelectorAll('.items-entry') ?? [];
+    const rows = body.current?.querySelectorAll('.history-step') ?? [];
     return gapAt(
       event.clientY,
       [...rows].map((row) => row.getBoundingClientRect()),
@@ -130,16 +132,9 @@ export function HistorySidebar({
   };
 
   const control = (label: string, icon: ReactNode, run: () => void, enabled: boolean) => (
-    <button
-      aria-label={label}
-      className="history-panel__control"
-      disabled={!enabled}
-      onClick={run}
-      title={label}
-      type="button"
-    >
+    <IconButton disabled={!enabled} label={label} onClick={run}>
       {icon}
-    </button>
+    </IconButton>
   );
 
   const onHeadKey = (event: KeyboardEvent) => {
@@ -150,31 +145,33 @@ export function HistorySidebar({
   };
 
   return (
-    <aside aria-label="History" className="history-panel" style={{ width: `${width}px` }}>
-      <header className="items-panel__head history-panel__head">
-        <h2>History</h2>
-        {count > 0 && (
-          <span className="history-panel__tail">
-            <button
-              aria-label="Timelapse"
-              aria-pressed={fast}
-              className="history-panel__timelapse"
+    <Panel
+      actions={
+        count > 0 && (
+          <>
+            <span className="history-panel__count">
+              {head} / {count}
+            </span>
+            <IconButton
+              data-tip="Timelapse: play it as if it were being made, tools and camera included"
+              label="Timelapse"
               onClick={() => {
                 stop();
                 setFast(!fast);
               }}
-              title="Timelapse: play it as if it were being made, tools and camera included"
-              type="button"
+              pressed={fast}
             >
               <TimelapseIcon />
-            </button>
-            <span className="history-panel__count">
-              {head} / {count}
-            </span>
-          </span>
-        )}
-      </header>
-
+            </IconButton>
+          </>
+        )
+      }
+      className="history-panel"
+      label="History"
+      role="complementary"
+      style={{ width: `${width}px` }}
+      title="History"
+    >
       {count > 0 && (
         <div aria-label="Playback" className="history-panel__transport" role="toolbar">
           {control('To the start', <ToStartIcon />, () => go(0), !locked && built > 0)}
@@ -197,14 +194,14 @@ export function HistorySidebar({
         </div>
       )}
 
-      <div className="items-panel__body history-panel__body" ref={body}>
-        {count === 0 ? (
-          <div className="items-panel__empty">
-            <p className="items-panel__emptyTitle">Nothing yet</p>
-            <p className="items-panel__emptyNote">Every step you make shows up here, in order</p>
-          </div>
-        ) : (
-          <div className="history-panel__list">
+      {count === 0 ? (
+        <div className="items-list__empty">
+          <p className="items-list__empty-title">Nothing yet</p>
+          <p className="items-list__empty-note">Every step you make shows up here, in order</p>
+        </div>
+      ) : (
+        <ScrollArea className="history-panel__body">
+          <div className="history-panel__list" ref={body}>
             <HistorySteps
               {...steps}
               head={head}
@@ -246,8 +243,8 @@ export function HistorySidebar({
               tabIndex={0}
             />
           </div>
-        )}
-      </div>
+        </ScrollArea>
+      )}
 
       <ResizeHandle
         className="history-panel__resize"
@@ -259,6 +256,6 @@ export function HistorySidebar({
         reset={HISTORY_WIDTH_DEFAULT}
         width={width}
       />
-    </aside>
+    </Panel>
   );
 }

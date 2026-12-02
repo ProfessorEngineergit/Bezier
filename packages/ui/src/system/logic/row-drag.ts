@@ -4,7 +4,9 @@
  * bitmap: a small glass tag with the row's name follows the pointer, the target under it is marked
  * with `data-drop`, Escape cancels. A press that never travels past the threshold stays a click.
  *
- * Targets carry `data-drop-target="<id>"`; `accepts` decides which of them take this row.
+ * Targets carry `data-drop-target="<id>"`; `accepts` decides which of them take this row. With
+ * `between`, a row is reordered rather than filed: the target is marked `data-drop="above"` or
+ * `"below"` by the half of it the pointer is over, and drawn as a line there.
  */
 
 /** How far the pointer travels before a press becomes a drag. */
@@ -15,8 +17,10 @@ export interface RowDrag {
   label: string;
   /** Whether the target with this id takes the dragged row. */
   accepts: (target: string) => boolean;
-  /** Released over a target that accepts it. */
-  onDrop: (target: string) => void;
+  /** Released over a target that accepts it; `edge` is set when `between` is. */
+  onDrop: (target: string, edge?: 'above' | 'below') => void;
+  /** Reordering: drop above or below a target, not onto it. */
+  between?: boolean;
   /** The drag has started (past the threshold): the click that ends the press is not a click. */
   onStart?: () => void;
 }
@@ -28,6 +32,7 @@ export function watchRowDrag(press: PointerEvent, drag: RowDrag): () => void {
   let dragging = false;
   let tag: HTMLElement | null = null;
   let over: HTMLElement | null = null;
+  let edge: 'above' | 'below' | undefined;
 
   const targetAt = (x: number, y: number): HTMLElement | null => {
     tag?.style.setProperty('visibility', 'hidden');
@@ -38,11 +43,17 @@ export function watchRowDrag(press: PointerEvent, drag: RowDrag): () => void {
     return drag.accepts(target.dataset.dropTarget ?? '') ? target : null;
   };
 
-  const mark = (target: HTMLElement | null) => {
-    if (target === over) return;
+  const mark = (target: HTMLElement | null, y = 0) => {
+    let next: typeof edge;
+    if (target !== null && drag.between === true) {
+      const box = target.getBoundingClientRect();
+      next = y > box.top + box.height / 2 ? 'below' : 'above';
+    }
+    if (target === over && next === edge) return;
     over?.removeAttribute('data-drop');
     over = target;
-    over?.setAttribute('data-drop', '');
+    edge = next;
+    over?.setAttribute('data-drop', edge ?? '');
   };
 
   const move = (event: PointerEvent) => {
@@ -61,7 +72,7 @@ export function watchRowDrag(press: PointerEvent, drag: RowDrag): () => void {
       tag.style.left = `${String(event.clientX + 12)}px`;
       tag.style.top = `${String(event.clientY + 8)}px`;
     }
-    mark(targetAt(event.clientX, event.clientY));
+    mark(targetAt(event.clientX, event.clientY), event.clientY);
   };
 
   const finish = (drop: boolean) => {
@@ -70,11 +81,12 @@ export function watchRowDrag(press: PointerEvent, drag: RowDrag): () => void {
     win.removeEventListener('pointercancel', cancel);
     win.removeEventListener('keydown', key, true);
     const target = over;
+    const at = edge;
     mark(null);
     tag?.remove();
     tag = null;
     delete doc.documentElement.dataset.rowDragging;
-    if (drop && dragging && target !== null) drag.onDrop(target.dataset.dropTarget ?? '');
+    if (drop && dragging && target !== null) drag.onDrop(target.dataset.dropTarget ?? '', at);
     // The click that follows a drag must not select the row it started on.
     if (dragging) {
       const swallow = (event: Event) => {

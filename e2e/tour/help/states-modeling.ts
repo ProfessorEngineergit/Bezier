@@ -71,7 +71,7 @@ async function step(
 ): Promise<{ inspector: Locator; row: Locator }> {
   await openItems(page);
   const inspector = page.locator('.inspector');
-  const row = page.locator('.items-row', { hasText: panel });
+  const row = page.locator('.history-step', { hasText: panel });
   // Some steps open their panel when created; others when their row is picked.
   if ((await inspector.locator('.move-gizmo__heading strong').count()) === 0) await row.click();
   await expect(inspector.locator('.move-gizmo__heading strong')).toHaveText(panel);
@@ -248,7 +248,7 @@ export const MODELING: Record<string, State> = {
   'combine-inspector': async (page) => {
     await boxAndCopy(page);
     // The copy overlaps the original, so the join yields one part.
-    await page.locator('.items-row', { hasText: 'Duplicate' }).click();
+    await page.locator('.history-step', { hasText: 'Duplicate' }).click();
     const inspector = page.locator('.inspector');
     await setField(inspector.getByLabel('X', { exact: true }), '25');
     await setField(inspector.getByLabel('Z', { exact: true }), '8');

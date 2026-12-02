@@ -441,19 +441,28 @@ export function useMenu(label: string) {
     anchor: Rect | { x: number; y: number; right?: never };
     keyboard: boolean;
     trigger: Element;
+    label: string;
   } | null>(null);
   const open = useCallback(
     (
       event: { clientX: number; clientY: number; currentTarget: Element; detail?: number },
       groups: readonly MenuGroup[],
+      /** Names this opening, when the menu belongs to one thing ("Extrude in the history"). */
+      named?: string,
     ) => {
       const fromKeyboard = event.detail === 0 && event.clientX === 0 && event.clientY === 0;
       const anchor = fromKeyboard
         ? event.currentTarget.getBoundingClientRect()
         : { x: event.clientX, y: event.clientY };
-      setState({ groups, anchor, keyboard: fromKeyboard, trigger: event.currentTarget });
+      setState({
+        groups,
+        anchor,
+        keyboard: fromKeyboard,
+        trigger: event.currentTarget,
+        label: named ?? label,
+      });
     },
-    [],
+    [label],
   );
   const close = useCallback(() => setState(null), []);
   const element =
@@ -462,7 +471,7 @@ export function useMenu(label: string) {
         anchor={state.anchor}
         focusFirst={state.keyboard}
         groups={state.groups}
-        label={label}
+        label={state.label}
         onClose={close}
         trigger={state.trigger}
       />

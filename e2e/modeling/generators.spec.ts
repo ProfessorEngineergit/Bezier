@@ -14,12 +14,12 @@ test('a gear builds from the rail and its teeth change in the inspector', async 
   await openApp(page);
   await openItems(page);
   await tool(page, 'Gear');
-  await expect(page.locator('.items-row')).toHaveText(['Gear']);
+  await expect(page.locator('.history-step')).toHaveText(['Gear']);
   const teeth = page.getByRole('textbox', { name: 'Teeth' });
   await teeth.fill('32');
   await teeth.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a spring builds from the rail, and coils that collide are refused, with Nib saying why', async ({
@@ -28,12 +28,12 @@ test('a spring builds from the rail, and coils that collide are refused, with Ni
   await openApp(page);
   await openItems(page);
   await tool(page, 'Spring');
-  await expect(page.locator('.items-row')).toHaveText(['Spring']);
+  await expect(page.locator('.history-step')).toHaveText(['Spring']);
   const wire = page.getByRole('textbox', { name: 'Wire diameter' });
   await wire.fill('9');
   await wire.press('Enter');
   await expectSaid(page, 'run into each other');
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await wire.blur();
   await expect(wire).toHaveValue('2');
 });
@@ -55,8 +55,8 @@ test('a pipe asks for a path, then follows it', async ({ page }) => {
   await railButton(page, 'Finish Sketch').click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await tool(page, 'Pipe');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Pipe']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Pipe']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('the tool bar stays one strip, with what is rare behind More', async ({ page }) => {
@@ -103,9 +103,9 @@ for (const [name, cell] of [
     await openApp(page);
     await openItems(page);
     await tool(page, name);
-    await expect(page.locator('.items-row')).toHaveText([name]);
+    await expect(page.locator('.history-step')).toHaveText([name]);
     await expect(page.getByRole('textbox', { name: cell })).toBeVisible();
-    await expect(page.locator('.items-row__problem')).toHaveCount(0);
+    await expect(page.locator('.history-step__problem')).toHaveCount(0);
   });
 }
 
@@ -114,8 +114,8 @@ test('a snap fit and a fit test build from the rail', async ({ page }) => {
   await openItems(page);
   await tool(page, 'Snap fit');
   await tool(page, 'Fit test');
-  await expect(page.locator('.items-row')).toHaveText(['Snap fit', 'Fit test']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Snap fit', 'Fit test']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a boss stands on the clicked face', async ({ page }) => {
@@ -125,13 +125,13 @@ test('a boss stands on the clicked face', async ({ page }) => {
   await pickAt(page, { x: 20, y: 10, z: 15 });
   await railButton(page, 'Boss').click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Boss']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Boss']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   const height = page.getByRole('textbox', { name: 'Height' });
   await height.fill('18');
   await height.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a draft tilts the picked wall', async ({ page }) => {
@@ -141,8 +141,8 @@ test('a draft tilts the picked wall', async ({ page }) => {
   await pickAt(page, { x: 40, y: 10, z: 7.5 });
   await railButton(page, 'Draft').click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Draft']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Draft']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('without its face a tool says what to click', async ({ page }) => {

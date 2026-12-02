@@ -10,7 +10,7 @@ test('a dimension written as an expression follows its variable', async ({ page 
   await openApp(page);
   await page.keyboard.press('e');
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(2);
+  await expect(page.locator('.history-step')).toHaveCount(2);
 
   await page.keyboard.press('ControlOrMeta+Shift+v');
   const panel = page.getByRole('complementary', { name: 'Variables' });
@@ -20,7 +20,7 @@ test('a dimension written as an expression follows its variable', async ({ page 
   await panel.getByRole('button', { name: 'Add' }).click();
   await expect(panel.getByLabel('Value of wall')).toHaveValue('4 mm');
 
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   const field = page.locator('.inspector .property-panel__number').first();
   await field.fill('wall * 3');
   await field.press('Enter');
@@ -54,7 +54,7 @@ test('a variable used by a dimension can be renamed without breaking it', async 
   await panel.getByLabel('New variable name').fill('w');
   await panel.getByLabel('New variable value').fill('2 cm');
   await panel.getByRole('button', { name: 'Add' }).click();
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   const field = page.locator('.inspector .property-panel__number').first();
   await field.fill('w + 1');
   await field.press('Enter');

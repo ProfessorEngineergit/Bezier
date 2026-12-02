@@ -1,30 +1,47 @@
-/* Reordering and rolling back the history. */
-.items-entry[data-paused] .items-row {
-  opacity: 0.45;
+/*
+ * The history's own pieces. Rows, the drop line and the menu come from the design system; here are
+ * the rollback marker, the eye that stays on an off step and the note on a step that is not built.
+ */
+
+/* The eye shows on hover, focus and selection, and always on a step that is turned off. */
+.history-step__eye:not([data-off]) {
+  visibility: hidden;
 }
 
-.items-entry[data-drop="above"] {
-  box-shadow: 0 -2px 0 var(--select);
+.history-step:is(:hover, :focus-within, [aria-selected="true"]) .history-step__eye {
+  visibility: visible;
 }
 
-.items-entry[data-drop="below"] {
-  box-shadow: 0 2px 0 var(--select);
+.history-step__problem {
+  margin-left: var(--grid-gap);
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
 }
 
+.history-step[data-state="failed"] .history-step__problem,
+.history-step[data-state="blocked"] .history-step__problem,
+.history-step[data-state="dangling"] .history-step__problem,
+.history-step[data-state="unknown-type"] .history-step__problem {
+  color: var(--fail);
+}
+
+/* Where a rolled-back history stops: a line on the row grid, the way back on its trailing edge. */
 .history-marker {
+  box-sizing: border-box;
   display: flex;
+  gap: var(--grid-gap);
   align-items: center;
   justify-content: space-between;
-  gap: var(--pad-sm);
-  margin: var(--pad-xs) 0;
-  padding: var(--pad-xs) var(--pad-sm);
-  border-top: 2px solid var(--select);
-  color: var(--text-muted, var(--text));
-  font-size: 11px;
+  height: var(--grid-row);
+  margin: 0 var(--grid-inset) var(--grid-row-gap);
+  padding: 0 var(--grid-pad);
+  border-top: 1.5px solid var(--select);
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
 }
 
-.history-marker button {
+.history-marker__resume {
+  height: calc(var(--grid-row) - 2 * var(--grid-row-gap));
   color: var(--select);
-  font: inherit;
   font-weight: 600;
 }

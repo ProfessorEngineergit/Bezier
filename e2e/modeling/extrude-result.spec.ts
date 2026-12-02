@@ -67,14 +67,14 @@ test('a circle on a block pushed in cuts into it, by the distance or right throu
   await result.selectOption('through');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Sketch 2',
     'Extrude',
   ]);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
   // From above, the block's middle is now a hole: a click there finds nothing.
   await page.keyboard.press('Escape');
   await at(page, 0.5, 0.5);
@@ -89,8 +89,8 @@ test('a circle on a block typed as a negative distance cuts into the block', asy
   await input.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveCount(4);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(4);
 });
 
 test('a circle sketched on the ground plane under a block cuts right through it', async ({
@@ -126,8 +126,8 @@ test('a circle sketched on the ground plane under a block cuts right through it'
   await page.getByRole('combobox', { name: 'Extrude result' }).selectOption('through');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveCount(4);
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(4);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await at(page, 0.5, 0.5);
   await expect(page.locator('.selection li')).toHaveCount(0);

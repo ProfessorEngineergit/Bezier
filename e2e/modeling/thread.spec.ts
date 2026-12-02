@@ -39,8 +39,8 @@ test('a shaft takes a thread with the pitch of its metric size', async ({ page }
   await railButton(page, 'Tools').click();
   await railButton(page, 'Thread').click();
   await settled(page);
-  await expect(page.locator('.items-row').last()).toHaveText('Thread');
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step').last()).toHaveText('Thread');
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await expect(page.locator('.inspector').getByLabel('Pitch')).toHaveValue('1.75');
 });
 
@@ -62,5 +62,5 @@ test('a metric size sets the hole, and hides what it decides', async ({ page }) 
   await inspector.getByLabel('Size').selectOption('M4');
   await settled(page);
   await expect(inspector.getByLabel('Diameter')).toHaveCount(0);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });

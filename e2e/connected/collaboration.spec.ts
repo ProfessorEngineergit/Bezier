@@ -211,10 +211,10 @@ test('two people work in one project at the same time, and branch from a change'
   await expect(page.getByTestId('project-people')).toContainText('Live');
   // A change on the branch: name the extrusion.
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Extrude' }).dblclick();
-  await page.locator('.items-row--input').fill('Base Plate');
-  await page.locator('.items-row--input').press('Enter');
-  await expect(page.locator('.items-row', { hasText: 'Base Plate' })).toBeVisible();
+  await page.locator('.history-step', { hasText: 'Extrude' }).dblclick();
+  await page.locator('.history-step .bz-row__rename').fill('Base Plate');
+  await page.locator('.history-step .bz-row__rename').press('Enter');
+  await expect(page.locator('.history-step', { hasText: 'Base Plate' })).toBeVisible();
 
   // Merge: the branch's change lands in the project Bob has open.
   await page.getByTestId('project-people').click();

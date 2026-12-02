@@ -129,7 +129,7 @@ test('the menu closes without committing anything', async ({ page }) => {
   await expect(page.locator('.edge-gizmo__menu')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('typing a value and pressing Enter commits a real fillet', async ({ page }) => {
@@ -144,7 +144,7 @@ test('typing a value and pressing Enter commits a real fillet', async ({ page })
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
 });
 
 test('clicking the value and typing replaces the size', async ({ page }) => {
@@ -181,7 +181,7 @@ test('several edges share one size', async ({ page }) => {
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
   // The second edge is rounded as well: what was its corner is not on the solid any more.
   const rect = await canvasRect(page);
   const hit = await page.evaluate(
@@ -209,7 +209,7 @@ test('Delete on a rounded face takes that rounding away', async ({ page }) => {
   await page.keyboard.press('Backspace');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('a rounded face reopens its radius and zero removes the fillet', async ({ page }) => {
@@ -228,12 +228,12 @@ test('a rounded face reopens its radius and zero removes the fillet', async ({ p
   await page.locator('.edge-gizmo__value--input').press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await page.locator('.edge-gizmo__value').click();
   await page.locator('.edge-gizmo__value--input').fill('0');
   await page.locator('.edge-gizmo__value--input').press('Enter');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('switching to Chamfer and typing commits a real chamfer', async ({ page }) => {
@@ -249,7 +249,7 @@ test('switching to Chamfer and typing commits a real chamfer', async ({ page }) 
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Chamfer']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Chamfer']);
 });
 
 test('the shape changes while the handle is dragged, before it is released', async ({ page }) => {
@@ -257,7 +257,7 @@ test('the shape changes while the handle is dragged, before it is released', asy
   await addBox(page);
   await openItems(page);
   await selectEdge(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
   const handle = page.getByRole('button', { name: 'Drag to size' });
   const box = await handle.boundingBox();
@@ -276,13 +276,13 @@ test('the shape changes while the handle is dragged, before it is released', asy
   // the item list is unchanged until release.
   await expect(page.locator('.edge-gizmo__value')).not.toHaveText(/^R?0mm$/);
   await expect(page.locator('canvas.viewport[data-part-preview]')).toHaveCount(1);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
   // Fillet or chamfer depends on which side of the edge the pointer went, along the arrow's
   // projected direction rather than screen X, so either is accepted.
   await page.mouse.up();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', /Fillet|Chamfer/]);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', /Fillet|Chamfer/]);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('after a dragged round the preview is gone and the part can be picked again', async ({
@@ -355,9 +355,9 @@ test('a round too large offers the largest that fits, and one click builds it', 
   await page.locator('.edge-gizmo__value--input').press('Enter');
   const offer = page.locator('.edge-gizmo__offer');
   await expect(offer).toHaveText(/^Use R[\d.]+$/);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
   await offer.click();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
   await expect(offer).toHaveCount(0);
 });
 
@@ -380,12 +380,12 @@ test('a finished round made too large keeps its size and offers the largest that
   await page.locator('.edge-gizmo__value--input').press('Enter');
   const offer = page.locator('.edge-gizmo__offer');
   await expect(offer).toHaveText(/^Use R[\d.]+$/);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await offer.click();
   await expect(offer).toHaveCount(0);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a drag past what fits stays at the last size it showed', async ({ page }) => {
@@ -406,7 +406,7 @@ test('a drag past what fits stays at the last size it showed', async ({ page }) 
   await page.waitForTimeout(600);
   await page.mouse.up();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude', /Fillet|Chamfer/]);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', /Fillet|Chamfer/]);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await expect(page.locator('.edge-gizmo__offer')).toHaveCount(0);
 });

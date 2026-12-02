@@ -57,7 +57,7 @@ test('changing the direction after typing keeps the typed distance and builds no
   await field.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('zero and Enter build nothing', async ({ page }) => {
@@ -67,5 +67,5 @@ test('zero and Enter build nothing', async ({ page }) => {
   await field.press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 });

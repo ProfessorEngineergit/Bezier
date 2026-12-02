@@ -179,8 +179,8 @@ test('typing takes over a fillet drag and previews before confirmation', async (
   await expect(page.locator('canvas.viewport[data-part-preview]')).toHaveCount(1);
   await input.press('Enter');
   await railButton(page, 'Items').click();
-  await expect(page.locator('.items-row', { hasText: 'Fillet' })).toBeVisible();
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Fillet' })).toBeVisible();
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   const grip = page.getByRole('button', { name: 'Drag to size', exact: true });
   const bounds = await grip.boundingBox();
   if (!bounds) throw new Error('No fillet grip');
@@ -193,7 +193,7 @@ test('typing takes over a fillet drag and previews before confirmation', async (
   await expect(input).toHaveValue('2');
   await page.mouse.up();
   await input.press('Enter');
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('Drawing Items resize with the shared handle and retain the width across workspaces', async ({

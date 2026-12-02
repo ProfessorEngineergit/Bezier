@@ -25,8 +25,8 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
   await add(page);
   await expect(sheet(page)).toHaveCount(0);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText(['M8 Socket head screw']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['M8 Socket head screw']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a countersunk screw starts at M3, as its standard does', async ({ page }) => {
@@ -60,13 +60,13 @@ test('on a selected face a screw brings its counterbore and sits down in it', as
   await sheet(page).locator('.parts-sizes label', { hasText: /^M5$/ }).click();
   await add(page);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
-  await expect(page.locator('.items-row')).toHaveText([
+  await expect(page.locator('.history-step')).toHaveText([
     'Sketch 1',
     'Extrude',
     'Hole',
     'M5 Socket head screw',
   ]);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('own parts: a STEP file and a picture stay in the library and can be removed', async ({

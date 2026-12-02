@@ -105,7 +105,7 @@ test('the blue centre repositions the rotation pivot without adding a model edit
     .toBeGreaterThan(40);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('the line left behind a drag ends at the handle that was dragged, not at the pointer', async ({
@@ -272,7 +272,7 @@ test('a face or an edge picked by itself is moved by itself, and the body is not
   await openItems(page);
   await expect(page.locator('.items-panel')).toContainText('Move edge');
   // Still one body, and the move did not fail.
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
 });
 
 test('an edge move that only runs along the edge is told why and not written down', async ({
@@ -312,7 +312,7 @@ test('an edge turned by itself turns the two faces at it, and the body follows',
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await openItems(page);
   await expect(page.locator('.items-panel')).toContainText('Turn edge');
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
 });
 
 test('a corner picked by itself is lifted, the faces at it tilting to reach it', async ({
@@ -334,7 +334,7 @@ test('a corner picked by itself is lifted, the faces at it tilting to reach it',
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await openItems(page);
   await expect(page.locator('.items-panel')).toContainText('Move corner');
-  await expect(page.locator('.items-row[data-status="failed"]')).toHaveCount(0);
+  await expect(page.locator('.history-step[data-state="failed"]')).toHaveCount(0);
 });
 
 test('a body follows the pointer as it is dragged, without a rebuild per step, and stays where it is let go', async ({
@@ -360,7 +360,7 @@ test('a body follows the pointer as it is dragged, without a rebuild per step, a
   await page.mouse.up();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Move' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Move' })).toBeVisible();
 });
 
 test('two fingers over a move handle orbit, as they do beside it', async ({ page }) => {
@@ -445,7 +445,7 @@ test('a sketch with a body on it is dragged as a picture, and the model is rebui
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Sketch 1' }).click();
+  await page.locator('.history-step', { hasText: 'Sketch 1' }).click();
   await railButton(page, 'Transform').click();
   await railButton(page, 'Move/Rotate').click();
   const arrow = page.getByRole('button', { name: 'Move X', exact: true });
@@ -484,7 +484,7 @@ test('a selected sketch carries its own handle, and the inspector stays', async 
   await railButton(page, 'Finish Sketch').click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await page.locator('.items-row', { hasText: 'Sketch 1' }).click();
+  await page.locator('.history-step', { hasText: 'Sketch 1' }).click();
   // The handle alone: no Move / Rotate toolbar, and the sketch's own panel is not displaced.
   const plane = page.getByRole('button', { name: 'Move XY plane', exact: true });
   await expect(plane).toBeVisible();

@@ -18,7 +18,7 @@ export interface Action {
   icon?: unknown;
   shortcut?: string;
   /** Why it cannot be done now; the action is still listed, grey, with this as its tooltip. */
-  disabled?: string;
+  disabled?: string | undefined;
   danger?: boolean;
   /** Words the command search also finds it by. */
   keywords?: string;

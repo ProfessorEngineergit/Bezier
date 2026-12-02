@@ -88,8 +88,8 @@ test('a closed line chain becomes the profile that Extrude builds', async ({ pag
   await commitExtrude(page);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a line chain that crosses itself offers each of the areas it encloses', async ({ page }) => {
@@ -127,8 +127,8 @@ test('a line chain that crosses itself offers each of the areas it encloses', as
   await expect(page.getByRole('button', { name: 'Drag to change extrude distance' })).toBeVisible();
   await commitExtrude(page);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('clicking a finished rectangle profile enters Extrude directly', async ({ page }) => {
@@ -159,9 +159,9 @@ test('clicking a finished rectangle profile enters Extrude directly', async ({ p
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
-  await page.locator('.items-row', { hasText: 'Extrude' }).click();
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
+  await page.locator('.history-step', { hasText: 'Extrude' }).click();
   await expect(page.locator('.inspector').getByLabel('Distance')).toHaveValue('24');
   await page.locator('.inspector').getByLabel('Direction').selectOption('backward');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
@@ -230,14 +230,14 @@ test('Circle draws a diameter, stays editable, and extrudes to a solid', async (
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 
   const distance = page.getByRole('spinbutton', { name: 'Extrude distance' });
   await distance.fill('12');
   await distance.press('Enter');
 
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('a profile offer left alone builds nothing, and Escape takes it back', async ({ page }) => {
@@ -265,8 +265,8 @@ test('a profile offer left alone builds nothing, and Escape takes it back', asyn
 
   // Declining an offer is not an edit: the document is as the sketch left it, with nothing to undo.
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('Arc closes against a line and extrudes as an exact curved profile', async ({ page }) => {
@@ -297,8 +297,8 @@ test('Arc closes against a line and extrudes as an exact curved profile', async 
   await commitExtrude(page);
 
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('Rectangle offers the two rectangles that can be drawn', async ({ page }) => {
@@ -369,8 +369,8 @@ test('Trim closes an overdrawn profile by removing both outside remainders', asy
   await railButton(page, 'Extrude').click();
   await commitExtrude(page);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('selecting a sketch line enables Delete and removes only that primitive', async ({ page }) => {
@@ -421,8 +421,8 @@ test('a drawn line shows a millimetre dimension that can be edited directly', as
   // extruding, but its dimensions are hidden.
   await expect(page.locator('.sketch-dimension')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
-  await expect(page.locator('.items-row__status')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
 test('going home in the middle of a sketch keeps the sketch, and the new project with it', async ({

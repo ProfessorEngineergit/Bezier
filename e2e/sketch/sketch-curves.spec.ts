@@ -24,8 +24,8 @@ async function extrudeAll(page: Page) {
   await page.keyboard.press('e');
   await commitExtrude(page, '5');
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Extrude' })).toBeVisible();
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Extrude' })).toBeVisible();
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
 }
 
 test('an ellipse extrudes into an elliptical part', async ({ page }) => {

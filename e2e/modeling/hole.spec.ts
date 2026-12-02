@@ -19,7 +19,7 @@ test('Hole drills the clicked face, and its style can be changed', async ({ page
   await pickAt(page, { x: 20, y: 10, z: 15 });
   await hole(page);
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Hole' })).toBeVisible();
+  await expect(page.locator('.history-step', { hasText: 'Hole' })).toBeVisible();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   const inspector = page.locator('.inspector');
@@ -27,7 +27,7 @@ test('Hole drills the clicked face, and its style can be changed', async ({ page
   await expect(inspector.getByLabel('Diameter', { exact: true })).toHaveValue('5');
   await inspector.getByLabel('Style').selectOption('counterbore');
   await expect(page.getByText('Hole could not be created')).toHaveCount(0);
-  await expect(page.locator('.items-row', { hasText: 'Hole' })).not.toHaveAttribute(
+  await expect(page.locator('.history-step', { hasText: 'Hole' })).not.toHaveAttribute(
     'data-state',
     'failed',
   );

@@ -14,7 +14,7 @@ test('an empty document says it is empty, in the middle of the panel', async ({ 
   await expect(page.locator('.items-panel').getByRole('heading', { name: 'Items' })).toBeVisible();
   await expect(page.locator('.items-panel__filter')).toContainText('All Items');
   await expect(page.locator('.items-panel__emptyTitle')).toHaveText('Workspace is empty');
-  await expect(page.locator('.items-row')).toHaveCount(0);
+  await expect(page.locator('.history-step')).toHaveCount(0);
 });
 
 test('opening the panel pushes the rail across, not over it', async ({ page }) => {
@@ -35,11 +35,11 @@ test('each feature is a row, and clicking one selects it', async ({ page }) => {
   await addBox(page);
   await openItems(page);
 
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
-  const sketch = page.locator('.items-row', { hasText: 'Sketch' });
+  const sketch = page.locator('.history-step', { hasText: 'Sketch' });
   await sketch.click();
-  await expect(sketch).toHaveAttribute('aria-current', 'true');
+  await expect(sketch).toHaveAttribute('aria-selected', 'true');
   // Selecting an item opens its parameters.
   await expect(page.locator('.inspector')).toBeVisible();
 });
@@ -48,20 +48,20 @@ test('the filter narrows to one kind of thing at a time', async ({ page }) => {
   await openApp(page);
   await addBox(page);
   await openItems(page);
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 
   const filter = page.locator('.items-panel__filter');
   await filter.click();
   await page.getByRole('menuitemradio', { name: 'Sketches', exact: true }).click();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1']);
 
   await filter.click();
   await page.getByRole('menuitemradio', { name: 'Bodies', exact: true }).click();
-  await expect(page.locator('.items-row')).toHaveText(['Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Extrude']);
 
   await filter.click();
   await page.getByRole('menuitemradio', { name: 'All Items' }).click();
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('a row renames in place, and the rename undoes', async ({ page }) => {
@@ -69,17 +69,17 @@ test('a row renames in place, and the rename undoes', async ({ page }) => {
   await addBox(page);
   await openItems(page);
 
-  await page.locator('.items-row', { hasText: 'Extrude' }).dblclick();
-  const field = page.locator('.items-row--input');
+  await page.locator('.history-step', { hasText: 'Extrude' }).dblclick();
+  const field = page.locator('.history-step .bz-row__rename');
   await expect(field).toBeFocused();
   await field.fill('Base Plate');
   await field.press('Enter');
 
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Base Plate']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Base Plate']);
 
   // A name is document state, so undo must cover it like geometry.
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(page.locator('.items-row')).toHaveText(['Sketch 1', 'Extrude']);
+  await expect(page.locator('.history-step')).toHaveText(['Sketch 1', 'Extrude']);
 });
 
 test('the panel can be dragged wider, and the rail keeps out of its way', async ({ page }) => {

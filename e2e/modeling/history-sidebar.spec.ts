@@ -54,19 +54,19 @@ test('only Modeling has it', async ({ page }) => {
 test('stepping rolls the model back, and the document keeps its steps', async ({ page }) => {
   await rounded(page);
   const whole = await triangles(page);
-  await expect(panel(page).locator('.items-row')).toHaveCount(3);
+  await expect(panel(page).locator('.history-step')).toHaveCount(3);
   await expect(panel(page).locator('.history-panel__count')).toHaveText('3 / 3');
 
   await panel(page).getByRole('button', { name: 'Step back' }).click();
   await settled(page);
   await expect.poll(() => triangles(page)).not.toBe(whole);
-  await expect(panel(page).locator('.items-entry[data-paused]')).toHaveCount(1);
+  await expect(panel(page).locator('.history-step[data-paused]')).toHaveCount(1);
   await expect(panel(page).locator('.history-panel__count')).toHaveText('2 / 3');
 
   await panel(page).getByRole('button', { name: 'To the end' }).click();
-  await expect(panel(page).locator('.items-entry[data-paused]')).toHaveCount(0);
+  await expect(panel(page).locator('.history-step[data-paused]')).toHaveCount(0);
   await expect.poll(() => triangles(page)).toBe(whole);
-  await expect(panel(page).locator('.items-row')).toHaveCount(3);
+  await expect(panel(page).locator('.history-step')).toHaveCount(3);
 });
 
 test('play runs from the top down and stops at the whole model', async ({ page }) => {
@@ -101,12 +101,12 @@ test('the playhead is dragged between the steps, and takes the keyboard', async 
   await rounded(page);
   const head = panel(page).getByRole('slider', { name: 'Playhead' });
   const start = await head.boundingBox();
-  const row = await panel(page).locator('.items-entry').nth(1).boundingBox();
+  const row = await panel(page).locator('.history-step').nth(1).boundingBox();
   if (start === null || row === null) throw new Error('the list is not on screen');
   await page.mouse.move(start.x + 40, start.y + start.height / 2);
   await page.mouse.down();
   await page.mouse.move(start.x + 40, row.y + 2, { steps: 6 });
-  await expect(panel(page).locator('.items-entry[data-paused]')).toHaveCount(2);
+  await expect(panel(page).locator('.history-step[data-paused]')).toHaveCount(2);
   await page.mouse.up();
   await settled(page);
   await expect(head).toHaveAttribute('aria-valuenow', '1');
@@ -169,9 +169,9 @@ test('a press in the model ends a timelapse where it is', async ({ page }) => {
 test('the pointer on a step lights what it made', async ({ page }) => {
   await rounded(page);
   const canvas = page.locator('canvas.viewport');
-  await panel(page).locator('.items-row').nth(2).hover();
+  await panel(page).locator('.history-step').nth(2).hover();
   await expect(canvas).toHaveAttribute('data-step-hover', /^[1-9]/);
-  await panel(page).locator('.history-panel__head').hover();
+  await panel(page).locator('.bz-panel__head').hover();
   await expect(canvas).not.toHaveAttribute('data-step-hover');
 });
 
@@ -180,14 +180,14 @@ test('a step clicked is where the model stands, and the last one is the whole mo
 }) => {
   await rounded(page);
   const whole = await triangles(page);
-  await panel(page).locator('.items-row', { hasText: 'Extrude' }).click();
+  await panel(page).locator('.history-step', { hasText: 'Extrude' }).click();
   await settled(page);
   await expect(panel(page).locator('.history-panel__count')).toHaveText('2 / 3');
   await expect.poll(() => triangles(page)).not.toBe(whole);
   // Its settings are open to change it there.
   await expect(page.getByLabel('Distance', { exact: true })).toBeVisible();
 
-  await panel(page).locator('.items-row', { hasText: 'Fillet' }).click();
+  await panel(page).locator('.history-step', { hasText: 'Fillet' }).click();
   await settled(page);
   await expect(panel(page).locator('.history-panel__count')).toHaveText('3 / 3');
   await expect.poll(() => triangles(page)).toBe(whole);
@@ -213,4 +213,47 @@ test('the cube still turns where it stands with History open', async ({ page }) 
   await expect
     .poll(async () => Buffer.compare(await page.locator('canvas.viewport').screenshot(), before))
     .not.toBe(0);
+});
+
+test("a step's menu has everything that can be done with it, and an off step keeps its eye", async ({
+  page,
+}) => {
+  await rounded(page);
+  await panel(page).locator('.history-step', { hasText: 'Extrude' }).click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Extrude in the history' });
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    /^Rename/,
+    /^Move up/,
+    /^Move down/,
+    /^Roll back to here/,
+    /^Turn off/,
+    /^Delete/,
+  ]);
+  await menu.getByRole('menuitem', { name: /^Turn off/ }).click();
+  await expect(menu).toHaveCount(0);
+  await settled(page);
+  await page.mouse.move(10, 400);
+  await expect(panel(page).getByRole('button', { name: 'Show Extrude' })).toBeVisible();
+
+  // A sketch's menu, from its "…", opens it first.
+  await panel(page).locator('.history-step', { hasText: 'Sketch 1' }).hover();
+  await panel(page).getByRole('button', { name: 'More for Sketch 1' }).click();
+  await expect(
+    page.getByRole('menu', { name: 'Sketch 1 in the history' }).getByRole('menuitem').first(),
+  ).toHaveText(/^Edit sketch/);
+});
+
+test('a step dragged above another goes there, or Nib says why it cannot', async ({ page }) => {
+  await rounded(page);
+  const extrude = await panel(page).locator('.history-step', { hasText: 'Extrude' }).boundingBox();
+  const sketch = await panel(page).locator('.history-step', { hasText: 'Sketch 1' }).boundingBox();
+  if (extrude === null || sketch === null) throw new Error('the list is not on screen');
+  await page.mouse.move(extrude.x + 60, extrude.y + extrude.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(sketch.x + 60, sketch.y + 4, { steps: 8 });
+  await expect(panel(page).locator('.history-step[data-drop="above"]')).toHaveText('Sketch 1');
+  await page.mouse.up();
+  // The extrude is built on the sketch, so it stays below it.
+  await expect(page.getByText('Extrude is built on Sketch 1')).toBeVisible();
+  await expect(panel(page).locator('.history-step')).toHaveText(['Sketch 1', 'Extrude', 'Fillet']);
 });

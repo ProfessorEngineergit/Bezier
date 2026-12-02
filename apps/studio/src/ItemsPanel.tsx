@@ -167,6 +167,7 @@ export function ItemsPanel({
       }
       className="items-panel"
       label="Items"
+      role="complementary"
       style={{ width: `${width}px` }}
       title="Items"
     >

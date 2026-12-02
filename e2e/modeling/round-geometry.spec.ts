@@ -26,7 +26,7 @@ test('a silhouette point of a circular rim selects and rounds the whole imported
   await page.locator('.edge-gizmo__value--input').press('Enter');
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await openItems(page);
-  await expect(page.locator('.items-row', { hasText: 'Fillet' })).toBeVisible();
-  await expect(page.locator('.items-row__problem')).toHaveCount(0);
+  await expect(page.locator('.history-step', { hasText: 'Fillet' })).toBeVisible();
+  await expect(page.locator('.history-step__problem')).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('round-rim.png') });
 });

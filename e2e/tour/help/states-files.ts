@@ -137,12 +137,12 @@ export const FILES: Record<string, State> = {
   'undo-redo-items': async (page) => {
     await addBox(page);
     await openItems(page);
-    await expect(page.locator('.items-row')).toHaveCount(2);
+    await expect(page.locator('.history-step')).toHaveCount(2);
     await page.keyboard.press('ControlOrMeta+z');
-    await expect(page.locator('.items-row')).toHaveCount(1);
+    await expect(page.locator('.history-step')).toHaveCount(1);
     if (await railButton(page, 'Extrude').isVisible()) await railButton(page, 'Tools').click();
     await expect(railButton(page, 'Extrude')).toHaveCount(0);
-    const row = page.locator('.items-row').first();
+    const row = page.locator('.history-step').first();
     return { points: [row], area: [row] };
   },
 
@@ -159,7 +159,7 @@ export const FILES: Record<string, State> = {
     await openItems(page);
     const panel = await openVariables(page);
     await addVariable(panel, 'wall', '4 mm');
-    await page.locator('.items-row', { hasText: 'Extrude' }).click();
+    await page.locator('.history-step', { hasText: 'Extrude' }).click();
     const field = page.locator('.inspector .property-panel__number').first();
     await field.fill('wall * 3');
     await field.press('Enter');
@@ -223,9 +223,9 @@ export const FILES: Record<string, State> = {
       buffer: Buffer.from(SQUARE_DXF),
     });
     await openItems(page);
-    await expect(page.locator('.items-row')).toHaveText(['Import bracket', 'scan', 'plate']);
+    await expect(page.locator('.history-step')).toHaveText(['Import bracket', 'scan', 'plate']);
     return {
-      points: [page.locator('.items-row', { hasText: 'scan' })],
+      points: [page.locator('.history-step', { hasText: 'scan' })],
       area: [page.locator('.items-panel')],
     };
   },
@@ -234,7 +234,7 @@ export const FILES: Record<string, State> = {
     await boxAtRest(page);
     await importFile(page, meshFile());
     await openItems(page);
-    await expect(page.locator('.items-row', { hasText: 'scan' })).toBeVisible();
+    await expect(page.locator('.history-step', { hasText: 'scan' })).toBeVisible();
     // Zoom out far enough to see the scan beside the part.
     const rect = await canvasRect(page);
     await page.mouse.move(rect.x + rect.width * 0.6, rect.y + rect.height * 0.5);
@@ -243,7 +243,7 @@ export const FILES: Record<string, State> = {
       await afterFrames(page);
     }
     return {
-      points: [page.locator('.items-row', { hasText: 'scan' })],
+      points: [page.locator('.history-step', { hasText: 'scan' })],
       whole: true,
     };
   },
@@ -252,7 +252,7 @@ export const FILES: Record<string, State> = {
     await boxAtRest(page);
     await importFile(page, meshFile());
     await openItems(page);
-    const row = page.locator('.items-row', { hasText: 'scan' });
+    const row = page.locator('.history-step', { hasText: 'scan' });
     await expect(row).toBeVisible();
     await row.hover();
     const eye = page.getByRole('button', { name: 'Hide scan' });
