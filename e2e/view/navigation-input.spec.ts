@@ -5,7 +5,15 @@
  */
 
 import type { Page } from '@playwright/test';
-import { addBox, canvasRect, cubeFacing, openApp, screenPointOf, selectionCount } from '../app.js';
+import {
+  addBox,
+  canvasRect,
+  choose,
+  cubeFacing,
+  openApp,
+  screenPointOf,
+  selectionCount,
+} from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** Each cube face with how squarely it points at the viewer, 1 being head on. */
@@ -245,7 +253,7 @@ test('the Blender key preset gives the number row its views', async ({ page }) =
   await page.keyboard.press('ControlOrMeta+,');
   const preferences = page.getByRole('region', { name: 'Preferences' });
   await preferences.getByRole('button', { name: 'Shortcuts', exact: true }).click();
-  await preferences.getByLabel('Keys like').selectOption('blender');
+  await choose(preferences.getByLabel('Keys like'), 'Blender');
   await page.keyboard.press('Escape');
   await expect(preferences).toBeHidden();
 
@@ -279,17 +287,17 @@ test('the navigation preset and a single mouse action can be changed', async ({ 
   await page.keyboard.press('ControlOrMeta+,');
   const preferences = page.getByRole('region', { name: 'Preferences' });
   await preferences.getByRole('button', { name: 'Interaction', exact: true }).click();
-  await preferences.getByLabel('Navigate like').selectOption('blender');
-  await expect(preferences.getByLabel('Orbit with')).toHaveValue('preset');
-  await expect(preferences.getByLabel('Orbit with').locator('option:checked')).toHaveText(
-    /Blender: Middle/,
+  await choose(preferences.getByLabel('Navigate like'), 'Blender');
+  // The dropdown names its value: still the preset's own binding.
+  await expect(preferences.getByLabel('Orbit with')).toHaveAccessibleName(
+    /^Orbit with: Blender: Middle/,
   );
   // Each action is pictured as well as named, and the pictures follow the choice (audit F-021).
   const cards = preferences
     .getByRole('list', { name: 'How the camera moves' })
     .getByRole('listitem');
   await expect(cards).toHaveText([/^Orbit.*Middle drag$/, /^Pan.*Shift.*Middle drag$/, /^Zoom/]);
-  await preferences.getByLabel('Pan with').selectOption({ label: 'Right drag' });
+  await choose(preferences.getByLabel('Pan with'), 'Right drag');
   await expect(preferences.getByText('Changed', { exact: true })).toBeVisible();
   await expect(cards.nth(1)).toHaveText(/^PanRight drag$/);
   await page.screenshot({ path: test.info().outputPath('navigation-gestures.png') });
@@ -302,7 +310,9 @@ test('the navigation preset and a single mouse action can be changed', async ({ 
     await expect(preferences).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: process.env.CI ? 30_000 : 10_000 });
   await preferences.getByRole('button', { name: 'Interaction', exact: true }).click();
-  await expect(preferences.getByLabel('Navigate like')).toHaveValue('blender');
+  await expect(preferences.getByLabel('Navigate like')).toHaveAccessibleName(
+    'Navigate like: Blender',
+  );
   await expect(preferences.getByText('Changed', { exact: true })).toBeVisible();
 });
 

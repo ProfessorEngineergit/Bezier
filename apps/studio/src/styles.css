@@ -1207,7 +1207,7 @@ span.sketch-dimension__value {
 .prefs-group__box {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--library-pane, var(--surface-sunken));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 2%);
 }
@@ -1225,9 +1225,36 @@ span.sketch-dimension__value {
   gap: var(--pad);
   align-items: center;
   justify-content: space-between;
-  min-height: 46px;
-  padding: 7px 13px;
+  min-height: calc(var(--grid-field) + 2 * var(--grid-row-gap) * 3);
+  padding: calc(var(--grid-row-gap) * 3) calc(var(--grid-inset) + var(--grid-row-gap) * 2);
   border-bottom: 1px solid var(--line);
+}
+
+/* Settings groups inside a dialog (Share) sit on its inset. */
+.bz-dialog .prefs-group {
+  margin: 0 var(--grid-inset) var(--grid-gap);
+}
+
+/* The design system's controls sit in a settings row at their own size, on its trailing edge. */
+.prefs-row > .bz-segment,
+.prefs-row > .bz-field,
+.prefs-row > .bz-dropdown,
+.prefs-row .collab-inline > .bz-field {
+  flex: none;
+  margin: 0;
+}
+
+.prefs-row > .bz-dropdown {
+  width: auto;
+  min-width: calc(var(--grid-row) * 6);
+}
+
+.prefs-row .bz-field:not(.bz-dropdown) {
+  width: calc(var(--grid-row) * 8);
+}
+
+.prefs-row .collab-field--wide {
+  width: calc(var(--grid-row) * 12);
 }
 
 /* Settings in a narrow window: the section list narrows first, and with little room left a row's
@@ -1300,38 +1327,6 @@ span.sketch-dimension__value {
   }
 }
 
-.prefs-select,
-.prefs-button {
-  min-height: 30px;
-  padding: 0 11px;
-  border: 1px solid var(--library-hairline-strong, var(--line-strong));
-  border-radius: var(--radius-control);
-  background: var(--library-field, var(--surface-control));
-  color: var(--text);
-  font: inherit;
-}
-.prefs-button:hover {
-  background: var(--library-hover, var(--surface-control-hover));
-}
-/* Destructive buttons turn red only on hover. */
-.prefs-button--danger:hover,
-.prefs-button--danger[data-armed] {
-  border-color: color-mix(in srgb, var(--fail) 55%, transparent);
-  background: color-mix(in srgb, var(--fail) 16%, transparent);
-  color: var(--fail);
-}
-/* The one action a section is for (Share's Copy link), in the accent like the start page's. */
-.prefs-button.prefs-button--primary {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--text-on-accent);
-}
-.prefs-button.prefs-button--primary:hover {
-  background: var(--accent-hover);
-}
-.prefs-button.prefs-button--primary:disabled {
-  opacity: 0.5;
-}
 .prefs-confirm {
   display: flex;
   gap: 8px;
@@ -1356,7 +1351,7 @@ span.sketch-dimension__value {
   gap: 4px;
   padding: 14px 15px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--library-pane, var(--surface-sunken));
   color: var(--text);
   font: inherit;
@@ -1522,55 +1517,6 @@ html:root[data-paint="light"] {
   text-align: center;
 }
 
-/* The platform's switch shape, sized to the row. */
-.prefs-switch {
-  position: relative;
-  width: 28px;
-  height: 16px;
-  flex: none;
-  appearance: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface-control);
-}
-
-.prefs-switch::after {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  content: "";
-  transition: transform var(--medium) var(--ease);
-}
-
-.prefs-switch:checked {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.prefs-switch:checked::after {
-  background: var(--text-on-accent);
-  transform: translateX(12px);
-}
-
-.prefs-switch:focus-visible {
-  outline: 2px solid var(--brand-focus);
-  outline-offset: 2px;
-}
-
-.prefs-radio-group {
-  display: inline-grid;
-  grid-auto-flow: column;
-  gap: var(--pad-xs);
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--surface-sunken);
-}
-
 /* Colour swatches: a dot each, ringed when chosen. The dot is the label's own `color`. */
 .prefs-swatches {
   display: inline-flex;
@@ -1602,39 +1548,6 @@ html:root[data-paint="light"] {
 .prefs-swatch:has(input:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-.prefs-radio {
-  display: flex;
-  position: relative;
-  height: 28px;
-  align-items: center;
-  padding: 0 var(--pad);
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font-size: var(--text-size-sm);
-  cursor: default;
-}
-
-.prefs-radio:hover {
-  color: var(--text);
-}
-
-.prefs-radio:has(input:checked) {
-  background: var(--accent);
-  color: var(--text-on-accent);
-}
-
-.prefs-radio:focus-within {
-  outline: 2px solid var(--brand-focus);
-  outline-offset: 2px;
-}
-
-.prefs-radio input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 
 .prefs-choices {

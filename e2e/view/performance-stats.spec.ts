@@ -10,7 +10,7 @@ async function showReadout(page: import('@playwright/test').Page) {
     .getByRole('navigation', { name: 'More' })
     .getByRole('button', { name: 'Settings' })
     .click();
-  await page.getByRole('checkbox', { name: 'Show performance graph', exact: true }).check();
+  await page.getByRole('switch', { name: 'Show performance graph', exact: true }).check();
   await page.reload();
   await openApp(page);
 }

@@ -8,6 +8,7 @@
 
 import type { Notice } from '@bezier/ui';
 import { useNotificationSource } from '@bezier/ui';
+import { Button } from '@bezier/ui/system';
 import { useCollab } from './collab/CollabProvider.js';
 import { ProjectPeople } from './collab/ProjectPeople.js';
 import { type ExportBody, ExportMenu } from './ExportMenu.js';
@@ -68,9 +69,7 @@ export function ProjectChrome({
         <div className="menu__anchor menu__anchor--right">
           <div className="menu export-refused" role="status">
             <p>Whoever shared this project has not allowed exporting it.</p>
-            <button className="prefs-button" onClick={onCloseExport} type="button">
-              Close
-            </button>
+            <Button onClick={onCloseExport}>Close</Button>
           </div>
         </div>
       )}

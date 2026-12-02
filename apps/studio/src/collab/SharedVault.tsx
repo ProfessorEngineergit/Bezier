@@ -5,6 +5,7 @@
 
 import type { Member, Present } from '@bezier/sync';
 import { PresenceClient } from '@bezier/sync';
+import { Button } from '@bezier/ui/system';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../boot.js';
 import { useCollab } from './CollabProvider.js';
@@ -170,9 +171,7 @@ export function SharedVault({ vaultId, library }: { vaultId: string; library: Sh
                   : `${projects.length} projects`}
             </span>
             {canWrite && (
-              <button className="prefs-button" onClick={() => setSharing((s) => !s)} type="button">
-                Add a project from this device
-              </button>
+              <Button onClick={() => setSharing((s) => !s)}>Add a project from this device</Button>
             )}
           </div>
           {sharing && (
@@ -222,13 +221,7 @@ export function SharedVault({ vaultId, library }: { vaultId: string; library: Sh
       {viaLink && (
         <p className="collab-note">
           Opened through a read-only link. You can look at every project here and change none.{' '}
-          <button
-            className="prefs-button"
-            onClick={() => void collab.closeLink(vault.id)}
-            type="button"
-          >
-            Forget this link
-          </button>
+          <Button onClick={() => void collab.closeLink(vault.id)}>Forget this link</Button>
         </p>
       )}
     </section>

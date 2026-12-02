@@ -1121,13 +1121,6 @@ body[data-carrying] .tile {
 
 /* Menus here match the editor's (menu.css): same rounding, padding and glass edge. */
 
-/* Background, shadow and blur come from the shared "glass" rule in shell.css; only the border tint
-   is specific to the library. */
-.library .confirm-dialog,
-.library .library-dialog {
-  border-color: var(--library-hairline-strong);
-}
-
 /* unfinished destination, kept quiet */
 
 .library-coming-soon {

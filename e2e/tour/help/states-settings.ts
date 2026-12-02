@@ -64,7 +64,7 @@ export const SETTINGS: Record<string, State> = {
   },
   'settings-general-interface': async (page) => {
     await openPage(page, 'General');
-    const graph = page.getByRole('checkbox', { name: 'Show performance graph', exact: true });
+    const graph = page.getByRole('switch', { name: 'Show performance graph', exact: true });
     return { points: [graph], area: content(page) };
   },
   'settings-general-graph': async (page) => {
@@ -74,7 +74,7 @@ export const SETTINGS: Record<string, State> = {
     await page.getByRole('button', { name: 'Projects', exact: true }).click();
     await settingsButton(page).click();
     await expect(page.getByRole('region', { name: 'Preferences' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Show performance graph', exact: true }).click();
+    await page.getByRole('switch', { name: 'Show performance graph', exact: true }).click();
     // Settings lives on the start page: go back to the projects to open the new one.
     await page.getByRole('button', { name: 'All Projects' }).click();
     await page.locator('.tile__face').first().click();

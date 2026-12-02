@@ -1,5 +1,6 @@
 import { ChannelTag, useChannel } from '@bezier/lessons';
 import { SmoothnessSlider } from '@bezier/ui';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useMemo, useState } from 'react';
 import { arrowThroughList } from './arrow-focus.js';
 import { McpSettings } from './automation/McpSettings.js';
@@ -357,42 +358,33 @@ function Data({ onBackupAll, onReset }: { onBackupAll: () => void; onReset: () =
           label="All projects"
           note="One file with every project and its history. Open it here again to bring them back."
         >
-          <button className="prefs-button" onClick={onBackupAll} type="button">
-            Save backup
-          </button>
+          <Button onClick={onBackupAll}>Save backup</Button>
         </Row>
       </Group>
       <Group label="Preferences">
         <Row label="Restore Bezier defaults" note="Projects and modeling data are preserved.">
           {reset === 'asking' ? (
             <span className="prefs-confirm">
-              <button className="prefs-button" onClick={() => setReset('idle')} type="button">
-                Cancel
-              </button>
-              <button
-                className="prefs-button prefs-button--danger"
+              <Button onClick={() => setReset('idle')}>Cancel</Button>
+              <Button
                 data-armed=""
                 onClick={() => {
                   onReset();
                   setReset('done');
                 }}
-                type="button"
+                variant="danger"
               >
                 Reset all settings
-              </button>
+              </Button>
             </span>
           ) : reset === 'done' ? (
             <span className="prefs-value" role="status">
               Settings reset
             </span>
           ) : (
-            <button
-              className="prefs-button prefs-button--danger"
-              onClick={() => setReset('asking')}
-              type="button"
-            >
+            <Button onClick={() => setReset('asking')} variant="danger">
               Reset settings
-            </button>
+            </Button>
           )}
         </Row>
       </Group>

@@ -277,7 +277,7 @@ button.viewer-pill:not(.viewer-get):hover {
 
 /* In the comments every button is a pill, like every other button here, and a thread's buttons
    start under the start of its text. */
-.viewer-comments .prefs-button {
+.viewer-comments .bz-button {
   padding: 0 14px;
   border-radius: 999px;
 }

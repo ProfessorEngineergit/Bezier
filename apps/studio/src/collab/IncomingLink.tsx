@@ -6,9 +6,10 @@
  */
 
 import { type LinkPreview, parseShareLink, previewLink, type ShareLink } from '@bezier/sync';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
 import { LibraryDialog } from '../LibraryDialogs.js';
-import { Group, Row } from '../PrefsControls.js';
+import { Group, Row, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
 import type { SharedLibrary } from './SharedVault.js';
@@ -165,18 +166,40 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
   const server = state.link.server.replace(/^https:\/\//, '');
   const shared = server === 'sync.bezier-cad.xyz';
   return (
-    <LibraryDialog label="A shared project" onClose={close} restoreFocusTo={null} title={title}>
+    <LibraryDialog
+      actions={
+        <>
+          <Button onClick={close}>{state.step === 'ended' ? 'Close' : 'Not now'}</Button>
+          {(state.step === 'ready' || state.step === 'opening') && (
+            <Button
+              data-testid="open-shared-link"
+              disabled={
+                state.step === 'opening' || (state.link.kind === 'join' && name.trim() === '')
+              }
+              onClick={() => void open()}
+              variant="primary"
+            >
+              {state.step === 'opening' ? 'Opening…' : state.link.kind === 'join' ? 'Join' : 'Open'}
+            </Button>
+          )}
+        </>
+      }
+      label="A shared project"
+      onClose={close}
+      restoreFocusTo={null}
+      title={title}
+    >
       <div className="collab-share">
-        {state.step === 'checking' && <p className="library-dialog__note">Checking the link…</p>}
+        {state.step === 'checking' && <p className="bz-dialog__text">Checking the link…</p>}
         {state.step === 'ended' && (
-          <p className="library-dialog__note">
+          <p className="bz-dialog__text">
             It ran out, was used as often as it may be, or was stopped. Ask whoever sent it for a
             new one.
           </p>
         )}
         {(state.step === 'ready' || state.step === 'opening') && (
           <>
-            <p className="library-dialog__note">
+            <p className="bz-dialog__text">
               {state.link.kind === 'join' && state.preview.role === 'reader'
                 ? 'You can look at it and comment, with your name. Changing it needs an invite to edit.'
                 : state.link.kind === 'join'
@@ -191,11 +214,10 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
             {state.link.kind === 'join' && (
               <Group label="You">
                 <Row label="Your name" note="How the others see you.">
-                  <input
-                    aria-label="Your name"
-                    className="prefs-select collab-field"
+                  <TextInput
+                    label="Your name"
                     maxLength={60}
-                    onChange={(event) => setName(event.target.value)}
+                    onChange={(value) => setName(value)}
                     value={name}
                   />
                 </Row>
@@ -208,23 +230,6 @@ export function IncomingLink({ library }: { library: Omit<SharedLibrary, 'docume
             {problem}
           </p>
         )}
-        <div className="library-dialog__actions">
-          <button onClick={close} type="button">
-            {state.step === 'ended' ? 'Close' : 'Not now'}
-          </button>
-          {(state.step === 'ready' || state.step === 'opening') && (
-            <button
-              data-testid="open-shared-link"
-              disabled={
-                state.step === 'opening' || (state.link.kind === 'join' && name.trim() === '')
-              }
-              onClick={() => void open()}
-              type="button"
-            >
-              {state.step === 'opening' ? 'Opening…' : state.link.kind === 'join' ? 'Join' : 'Open'}
-            </button>
-          )}
-        </div>
       </div>
     </LibraryDialog>
   );

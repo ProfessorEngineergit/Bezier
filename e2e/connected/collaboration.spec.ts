@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
-import { addBox, expectSaid, onBeta, openApp, openItems } from '../app.js';
+import { addBox, choose, expectSaid, onBeta, openApp, openItems } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 /** One server per running worker: Chromium and WebKit run at once and must not share one. */
@@ -72,7 +72,7 @@ async function collaborationSettings(page: Page): Promise<void> {
 
 async function switchOn(page: Page, name: string, machine: string): Promise<void> {
   await collaborationSettings(page);
-  await page.getByRole('checkbox', { name: 'Collaboration' }).check();
+  await page.getByRole('switch', { name: 'Collaboration' }).check();
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Your name').blur();
   await page.getByLabel('This machine').fill(machine);
@@ -137,9 +137,10 @@ async function shareFirst(
   await tile.getByRole('button', { name: 'More options' }).click();
   await page.getByRole('menuitem', { name: 'Share…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share project' });
-  await dialog.getByLabel(access).check();
+  await dialog.getByRole('radio', { name: access }).check();
   // The old read-only link: anyone with it, no name.
-  if (access === 'Can view and comment') await dialog.getByLabel('Anyone with the link').check();
+  if (access === 'Can view and comment')
+    await dialog.getByRole('radio', { name: 'Anyone with the link' }).check();
   await dialog.getByTestId('make-share-link').click();
   await expect(dialog.getByTestId('share-link')).toHaveValue(/#(join|view)=/, { timeout: 30_000 });
   const link = await dialog.getByTestId('share-link').inputValue();
@@ -240,7 +241,7 @@ test('a reader follows a shared project and cannot change it', async ({ page, br
   const { name: project } = await shareFirst(page);
   await page.getByTestId('shared-vault').first().click();
   await page.getByRole('button', { name: 'People' }).click();
-  await page.getByLabel('Invite as').selectOption('reader');
+  await choose(page.getByLabel('Invite as'), 'Can view');
   await page.getByTestId('make-invite').click();
   const invite = await page.getByTestId('invite-link').inputValue();
 

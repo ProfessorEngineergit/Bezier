@@ -3,10 +3,11 @@
  * a server. On: connects to a server, then holds the user and machine names and identity backup.
  */
 
+import { Button } from '@bezier/ui/system';
 import { useState } from 'react';
 import { save } from '../download.js';
 import { openExternal } from '../open-external.js';
-import { Group, Row, Switch } from '../PrefsControls.js';
+import { Group, Row, Switch, TextInput } from '../PrefsControls.js';
 import { CollabAccount } from './CollabAccount.js';
 import { CollabConnect } from './CollabConnect.js';
 import { useCollab } from './CollabProvider.js';
@@ -100,15 +101,13 @@ function ServerSetup() {
     >
       <Row label="Server files" note="Compose, Caddy for HTTPS, and a fresh enrollment code.">
         <span className="collab-inline">
-          <input
-            aria-label="Server address"
-            className="prefs-select collab-field"
-            onChange={(event) => setDomain(event.target.value)}
+          <TextInput
+            label="Server address"
+            onChange={(value) => setDomain(value)}
             placeholder="cad.example.org"
             value={domain}
           />
-          <button
-            className="prefs-button"
+          <Button
             disabled={domain.trim() === ''}
             onClick={() => {
               const name = domain
@@ -125,10 +124,9 @@ function ServerSetup() {
                 if (where !== null) setMade(enrollment);
               });
             }}
-            type="button"
           >
             Download
-          </button>
+          </Button>
         </span>
       </Row>
       {problem !== null && <p className="collab-problem">{problem}</p>}
@@ -141,9 +139,7 @@ function ServerSetup() {
         </Row>
       )}
       <Row label="Server guide" note="Every step, and how to keep a second copy elsewhere.">
-        <button className="prefs-button" onClick={() => openExternal(SERVER_GUIDE)} type="button">
-          Open guide
-        </button>
+        <Button onClick={() => openExternal(SERVER_GUIDE)}>Open guide</Button>
       </Row>
     </Group>
   );

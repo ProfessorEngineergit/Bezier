@@ -64,7 +64,7 @@ async function useStore(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Community settings' }).click();
   await page.getByRole('textbox', { name: 'Store address' }).fill(STORE);
   await page.getByRole('button', { name: 'Use', exact: true }).click();
-  await expect(page.getByRole('checkbox', { name: /^Community/ })).toBeChecked();
+  await expect(page.getByRole('switch', { name: /^Community/ })).toBeChecked();
   await openCommunity(page);
 }
 
@@ -73,7 +73,7 @@ async function learnWithCommunity(page: Page): Promise<void> {
   await library(page)
     .getByRole('button', { name: /^Learn/ })
     .click();
-  await page.getByRole('checkbox', { name: 'Include community lessons' }).check();
+  await page.getByRole('switch', { name: 'Include community lessons' }).check();
 }
 
 test('one address in Settings brings lessons and plugins, and the page names no server', async ({
@@ -135,7 +135,7 @@ test('the switch in Settings takes Community off the page again', async ({ page 
     .getByRole('navigation', { name: 'Preference sections' })
     .getByRole('button', { name: /^Community/ })
     .click();
-  await page.getByRole('checkbox', { name: /^Community/ }).uncheck();
+  await page.getByRole('switch', { name: /^Community/ }).uncheck();
   await openCommunity(page);
   await page.getByRole('radio', { name: 'Plugins' }).click();
   await expect(page.getByRole('button', { name: 'Turn on Community' })).toBeVisible();

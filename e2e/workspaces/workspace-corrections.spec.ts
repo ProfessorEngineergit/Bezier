@@ -175,7 +175,7 @@ test('the optional top-bar graph measures actual timing and rolls through three 
     .getByRole('navigation', { name: 'More' })
     .getByRole('button', { name: 'Settings' })
     .click();
-  const option = page.getByRole('checkbox', { name: 'Show performance graph', exact: true });
+  const option = page.getByRole('switch', { name: 'Show performance graph', exact: true });
   await option.check();
   await page.reload();
   await openApp(page);

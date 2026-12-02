@@ -7,10 +7,11 @@
  */
 
 import type { Member, VaultHandle } from '@bezier/sync';
+import { Button, Buttons } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../boot.js';
 import { LibraryDialog } from '../LibraryDialogs.js';
-import { Group, Row, Segmented, Switch } from '../PrefsControls.js';
+import { Group, Row, Segmented, Select, Switch, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
 import {
@@ -113,6 +114,13 @@ export function ShareDialog({
 
   return (
     <LibraryDialog
+      actions={
+        collab.connected ? (
+          <Button onClick={onClose} variant="primary">
+            Done
+          </Button>
+        ) : undefined
+      }
       label="Share project"
       onClose={onClose}
       restoreFocusTo={null}
@@ -163,13 +171,6 @@ export function ShareDialog({
             )}
           </>
         )}
-        {collab.connected && (
-          <div className="library-dialog__actions">
-            <button onClick={onClose} type="button">
-              Done
-            </button>
-          </div>
-        )}
       </div>
     </LibraryDialog>
   );
@@ -199,17 +200,16 @@ function FirstTime({
         else onStart(name);
       }}
     >
-      <p className="library-dialog__note">
+      <p className="bz-dialog__text">
         People you share with see changes as they are made and can work in it at the same time.
         Everything is encrypted on this computer before it leaves.
       </p>
       <Group label="You">
         <Row label="Your name" note="How others in a shared project see you.">
-          <input
-            aria-label="Your name"
-            className="prefs-select collab-field"
+          <TextInput
+            label="Your name"
             maxLength={60}
-            onChange={(event) => setName(event.target.value)}
+            onChange={setName}
             placeholder="Johann"
             required
             value={name}
@@ -219,34 +219,27 @@ function FirstTime({
       <details className="collab-share__server" onToggle={(e) => setOwn(e.currentTarget.open)}>
         <summary>Use a server you run</summary>
         <Row label="Server" note={`Instead of ${SHARED_SERVER}, which anyone may use.`}>
-          <input
-            aria-label="Server address"
-            className="prefs-select collab-field"
-            onChange={(event) => setServer(event.target.value)}
+          <TextInput
+            label="Server address"
+            onChange={setServer}
             placeholder="sync.example.org"
             value={server}
           />
         </Row>
         <Row label="Enrollment code" note="If the server asks for one.">
-          <input
-            aria-label="Enrollment code"
-            className="prefs-select collab-field"
-            onChange={(event) => setCode(event.target.value)}
-            value={code}
-          />
+          <TextInput label="Enrollment code" onChange={setCode} value={code} />
         </Row>
       </details>
-      <div className="library-dialog__actions">
-        <button onClick={onCancel} type="button">
-          Cancel
-        </button>
-        <button
+      <Buttons>
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button
           disabled={busy || name.trim() === '' || (own && server.trim() === '')}
           type="submit"
+          variant="primary"
         >
           {busy ? 'Getting ready…' : 'Continue'}
-        </button>
-      </div>
+        </Button>
+      </Buttons>
     </form>
   );
 }
@@ -343,29 +336,23 @@ function LinkMaker({
         </>
       )}
       <Row label="Ends after">
-        <select
-          aria-label="Ends after"
-          className="prefs-select"
-          onChange={(event) => {
-            setDays(Number(event.target.value));
+        <Select
+          label="Ends after"
+          onChange={(next) => {
+            setDays(Number(next));
             setMade(null);
             setCopied(false);
           }}
-          value={days}
-        >
-          {LINK_DAYS[access].map((d) => (
-            <option key={d} value={d}>
-              {d === 1 ? 'a day' : `${d} days`}
-            </option>
-          ))}
-        </select>
+          options={LINK_DAYS[access].map((d) => [String(d), d === 1 ? 'a day' : `${d} days`])}
+          value={String(days)}
+        />
       </Row>
       {made === null ? (
         <Row label="">
-          <button
-            className="prefs-button prefs-button--primary"
+          <Button
             data-testid="make-share-link"
             disabled={busy}
+            variant="primary"
             onClick={() =>
               void make(access, days, rights).then((next) => {
                 if (next === null) return;
@@ -373,10 +360,9 @@ function LinkMaker({
                 void copy(next.link);
               })
             }
-            type="button"
           >
             {busy ? 'Making the link…' : 'Copy link'}
-          </button>
+          </Button>
         </Row>
       ) : (
         <Row
@@ -384,18 +370,16 @@ function LinkMaker({
           note={`Works until ${ends(made.expiresAt)}, or until you stop it below.`}
         >
           <span className="collab-inline">
-            <input
-              aria-label="Share link"
-              className="prefs-select collab-field collab-field--wide"
+            <TextInput
+              className="collab-field--wide"
               data-testid="share-link"
+              label="Share link"
               onFocus={(event) => event.currentTarget.select()}
               readOnly
               ref={field}
               value={made.link}
             />
-            <button className="prefs-button" onClick={() => void copy(made.link)} type="button">
-              Copy
-            </button>
+            <Button onClick={() => void copy(made.link)}>Copy</Button>
           </span>
         </Row>
       )}
@@ -415,18 +399,16 @@ function BackupNudge() {
         note="It lives on this computer only; with a backup you can use it on another."
       >
         <span className="collab-inline">
-          <input
-            aria-label="Backup passphrase"
+          <TextInput
             autoComplete="new-password"
-            className="prefs-select collab-field"
+            label="Backup passphrase"
             minLength={10}
-            onChange={(event) => setPassphrase(event.target.value)}
+            onChange={setPassphrase}
             placeholder="Passphrase, 10 characters or more"
             type="password"
             value={passphrase}
           />
-          <button
-            className="prefs-button"
+          <Button
             disabled={passphrase.length < 10}
             onClick={() =>
               void collab
@@ -436,10 +418,9 @@ function BackupNudge() {
                   setProblem(error instanceof Error ? error.message : String(error)),
                 )
             }
-            type="button"
           >
             Save
-          </button>
+          </Button>
         </span>
       </Row>
       {problem !== null && (

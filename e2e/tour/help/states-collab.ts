@@ -23,7 +23,7 @@ async function settings(page: Page): Promise<void> {
 /** Enabled, with a name and machine, and connected to this worker's server. */
 async function connected(page: Page, name: string, machine: string): Promise<void> {
   await settings(page);
-  await page.getByRole('checkbox', { name: 'Collaboration' }).check();
+  await page.getByRole('switch', { name: 'Collaboration' }).check();
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Your name').blur();
   await page.getByLabel('This machine').fill(machine);
@@ -46,12 +46,12 @@ async function shareDialog(page: Page): Promise<void> {
 export const COLLAB: Record<string, State> = {
   'collaboration-settings': async (page) => {
     await settings(page);
-    await page.getByRole('checkbox', { name: 'Collaboration' }).check();
+    await page.getByRole('switch', { name: 'Collaboration' }).check();
     const connect = page.getByRole('button', { name: /Create an account/ });
     await expect(connect).toBeVisible();
     return {
-      points: [page.getByRole('checkbox', { name: 'Collaboration' })],
-      area: [page.getByRole('checkbox', { name: 'Collaboration' }), connect],
+      points: [page.getByRole('switch', { name: 'Collaboration' })],
+      area: [page.getByRole('switch', { name: 'Collaboration' }), connect],
     };
   },
   'collaboration-share': async (page) => {
@@ -80,7 +80,7 @@ export const COLLAB: Record<string, State> = {
     await bob.goto('/');
     await expect(bob.locator('.library[data-loaded]')).toBeVisible();
     await settings(bob);
-    await bob.getByRole('checkbox', { name: 'Collaboration' }).check();
+    await bob.getByRole('switch', { name: 'Collaboration' }).check();
     await bob.getByLabel('Your name').fill('Bob');
     await bob.getByLabel('Your name').blur();
     await bob.getByLabel('This machine').fill('Bob’s MacBook');

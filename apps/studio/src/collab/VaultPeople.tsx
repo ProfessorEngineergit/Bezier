@@ -14,8 +14,9 @@ import {
   type ViewLink,
   withdrawViewLink,
 } from '@bezier/sync';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
-import { Group, Row } from '../PrefsControls.js';
+import { Group, Row, Select, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 
 const ROLES: readonly (readonly [Role, string])[] = [
@@ -104,30 +105,21 @@ export function VaultPeople({
             note={`Since ${new Date(m.addedAt).toLocaleDateString()}`}
           >
             <span className="collab-inline">
-              <select
-                aria-label={`Role of ${nameOf(m)}`}
-                className="prefs-select"
+              <Select
                 disabled={!isAdmin || m.userId === me}
-                onChange={(event) =>
-                  void act(() => client().share(vault, m.userId, event.target.value as Role))
-                }
+                label={`Role of ${nameOf(m)}`}
+                onChange={(next) => void act(() => client().share(vault, m.userId, next as Role))}
+                options={ROLES}
                 value={m.role}
-              >
-                {ROLES.map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+              />
               {isAdmin && m.userId !== me && (
-                <button
-                  className="prefs-button prefs-button--danger"
+                <Button
                   data-testid="remove-member"
                   onClick={() => void act(() => client().removeMember(vault, m.userId))}
-                  type="button"
+                  variant="danger"
                 >
                   Remove
-                </button>
+                </Button>
               )}
             </span>
           </Row>
@@ -141,14 +133,13 @@ export function VaultPeople({
               label={invite.role === 'reader' ? 'Invite to look' : 'Invite to edit'}
               note={`${invite.uses === 1 ? 'One use' : `${invite.uses} uses`} left, until ${new Date(invite.expiresAt).toLocaleDateString()}`}
             >
-              <button
-                className="prefs-button prefs-button--danger"
+              <Button
                 data-testid="stop-invite"
                 onClick={() => void act(() => client().withdrawInvite(vault, invite.id))}
-                type="button"
+                variant="danger"
               >
                 Stop
-              </button>
+              </Button>
             </Row>
           ))}
           {views.map((v) => (
@@ -157,14 +148,13 @@ export function VaultPeople({
               label={v.label || 'A link to look'}
               note={`Until ${new Date(v.expiresAt).toLocaleDateString()}`}
             >
-              <button
-                className="prefs-button prefs-button--danger"
+              <Button
                 data-testid="stop-view-link"
                 onClick={() => void act(() => withdrawViewLink(client().conn, vault, v.id))}
-                type="button"
+                variant="danger"
               >
                 Stop
-              </button>
+              </Button>
             </Row>
           ))}
         </Group>
@@ -181,28 +171,20 @@ export function VaultPeople({
           {makers && (
             <Row label="Invite link">
               <span className="collab-inline">
-                <select
-                  aria-label="Invite as"
-                  className="prefs-select"
-                  onChange={(event) => setRole(event.target.value as Role)}
+                <Select
+                  label="Invite as"
+                  onChange={(next) => setRole(next as Role)}
+                  options={ROLES}
                   value={role}
-                >
-                  {ROLES.map(([value, text]) => (
-                    <option key={value} value={value}>
-                      {text}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  className="prefs-button"
+                />
+                <Button
                   data-testid="make-invite"
                   onClick={() =>
                     void act(async () => setInvite((await client().invite(vault, role)).link))
                   }
-                  type="button"
                 >
                   Make link
-                </button>
+                </Button>
               </span>
             </Row>
           )}
@@ -212,15 +194,13 @@ export function VaultPeople({
             note="Their id, from their Collaboration settings."
           >
             <span className="collab-inline">
-              <input
-                aria-label="Their id"
-                className="prefs-select collab-field"
-                onChange={(event) => setAddId(event.target.value.trim().toLowerCase())}
+              <TextInput
+                label="Their id"
+                onChange={(value) => setAddId(value.trim().toLowerCase())}
                 placeholder="32 characters"
                 value={addId}
               />
-              <button
-                className="prefs-button"
+              <Button
                 disabled={!/^[0-9a-f]{32}$/.test(addId)}
                 onClick={() =>
                   void act(async () => {
@@ -228,10 +208,9 @@ export function VaultPeople({
                     setAddId('');
                   })
                 }
-                type="button"
               >
                 Add
-              </button>
+              </Button>
             </span>
           </Row>
         </Group>
@@ -243,15 +222,13 @@ export function VaultPeople({
         >
           <Row label="New link">
             <span className="collab-inline">
-              <input
-                aria-label="What the link is for"
-                className="prefs-select collab-field"
-                onChange={(event) => setLabel(event.target.value)}
+              <TextInput
+                label="What the link is for"
+                onChange={(value) => setLabel(value)}
                 placeholder="For the client"
                 value={label}
               />
-              <button
-                className="prefs-button"
+              <Button
                 data-testid="make-view-link"
                 disabled={label.trim() === ''}
                 onClick={() =>
@@ -263,10 +240,9 @@ export function VaultPeople({
                     setLabel('');
                   })
                 }
-                type="button"
               >
                 Make link
-              </button>
+              </Button>
             </span>
           </Row>
           {view !== null && <LinkRow link={view} testid="view-link" />}
@@ -276,13 +252,12 @@ export function VaultPeople({
               label={v.label || 'A read-only link'}
               note={`Until ${new Date(v.expiresAt).toLocaleDateString()}`}
             >
-              <button
-                className="prefs-button prefs-button--danger"
+              <Button
                 onClick={() => void act(() => withdrawViewLink(client().conn, vault, v.id))}
-                type="button"
+                variant="danger"
               >
                 Withdraw
-              </button>
+              </Button>
             </Row>
           ))}
         </Group>
@@ -290,13 +265,12 @@ export function VaultPeople({
       {makers && (
         <Group label="Leave">
           <Row label="Leave this vault" note="Someone has to invite you again to come back.">
-            <button
-              className="prefs-button prefs-button--danger"
+            <Button
               onClick={() => void act(() => client().removeMember(vault, me ?? '', false))}
-              type="button"
+              variant="danger"
             >
               Leave
-            </button>
+            </Button>
           </Row>
         </Group>
       )}
@@ -309,20 +283,18 @@ function LinkRow({ link, testid }: { link: string; testid: string }) {
   return (
     <Row label="Link">
       <span className="collab-inline">
-        <input
-          aria-label="Link"
-          className="prefs-select collab-field collab-field--wide"
+        <TextInput
+          label="Link"
           data-testid={testid}
           readOnly
           value={link}
+          className="collab-field--wide"
         />
-        <button
-          className="prefs-button"
+        <Button
           onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
-          type="button"
         >
           {copied ? 'Copied' : 'Copy'}
-        </button>
+        </Button>
       </span>
     </Row>
   );

@@ -10,9 +10,11 @@ import type { CameraView } from '@bezier/renderer';
 import type { Comment, CommentAnchor } from '@bezier/sync';
 import { MAX_COMMENT } from '@bezier/sync';
 import { CommentIcon } from '@bezier/ui';
+import { Button } from '@bezier/ui/system';
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { InspectionPanel } from '../InspectionPanel.js';
+import { TextInput } from '../PrefsControls.js';
 import type { ViewportHandle } from '../Viewport.js';
 import { useCollab } from './CollabProvider.js';
 import { type AnchorLookup, faceOf, type Placed, placeAnchor } from './comment-anchor.js';
@@ -140,17 +142,14 @@ export function CommentsPanel({
           {comments.canAdd && comments.name === '' && <NameField onSet={comments.setName} />}
           {comments.canAdd && comments.name !== '' && (
             <div className="comments__actions">
-              <button
-                className="prefs-button prefs-button--primary"
+              <Button
                 data-testid="comment-on-model"
                 onClick={() => setPicking(true)}
-                type="button"
+                variant="primary"
               >
                 Comment on the model
-              </button>
-              <button className="prefs-button" onClick={() => setDraft({})} type="button">
-                Comment
-              </button>
+              </Button>
+              <Button onClick={() => setDraft({})}>Comment</Button>
             </div>
           )}
           {draft !== null && (
@@ -234,18 +233,18 @@ function NameField({ onSet }: { onSet: (name: string) => void }) {
         if (name.trim() !== '') onSet(name.trim());
       }}
     >
-      <label>
-        Your name, shown with your comments
-        <input
-          className="prefs-select collab-field"
+      <div className="comments__name-field">
+        <span aria-hidden="true">Your name, shown with your comments</span>
+        <TextInput
+          label="Your name, shown with your comments"
           maxLength={60}
-          onChange={(event) => setName(event.target.value)}
+          onChange={setName}
           value={name}
         />
-      </label>
-      <button className="prefs-button" disabled={name.trim() === ''} type="submit">
+      </div>
+      <Button disabled={name.trim() === ''} type="submit">
         Go on
-      </button>
+      </Button>
     </form>
   );
 }
@@ -286,17 +285,15 @@ function Composer({
         value={text}
       />
       <span className="comments__actions">
-        <button className="prefs-button" onClick={onCancel} type="button">
-          Cancel
-        </button>
-        <button
-          className="prefs-button prefs-button--primary"
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button
           data-testid="send-comment"
           disabled={text.trim() === ''}
           type="submit"
+          variant="primary"
         >
           Send
-        </button>
+        </Button>
       </span>
     </form>
   );
@@ -326,17 +323,10 @@ function Reply({
   }
   return (
     <span className="comments__actions comments__actions--thread">
-      <button className="prefs-button" onClick={() => setWriting(true)} type="button">
-        Answer
-      </button>
-      <button
-        className="prefs-button"
-        data-testid="resolve-comment"
-        onClick={onResolve}
-        type="button"
-      >
+      <Button onClick={() => setWriting(true)}>Answer</Button>
+      <Button data-testid="resolve-comment" onClick={onResolve}>
         {resolved ? 'Open again' : 'Resolve'}
-      </button>
+      </Button>
     </span>
   );
 }

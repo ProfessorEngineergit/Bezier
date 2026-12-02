@@ -7,6 +7,7 @@
 
 import { previewLink } from '@bezier/sync';
 import { CommentIcon, ExportIcon } from '@bezier/ui';
+import { Button } from '@bezier/ui/system';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishLoading } from '../boot-loader.js';
 import { useCollab } from '../collab/CollabProvider.js';
@@ -251,13 +252,7 @@ export function ViewerApp() {
                 <div className="menu__anchor menu__anchor--right">
                   <div className="menu export-refused" role="status">
                     <p>Whoever shared this project has not allowed exporting it.</p>
-                    <button
-                      className="prefs-button"
-                      onClick={() => setExportOpen(false)}
-                      type="button"
-                    >
-                      Close
-                    </button>
+                    <Button onClick={() => setExportOpen(false)}>Close</Button>
                   </div>
                 </div>
               )}

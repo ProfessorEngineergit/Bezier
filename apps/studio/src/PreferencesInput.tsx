@@ -22,6 +22,7 @@ import {
   keyConflicts,
   resolveKeymap,
 } from '@bezier/ui';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
 import { NavigationGestures } from './NavigationGestures.js';
 import { Group, Keys, Row, Select, Switch } from './PrefsControls.js';
@@ -86,13 +87,9 @@ export function NavigationSettings({ prefs, set }: { prefs: AppPrefs; set: Sette
             label={changedMoves === 1 ? '1 action changed' : `${changedMoves} actions changed`}
             note={`Back to how ${preset.label} moves the camera.`}
           >
-            <button
-              className="prefs-button"
-              onClick={() => change({ drags: {}, scrolls: {} })}
-              type="button"
-            >
+            <Button onClick={() => change({ drags: {}, scrolls: {} })}>
               Reset All Mouse Bindings
-            </button>
+            </Button>
           </Row>
         )}
       </Group>
@@ -276,13 +273,9 @@ export function ShortcutSettings({ prefs, set }: { prefs: AppPrefs; set: Setter 
             label={changedCount === 1 ? '1 key changed' : `${changedCount} keys changed`}
             note={`Back to the ${presetLabel} keys, every change undone.`}
           >
-            <button
-              className="prefs-button"
-              onClick={() => set('keymap', { ...keymap, overrides: {} })}
-              type="button"
-            >
+            <Button onClick={() => set('keymap', { ...keymap, overrides: {} })}>
               Reset All Key Bindings
-            </button>
+            </Button>
           </Row>
         )}
       </Group>

@@ -4,6 +4,7 @@
  */
 
 import { type Channel, ChannelTag, setChannel, useChannel } from '@bezier/lessons';
+import { Button } from '@bezier/ui/system';
 import { isTauri } from '@tauri-apps/api/core';
 import { CHANNEL_FEATURES } from './channel-features.js';
 import { openExternal } from './open-external.js';
@@ -75,14 +76,12 @@ function UpdateCheck({
               : (NEWEST[update.status] ?? '')
           }
         >
-          <button
-            className="prefs-button"
+          <Button
             disabled={update.status === 'checking' || installing}
             onClick={() => void checkForUpdate()}
-            type="button"
           >
             Look now
-          </button>
+          </Button>
         </Row>
         {release !== null && update.status !== 'current' && (
           <Row
@@ -96,22 +95,11 @@ function UpdateCheck({
             }
           >
             {update.status === 'not-installed' ? (
-              <button
-                className="prefs-button"
-                onClick={() => openExternal(release.url)}
-                type="button"
-              >
-                Release page
-              </button>
+              <Button onClick={() => openExternal(release.url)}>Release page</Button>
             ) : (
-              <button
-                className="prefs-button"
-                disabled={installing}
-                onClick={() => void installUpdate()}
-                type="button"
-              >
+              <Button disabled={installing} onClick={() => void installUpdate()}>
                 {installing ? 'Installing…' : 'Update now'}
-              </button>
+              </Button>
             )}
           </Row>
         )}

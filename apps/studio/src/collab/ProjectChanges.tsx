@@ -5,7 +5,9 @@
  */
 
 import type { CadDocument } from '@bezier/core';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
+import { TextInput } from '../PrefsControls.js';
 import { type Change, createBranch, discardBranch, historyOf, mergeBranch } from './branches.js';
 import { type OpenProject, useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
@@ -133,22 +135,12 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
             A branch of <b>{parent.name}</b>.
           </p>
           <div className="collab-changes__row">
-            <button
-              className="prefs-button"
-              disabled={busy}
-              onClick={() => void merge()}
-              type="button"
-            >
+            <Button disabled={busy} onClick={() => void merge()}>
               Merge into {parent.name}
-            </button>
-            <button
-              className="prefs-button"
-              disabled={busy}
-              onClick={() => void discard()}
-              type="button"
-            >
+            </Button>
+            <Button disabled={busy} onClick={() => void discard()}>
               Discard branch
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -161,31 +153,22 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
             void branch();
           }}
         >
-          <label>
-            <span>
+          <div className="collab-changes__field">
+            <span aria-hidden="true">
               {from === null ? 'New branch from here' : `New branch from before “${from.label}”`}
             </span>
-            <input
-              aria-label="Branch name"
-              className="prefs-select"
-              onChange={(event) => setBranchName(event.target.value)}
+            <TextInput
+              label="Branch name"
+              onChange={setBranchName}
               placeholder="Name, for example Taller lid"
               value={branchName}
             />
-          </label>
+          </div>
           <div className="collab-changes__row">
-            <button
-              className="prefs-button"
-              disabled={busy || branchName.trim() === ''}
-              type="submit"
-            >
+            <Button disabled={busy || branchName.trim() === ''} type="submit">
               Start branch
-            </button>
-            {from !== null && (
-              <button className="prefs-button" onClick={() => setFrom(null)} type="button">
-                From here instead
-              </button>
-            )}
+            </Button>
+            {from !== null && <Button onClick={() => setFrom(null)}>From here instead</Button>}
           </div>
         </form>
       )}

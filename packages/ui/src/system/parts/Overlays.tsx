@@ -2,7 +2,7 @@
  * Dropdown, dialog and the hint pill: the floating parts besides the menu (`Menu.tsx`).
  */
 
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLayer } from '../layers.js';
 import { Key } from './Controls.js';
@@ -27,12 +27,14 @@ export function Dropdown<T extends string>({
   options,
   onChange,
   className,
+  disabled = false,
 }: {
   label: string;
   value: T;
   options: readonly DropdownOption<T>[];
   onChange: (value: T) => void;
   className?: string;
+  disabled?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<{ keyboard: boolean } | null>(null);
@@ -44,6 +46,7 @@ export function Dropdown<T extends string>({
         aria-haspopup="menu"
         aria-label={`${label}: ${current?.label ?? ''}`}
         className={cx('bz-field', 'bz-dropdown', className)}
+        disabled={disabled}
         onClick={(event) => setOpen(open === null ? { keyboard: event.detail === 0 } : null)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -82,6 +85,8 @@ export function Dropdown<T extends string>({
           label={label}
           minWidth={button.current.offsetWidth}
           onClose={() => setOpen(null)}
+          // A long list (sizes, fonts) gets a field to find its entry by name.
+          search={options.length > 12 ? `Find ${label.toLowerCase()}` : undefined}
           trigger={button.current}
         />
       )}
@@ -102,6 +107,8 @@ export function Dialog({
   onClose,
   width,
   trigger,
+  alert = false,
+  className,
 }: {
   label: string;
   title: ReactNode;
@@ -111,9 +118,14 @@ export function Dialog({
   width?: number;
   /** What opened it, to give focus back to (WebKit does not focus a clicked button). */
   trigger?: Element | null;
+  /**
+   * A question before something that cannot be undone: announced at once (`alertdialog`), and
+   * focus starts on the first action, which is the safe one.
+   */
+  alert?: boolean;
+  className?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
-  const titleId = useId();
   useLayer(
     'dialog',
     true,
@@ -126,9 +138,11 @@ export function Dialog({
   // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves in once, when it opens
   useEffect(() => {
     const back = trigger ?? document.activeElement;
-    const first = panel.current?.querySelector<HTMLElement>(
-      'input, button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
+    const first = alert
+      ? panel.current?.querySelector<HTMLElement>('.bz-dialog__actions button')
+      : panel.current?.querySelector<HTMLElement>(
+          '.bz-dialog__body input, .bz-dialog__body button:not([disabled]), .bz-dialog__body [tabindex]:not([tabindex="-1"]), .bz-dialog__actions button',
+        );
     (first ?? panel.current)?.focus({ preventScroll: true });
     return () => {
       // Only when focus was still in the dialog: an action that moved it on purpose keeps it.
@@ -142,20 +156,27 @@ export function Dialog({
     if (event.key !== 'Tab' || panel.current === null) return;
     const focusable = [
       ...panel.current.querySelectorAll<HTMLElement>(
-        'input, button:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        'input:not([disabled]), button:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
-    ];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (first === undefined || last === undefined) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    ].filter((element) => element.getClientRects().length > 0);
+    if (focusable.length === 0) return;
+    // Every step is moved here, not only the wrap: WebKit does not stop on buttons with Tab.
+    event.preventDefault();
+    const at = focusable.indexOf(document.activeElement as HTMLElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = at < 0 ? (event.shiftKey ? focusable.length - 1 : 0) : at + step;
+    focusable[(next + focusable.length) % focusable.length]?.focus();
   };
+  // Two literal roles rather than one from a variable, so the checker sees each one.
+  const inside = (
+    <>
+      <header className="bz-panel__head">
+        <h2 className="bz-panel__title">{title}</h2>
+      </header>
+      <div className="bz-dialog__body">{children}</div>
+      {actions !== undefined && <div className="bz-buttons bz-dialog__actions">{actions}</div>}
+    </>
+  );
   return createPortal(
     <div className="bz-dialog-layer">
       <button
@@ -165,25 +186,33 @@ export function Dialog({
         tabIndex={-1}
         type="button"
       />
-      <div
-        aria-label={label}
-        aria-labelledby={titleId}
-        aria-modal="true"
-        className="bz-panel bz-dialog"
-        onKeyDown={trap}
-        ref={panel}
-        role="dialog"
-        style={width === undefined ? undefined : { width }}
-        tabIndex={-1}
-      >
-        <header className="bz-panel__head">
-          <h2 className="bz-panel__title" id={titleId}>
-            {title}
-          </h2>
-        </header>
-        <div className="bz-dialog__body">{children}</div>
-        {actions !== undefined && <div className="bz-buttons bz-dialog__actions">{actions}</div>}
-      </div>
+      {alert ? (
+        <div
+          aria-label={label}
+          aria-modal="true"
+          className={cx('bz-panel', 'bz-dialog', className)}
+          onKeyDown={trap}
+          ref={panel}
+          role="alertdialog"
+          style={width === undefined ? undefined : { width }}
+          tabIndex={-1}
+        >
+          {inside}
+        </div>
+      ) : (
+        <div
+          aria-label={label}
+          aria-modal="true"
+          className={cx('bz-panel', 'bz-dialog', className)}
+          onKeyDown={trap}
+          ref={panel}
+          role="dialog"
+          style={width === undefined ? undefined : { width }}
+          tabIndex={-1}
+        >
+          {inside}
+        </div>
+      )}
     </div>,
     document.body,
   );

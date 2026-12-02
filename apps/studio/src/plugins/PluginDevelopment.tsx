@@ -4,8 +4,9 @@
  * was never installed.
  */
 
+import { Button } from '@bezier/ui/system';
 import { type FormEvent, useState } from 'react';
-import { Group, Row } from '../PrefsControls.js';
+import { Group, Row, TextInput } from '../PrefsControls.js';
 import { devAddressProblem, setDevPluginAddress, useDevPluginAddress } from './dev-plugin.js';
 
 export function PluginDevelopment() {
@@ -32,20 +33,15 @@ export function PluginDevelopment() {
         }
       >
         <form className="community-address" onSubmit={use}>
-          <input
-            aria-label="Development server address"
-            className="prefs-select collab-field"
-            onChange={(event) => setTyped(event.target.value)}
+          <TextInput
+            label="Development server address"
+            onChange={(value) => setTyped(value)}
             value={typed}
           />
-          <button className="prefs-button" disabled={problem !== null} type="submit">
+          <Button disabled={problem !== null} type="submit">
             Load
-          </button>
-          {address !== '' && (
-            <button className="prefs-button" onClick={() => setDevPluginAddress('')} type="button">
-              Stop
-            </button>
-          )}
+          </Button>
+          {address !== '' && <Button onClick={() => setDevPluginAddress('')}>Stop</Button>}
         </form>
       </Row>
     </Group>

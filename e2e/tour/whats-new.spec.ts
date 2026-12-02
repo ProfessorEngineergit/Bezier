@@ -123,7 +123,7 @@ test("what's new in 1.5", async ({ page, browser }) => {
   await dialog.getByLabel('Server address').fill(SERVER);
   await dialog.getByLabel('Enrollment code').fill(CODE);
   await dialog.getByRole('button', { name: 'Continue' }).click();
-  await dialog.getByLabel('Can edit').check();
+  await dialog.getByRole('radio', { name: 'Can edit' }).check();
   await dialog.getByTestId('make-share-link').click();
   const field = dialog.getByTestId('share-link');
   await expect(field).toHaveValue(/#join=/, { timeout: 30_000 });
@@ -131,12 +131,12 @@ test("what's new in 1.5", async ({ page, browser }) => {
   await shot(page, 'share', page.getByTestId('share-button'));
 
   // A link to look and comment, without exporting.
-  await dialog.getByLabel('Can view and comment').check();
-  await dialog.getByLabel('Anyone with the link').check();
+  await dialog.getByRole('radio', { name: 'Can view and comment' }).check();
+  await dialog.getByRole('radio', { name: 'Anyone with the link' }).check();
   await dialog.getByLabel('May export the model').setChecked(false);
   await dialog.getByTestId('make-share-link').click();
   await expect(field).toHaveValue(/#view=/, { timeout: 30_000 });
-  await shot(page, 'look', dialog.getByLabel('Can view and comment'));
+  await shot(page, 'look', dialog.getByRole('radio', { name: 'Can view and comment' }));
   await dialog.getByRole('button', { name: 'Done' }).click();
 
   // Lena joins with the link, the way the page on bezier-cad.xyz hands it over, and comments.

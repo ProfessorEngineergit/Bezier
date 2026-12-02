@@ -103,15 +103,6 @@
   align-items: center;
 }
 
-.collab-field {
-  width: 220px;
-  min-width: 0;
-}
-
-.collab-field--wide {
-  width: 340px;
-}
-
 .collab-code {
   color: var(--text-dim);
   font-family: var(--font-mono);
@@ -124,7 +115,6 @@
 }
 
 .collab-ways .prefs-action:focus-visible,
-.collab-primary:focus-visible,
 .collab-shared button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -134,26 +124,6 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: var(--pad-lg);
-}
-
-/* The page's one main action. */
-.collab-primary {
-  min-height: 32px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--text-on-accent);
-  font: inherit;
-  font-weight: 600;
-}
-
-.collab-primary:hover {
-  background: var(--accent-hover);
-}
-
-.collab-primary:disabled {
-  opacity: 0.6;
 }
 
 .collab-problem {
@@ -166,8 +136,8 @@
   .collab-splash {
     grid-template-columns: 1fr;
   }
-  .collab-field,
-  .collab-field--wide {
+  .prefs-row .bz-field:not(.bz-dropdown),
+  .prefs-row .collab-field--wide {
     width: 100%;
   }
 }
@@ -389,7 +359,7 @@
   margin: 0;
 }
 
-.collab-changes__new label {
+.collab-changes__field {
   display: grid;
   gap: 6px;
 }
@@ -496,10 +466,6 @@
   justify-content: flex-end;
 }
 
-.prefs-switch:disabled {
-  opacity: 0.45;
-}
-
 /* Comments (Comments.tsx): the count on the button, threads in the panel, pins on the model. */
 .comments-count {
   min-width: 16px;
@@ -549,7 +515,7 @@
   font-size: var(--text-size-sm);
 }
 
-.comments__name label {
+.comments__name-field {
   display: grid;
   gap: var(--pad-xs);
 }

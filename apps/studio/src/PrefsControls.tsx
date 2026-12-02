@@ -1,8 +1,15 @@
 /**
  * The building blocks of the Settings pages: group, row, switch, choice, select, note and keycaps.
+ * The controls are the design system's (`@bezier/ui/system`), under the names the pages already use.
  */
 
 import { isApple } from '@bezier/ui';
+import {
+  Dropdown,
+  Segment,
+  Switch as SystemSwitch,
+  TextField as SystemTextField,
+} from '@bezier/ui/system';
 
 export function Group({
   label,
@@ -51,16 +58,7 @@ export function Switch({
   onChange: (value: boolean) => void;
   disabled?: boolean;
 }) {
-  return (
-    <input
-      aria-label={label}
-      checked={checked}
-      className="prefs-switch"
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.checked)}
-      type="checkbox"
-    />
-  );
+  return <SystemSwitch checked={checked} disabled={disabled} label={label} onChange={onChange} />;
 }
 export function Segmented<T extends string>({
   name,
@@ -74,14 +72,13 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="prefs-radio-group">
-      {options.map(([id, label]) => (
-        <label className="prefs-radio" key={id}>
-          <input checked={value === id} name={name} onChange={() => onChange(id)} type="radio" />
-          {label}
-        </label>
-      ))}
-    </div>
+    <Segment
+      className="prefs-segment"
+      label={name}
+      onChange={onChange}
+      options={options.map(([id, label]) => ({ value: id, label }))}
+      value={value}
+    />
   );
 }
 /** A row of colour swatches, each named for screen readers and on hover. */
@@ -99,7 +96,7 @@ export function Swatches({
   return (
     <div className="prefs-swatches">
       {options.map(([colour, label]) => (
-        <label className="prefs-swatch" key={colour} title={label} style={{ color: colour }}>
+        <label className="prefs-swatch" data-tip={label} key={colour} style={{ color: colour }}>
           <input
             aria-label={label}
             checked={value === colour}
@@ -142,26 +139,48 @@ export function Select({
   options,
   onChange,
   label,
+  disabled = false,
 }: {
   value: string;
   options: readonly (readonly [string, string])[];
   onChange: (value: string) => void;
   /** Accessible label, since the row label is not a <label>. */
   label?: string;
+  disabled?: boolean;
 }) {
   return (
-    <select
-      aria-label={label}
-      className="prefs-select"
-      onChange={(event) => onChange(event.target.value)}
+    <Dropdown
+      className="prefs-dropdown"
+      disabled={disabled}
+      label={label ?? ''}
+      onChange={onChange}
+      options={options.map(([id, text]) => ({ value: id, label: text }))}
       value={value}
-    >
-      {options.map(([id, label]) => (
-        <option key={id} value={id}>
-          {label}
-        </option>
-      ))}
-    </select>
+    />
+  );
+}
+/** A line of text in a settings row, the design system's field. */
+export function TextInput({
+  label,
+  value,
+  onChange,
+  className,
+  ...rest
+}: {
+  label: string;
+  value: string;
+  /** Absent for a field that is only read (a link to copy). */
+  onChange?: (value: string) => void;
+  ref?: React.Ref<HTMLInputElement>;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>) {
+  return (
+    <SystemTextField
+      className={className === undefined ? 'prefs-field' : `prefs-field ${className}`}
+      label={label}
+      onChange={onChange ?? (() => {})}
+      value={value}
+      {...rest}
+    />
   );
 }
 /** Marks a row as not built yet, in place of its control. */

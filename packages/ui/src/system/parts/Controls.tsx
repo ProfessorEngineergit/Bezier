@@ -70,7 +70,10 @@ export interface SegmentProps<T extends string> {
   className?: string;
 }
 
-/** Two to four short choices, as pressed buttons in a group. Arrows move and choose. */
+/**
+ * Two to four short choices, one of them on: a radio group drawn as one band. Arrows move and
+ * choose, Tab enters on the chosen one.
+ */
 export function Segment<T extends string>({
   label,
   value,
@@ -78,8 +81,8 @@ export function Segment<T extends string>({
   onChange,
   className,
 }: SegmentProps<T>) {
-  const group = useRef<HTMLFieldSetElement>(null);
-  const key = (event: KeyboardEvent<HTMLFieldSetElement>) => {
+  const group = useRef<HTMLDivElement>(null);
+  const key = (event: KeyboardEvent<HTMLDivElement>) => {
     const step =
       event.key === 'ArrowRight' || event.key === 'ArrowDown'
         ? 1
@@ -96,27 +99,30 @@ export function Segment<T extends string>({
     group.current?.querySelector<HTMLElement>(`[data-value="${next.value}"]`)?.focus();
   };
   return (
-    <fieldset
+    <div
       aria-label={label}
       className={cx('bz-segment', className)}
       onKeyDown={key}
       ref={group}
+      role="radiogroup"
     >
       {options.map((option) => (
+        // biome-ignore lint/a11y/useSemanticElements: a radio drawn as a band segment; a native radio cannot take this shape in every engine
         <button
-          aria-pressed={option.value === value}
+          aria-checked={option.value === value}
           className="bz-segment__option"
           data-value={option.value}
           disabled={option.disabled}
           key={option.value}
           onClick={() => onChange(option.value)}
+          role="radio"
           tabIndex={option.value === value ? 0 : -1}
           type="button"
         >
           {option.label}
         </button>
       ))}
-    </fieldset>
+    </div>
   );
 }
 

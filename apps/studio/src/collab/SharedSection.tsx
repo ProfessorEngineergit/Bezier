@@ -6,6 +6,7 @@
 import { parseInviteLink } from '@bezier/sync';
 import { ImportIcon, PartIcon } from '@bezier/ui';
 import { useState } from 'react';
+import { TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 
 export function SharedSection({
@@ -64,10 +65,9 @@ export function SharedSection({
               );
           }}
         >
-          <input
-            aria-label="Shared link"
-            className="prefs-select"
-            onChange={(event) => setLink(event.target.value)}
+          <TextInput
+            label="Shared link"
+            onChange={setLink}
             placeholder="Paste an invite or a read-only link"
             value={link}
           />

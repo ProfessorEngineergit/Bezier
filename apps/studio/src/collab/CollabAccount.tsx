@@ -4,8 +4,9 @@
  */
 
 import type { ServerInfo } from '@bezier/sync';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
-import { Group, Row } from '../PrefsControls.js';
+import { Group, Row, TextInput } from '../PrefsControls.js';
 import { Profile } from './CollabConnect.js';
 import { useCollab } from './CollabProvider.js';
 
@@ -62,13 +63,9 @@ export function CollabAccount() {
           label={server}
           note={limits === null ? (health ?? 'Checking…') : `${health ?? 'Checking…'}. ${limits}`}
         >
-          <button
-            className="prefs-button prefs-button--danger"
-            onClick={() => void collab.disconnect()}
-            type="button"
-          >
+          <Button onClick={() => void collab.disconnect()} variant="danger">
             Disconnect
-          </button>
+          </Button>
         </Row>
         <Row
           label="Your id"
@@ -78,17 +75,15 @@ export function CollabAccount() {
             <code className="collab-code" data-testid="collab-user-id">
               {collab.identity?.userId}
             </code>
-            <button
-              className="prefs-button"
+            <Button
               onClick={() =>
                 void navigator.clipboard
                   .writeText(collab.identity?.userId ?? '')
                   .then(() => setCopied(true))
               }
-              type="button"
             >
               {copied ? 'Copied' : 'Copy'}
-            </button>
+            </Button>
           </span>
         </Row>
       </Group>
@@ -105,16 +100,14 @@ export function CollabAccount() {
           note="Protected by a passphrase of at least 10 characters."
         >
           <span className="collab-inline">
-            <input
-              aria-label="Backup passphrase"
-              className="prefs-select collab-field"
-              onChange={(event) => setPassphrase(event.target.value)}
+            <TextInput
+              label="Backup passphrase"
+              onChange={(value) => setPassphrase(value)}
               placeholder="Passphrase"
               type="password"
               value={passphrase}
             />
-            <button
-              className="prefs-button"
+            <Button
               disabled={passphrase.length < 10}
               onClick={() =>
                 void attempt(async () => {
@@ -122,10 +115,9 @@ export function CollabAccount() {
                   setPassphrase('');
                 })
               }
-              type="button"
             >
               Download backup
-            </button>
+            </Button>
           </span>
         </Row>
       </Group>
@@ -140,15 +132,13 @@ export function CollabAccount() {
         ))}
         <Row label="New vault">
           <span className="collab-inline">
-            <input
-              aria-label="New vault name"
-              className="prefs-select collab-field"
-              onChange={(event) => setNewVault(event.target.value)}
+            <TextInput
+              label="New vault name"
+              onChange={(value) => setNewVault(value)}
               placeholder="Workshop"
               value={newVault}
             />
-            <button
-              className="prefs-button"
+            <Button
               disabled={newVault.trim() === ''}
               onClick={() =>
                 void attempt(async () => {
@@ -159,10 +149,9 @@ export function CollabAccount() {
                   await collab.refresh();
                 })
               }
-              type="button"
             >
               Create
-            </button>
+            </Button>
           </span>
         </Row>
       </Group>

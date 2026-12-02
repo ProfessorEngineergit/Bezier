@@ -76,9 +76,7 @@
 .sim-inspector,
 .viz__actions,
 .viz-inspector,
-.viz__error,
-.library .confirm-dialog,
-.library .library-dialog {
+.viz__error {
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -106,9 +104,7 @@
   .sim-inspector,
   .viz__actions,
   .viz-inspector,
-  .viz__error,
-  .library .confirm-dialog,
-  .library .library-dialog {
+  .viz__error {
     background: var(--glass-bg-opaque);
   }
 }

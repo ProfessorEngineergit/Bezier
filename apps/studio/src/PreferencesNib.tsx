@@ -5,6 +5,7 @@
  */
 
 import { NibHead } from '@bezier/nib';
+import { Button } from '@bezier/ui/system';
 import { useState, useSyncExternalStore } from 'react';
 import { OFFERS_RESET } from './island/first-offers.js';
 import { nib, startGuide } from './nib.js';
@@ -140,22 +141,16 @@ export function NibSettings({ prefs, set }: { prefs: AppPrefs; set: Setter }) {
             label={lesson.title}
             note={`${String(lesson.guide.steps.length)} steps · about ${String(lesson.minutes)} min${done.includes(lesson.id) ? ' · done' : ''}`}
           >
-            <button
-              className="prefs-button"
-              disabled={off}
-              onClick={() => begin(lesson)}
-              type="button"
-            >
+            <Button disabled={off} onClick={() => begin(lesson)}>
               {done.includes(lesson.id) ? 'Again' : 'Start'}
-            </button>
+            </Button>
           </Row>
         ))}
         <Row
           label="First-time help"
           note="Offer each workspace's lesson again the next time it is opened."
         >
-          <button
-            className="prefs-button"
+          <Button
             disabled={offersReset}
             onClick={() => {
               try {
@@ -166,10 +161,9 @@ export function NibSettings({ prefs, set }: { prefs: AppPrefs; set: Setter }) {
               window.dispatchEvent(new Event(OFFERS_RESET));
               setOffersReset(true);
             }}
-            type="button"
           >
             {offersReset ? 'Done' : 'Reset'}
-          </button>
+          </Button>
         </Row>
       </Group>
     </>

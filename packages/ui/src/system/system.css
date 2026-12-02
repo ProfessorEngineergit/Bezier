@@ -521,7 +521,7 @@ button.bz-group {
 /* ----------------------------------------------------------------- choices */
 
 /* Two to four short choices. The chosen one is a band like a selected row, never the accent. A
-   fieldset, so its browser frame and minimum width are taken off here. */
+   radio group drawn as one band. */
 .bz-segment {
   box-sizing: border-box;
   min-inline-size: 0;
@@ -557,11 +557,11 @@ button.bz-group {
     color var(--fast) var(--ease);
 }
 
-.bz-segment__option:hover:not([aria-pressed="true"]) {
+.bz-segment__option:hover:not([aria-checked="true"]) {
   color: var(--text);
 }
 
-.bz-segment__option[aria-pressed="true"] {
+.bz-segment__option[aria-checked="true"] {
   background: var(--band-selected);
   color: var(--band-selected-text);
 }

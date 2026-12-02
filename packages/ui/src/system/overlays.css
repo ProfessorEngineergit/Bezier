@@ -312,6 +312,14 @@
   padding-bottom: var(--grid-inset);
 }
 
+/* A sentence in a dialog: on the text column, quieter than the controls. */
+.bz-dialog__text {
+  margin: 0 0 var(--grid-gap);
+  padding: 0 calc(var(--grid-inset) + var(--grid-pad));
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
 .bz-command-search {
   position: relative;
   width: calc(var(--panel-width) * 2);

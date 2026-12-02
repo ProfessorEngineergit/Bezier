@@ -4,7 +4,7 @@
  */
 
 import { frameBounds } from '@bezier/renderer';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 
 /** The part `Add box` creates: 40 × 20 × 15 mm at the origin. */
@@ -250,4 +250,18 @@ export async function expectSaid(page: Page, text: string): Promise<void> {
       return false;
     })
     .toBe(true);
+}
+
+/**
+ * Picks an option from a design-system dropdown. It is a button that opens the app's menu, not a
+ * native select, so `selectOption` does not reach it.
+ */
+export async function choose(dropdown: Locator, option: string | RegExp): Promise<void> {
+  await dropdown.click();
+  await dropdown
+    .page()
+    .getByRole('menu')
+    .last()
+    .getByRole('menuitemcheckbox', { name: option, exact: typeof option === 'string' })
+    .click();
 }

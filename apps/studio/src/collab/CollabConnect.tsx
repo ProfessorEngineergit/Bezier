@@ -5,8 +5,9 @@
  * because others will see them.
  */
 
+import { Button } from '@bezier/ui/system';
 import { useState } from 'react';
-import { Group, Row } from '../PrefsControls.js';
+import { Group, Row, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 
 type Way = 'invite' | 'account' | 'backup';
@@ -89,11 +90,10 @@ export function CollabConnect() {
                     : 'Its address, like cad.example.org.'
                 }
               >
-                <input
-                  aria-label="Server"
+                <TextInput
+                  label="Server"
                   autoComplete="url"
-                  className="prefs-select collab-field"
-                  onChange={(event) => setServer(event.target.value)}
+                  onChange={(value) => setServer(value)}
                   placeholder="cad.example.org"
                   required
                   value={server}
@@ -102,13 +102,13 @@ export function CollabConnect() {
             )}
             {way === 'invite' && (
               <Row label="Invite link" note="The whole link, as it was sent to you.">
-                <input
-                  aria-label="Invite link"
-                  className="prefs-select collab-field collab-field--wide"
-                  onChange={(event) => setSecret(event.target.value)}
+                <TextInput
+                  label="Invite link"
+                  onChange={(value) => setSecret(value)}
                   placeholder="https://…/#join=…"
                   required
                   value={secret}
+                  className="collab-field--wide"
                 />
               </Row>
             )}
@@ -117,10 +117,9 @@ export function CollabConnect() {
                 label="Enrollment code"
                 note="Only if the server asks for one. Open servers, like the shared one, do not."
               >
-                <input
-                  aria-label="Enrollment code"
-                  className="prefs-select collab-field"
-                  onChange={(event) => setSecret(event.target.value)}
+                <TextInput
+                  label="Enrollment code"
+                  onChange={(value) => setSecret(value)}
                   placeholder="Not needed"
                   type="password"
                   value={secret}
@@ -139,10 +138,9 @@ export function CollabConnect() {
                   />
                 </Row>
                 <Row label="Passphrase">
-                  <input
-                    aria-label="Passphrase"
-                    className="prefs-select collab-field"
-                    onChange={(event) => setSecret(event.target.value)}
+                  <TextInput
+                    label="Passphrase"
+                    onChange={(value) => setSecret(value)}
                     required
                     type="password"
                     value={secret}
@@ -157,9 +155,9 @@ export function CollabConnect() {
             </p>
           )}
           <div className="collab-submit">
-            <button className="collab-primary" disabled={busy} type="submit">
+            <Button disabled={busy} type="submit" variant="primary">
               {busy ? 'Connecting…' : 'Connect'}
-            </button>
+            </Button>
           </div>
         </form>
       )}
@@ -178,13 +176,12 @@ export function Profile() {
       note="Shown to the people you share with, as in “Alice is editing this on Workshop PC”."
     >
       <Row label="Your name">
-        <input
-          aria-label="Your name"
-          className="prefs-select collab-field"
+        <TextInput
+          label="Your name"
           onBlur={() =>
             name.trim() !== collab.config.name && void collab.setProfile({ name: name.trim() })
           }
-          onChange={(event) => setName(event.target.value)}
+          onChange={(value) => setName(value)}
           placeholder="Alice"
           value={name}
         />
@@ -193,14 +190,13 @@ export function Profile() {
         label="This machine"
         note="Your browser does not say what this computer is called. Name it."
       >
-        <input
-          aria-label="This machine"
-          className="prefs-select collab-field"
+        <TextInput
+          label="This machine"
           onBlur={() =>
             machine.trim() !== collab.config.machine &&
             void collab.setProfile({ machine: machine.trim() || collab.config.machine })
           }
-          onChange={(event) => setMachine(event.target.value)}
+          onChange={(value) => setMachine(value)}
           value={machine}
         />
       </Row>

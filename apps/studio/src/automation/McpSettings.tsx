@@ -3,8 +3,9 @@
  * do, what it did, and the changes it made, each revertible.
  */
 
+import { Button } from '@bezier/ui/system';
 import { type FormEvent, useState, useSyncExternalStore } from 'react';
-import { Group, Row, Switch } from '../PrefsControls.js';
+import { Group, Row, Switch, TextInput } from '../PrefsControls.js';
 import '../collab/collab.css';
 import {
   addressProblem,
@@ -57,29 +58,23 @@ export function McpSettings() {
           }
         >
           <form className="community-address" onSubmit={use}>
-            <input
-              aria-label="MCP server address"
-              className="prefs-select collab-field"
-              onChange={(event) => setAddress(event.target.value)}
+            <TextInput
+              label="MCP server address"
+              onChange={(value) => setAddress(value)}
               placeholder={DEFAULT_ADDRESS}
               value={address}
             />
-            <input
-              aria-label="Pairing code"
+            <TextInput
+              label="Pairing code"
               autoComplete="off"
-              className="prefs-select collab-field"
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(value) => setCode(value)}
               placeholder="ABCD-2345"
               spellCheck={false}
               value={code}
             />
-            <button
-              className="prefs-button"
-              disabled={problem !== null || code.trim() === ''}
-              type="submit"
-            >
+            <Button disabled={problem !== null || code.trim() === ''} type="submit">
               Connect
-            </button>
+            </Button>
           </form>
         </Row>
       </Group>
@@ -110,9 +105,7 @@ export function McpSettings() {
               key={`${change.key}-${String(change.to)}-${String(change.from)}`}
               label={`${change.key}: ${String(change.from)} → ${String(change.to)}`}
             >
-              <button className="prefs-button" onClick={() => revertChange(index)} type="button">
-                Put back
-              </button>
+              <Button onClick={() => revertChange(index)}>Put back</Button>
             </Row>
           ))}
         </Group>

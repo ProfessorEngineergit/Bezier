@@ -264,10 +264,9 @@ test('projects move into folders by drag and drop and by the project menu', asyn
   await expect(move).toBeEnabled();
   await move.click();
   await page
+    // The destinations are a list of rows now, like every other list.
     .getByRole('dialog', { name: 'Move project' })
-    .getByRole('button', {
-      name: 'Projects',
-    })
+    .getByRole('option', { name: 'Projects' })
     .click();
 
   await projects.click();

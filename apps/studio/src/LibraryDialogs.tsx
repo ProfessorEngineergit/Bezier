@@ -1,7 +1,8 @@
 import type { DashboardIndex } from '@bezier/storage';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { FolderIcon } from '@bezier/ui';
+import { Button, Dialog, List, Row } from '@bezier/ui/system';
+import type { ReactNode } from 'react';
 import type { DocumentInfo } from './boot.js';
-import { useModalIsolation } from './use-modal-isolation.js';
 
 interface MoveProjectDialogProps {
   doc: DocumentInfo;
@@ -25,35 +26,26 @@ export function MoveProjectDialog({
       label="Move project"
       onClose={onClose}
       restoreFocusTo={restoreFocusTo}
+      actions={<Button onClick={onClose}>Cancel</Button>}
       title={`Move “${doc.name}”`}
     >
-      <p className="library-dialog__note">Choose where this project should live.</p>
-      <div className="library-dialog__destinations">
-        <button
-          data-current={currentFolder === null ? '' : undefined}
-          onClick={() => onMove(null)}
-          type="button"
-        >
-          <span>Projects</span>
-          {currentFolder === null && <small>Current</small>}
-        </button>
-        {index.folders.map((folder) => (
-          <button
-            data-current={currentFolder === folder.id ? '' : undefined}
-            key={folder.id}
+      <p className="bz-dialog__text">Choose where this project should live.</p>
+      <List label="Folders">
+        {[{ id: null, name: 'Projects' }, ...index.folders].map((folder) => (
+          <Row
+            icon={<FolderIcon />}
+            key={folder.id ?? 'projects'}
+            name={folder.name}
             onClick={() => onMove(folder.id)}
-            type="button"
-          >
-            <span>{folder.name}</span>
-            {currentFolder === folder.id && <small>Current</small>}
-          </button>
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') onMove(folder.id);
+            }}
+            selected={currentFolder === folder.id}
+            tabIndex={0}
+            trail={currentFolder === folder.id ? 'Current' : undefined}
+          />
         ))}
-      </div>
-      <div className="library-dialog__actions">
-        <button onClick={onClose} type="button">
-          Cancel
-        </button>
-      </div>
+      </List>
     </LibraryDialog>
   );
 }
@@ -63,6 +55,8 @@ export interface LibraryDialogProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Buttons at the foot, the main one last. */
+  actions?: ReactNode;
   /**
    * Focused again once the dialog closes. The caller must capture it synchronously before the
    * card's menu unmounts; see `ConfirmDialog`'s `restoreFocusTo`, which this mirrors.
@@ -70,44 +64,25 @@ export interface LibraryDialogProps {
   restoreFocusTo: HTMLElement | null;
 }
 
+/** A dialog of the library and of sharing: the design system's dialog under its old name. */
 export function LibraryDialog({
   label,
   title,
   onClose,
   children,
+  actions,
   restoreFocusTo,
 }: LibraryDialogProps) {
-  const dialog = useRef<HTMLDivElement | null>(null);
-  useModalIsolation(dialog);
-
-  useEffect(() => {
-    dialog.current?.querySelector<HTMLElement>('button, input')?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => {
-      window.removeEventListener('keydown', onKey, true);
-      if (restoreFocusTo !== null && document.contains(restoreFocusTo)) restoreFocusTo.focus();
-    };
-  }, [onClose, restoreFocusTo]);
-
   return (
-    <div className="library-dialog-overlay" onPointerDown={onClose} role="presentation">
-      <div
-        aria-label={label}
-        aria-modal="true"
-        className="library-dialog"
-        onPointerDown={(event) => event.stopPropagation()}
-        ref={dialog}
-        role="dialog"
-        tabIndex={-1}
-      >
-        <h2>{title}</h2>
-        {children}
-      </div>
-    </div>
+    <Dialog
+      actions={actions}
+      className="library-dialog"
+      label={label}
+      onClose={onClose}
+      title={title}
+      trigger={restoreFocusTo}
+    >
+      {children}
+    </Dialog>
   );
 }

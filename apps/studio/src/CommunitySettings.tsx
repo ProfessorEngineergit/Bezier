@@ -14,8 +14,9 @@ import {
   setCommunityOn,
   useCommunityStore,
 } from '@bezier/lessons';
+import { Button } from '@bezier/ui/system';
 import { type FormEvent, useState } from 'react';
-import { Group, Row, Switch } from './PrefsControls.js';
+import { Group, Row, Switch, TextInput } from './PrefsControls.js';
 import { PluginDevelopment } from './plugins/PluginDevelopment.js';
 // The address field and its buttons are styled by Collaboration.
 import './collab/collab.css';
@@ -101,29 +102,27 @@ function Address({ store }: { store: CommunityStore }) {
         }
       >
         <form className="community-address" onSubmit={(event) => void use(event)}>
-          <input
-            aria-label="Store address"
+          <TextInput
+            label="Store address"
             autoComplete="url"
-            className="prefs-select collab-field collab-field--wide"
-            onChange={(event) => setAddress(event.target.value)}
+            onChange={(value) => setAddress(value)}
             placeholder="https://community.example.org"
             value={address}
+            className="collab-field--wide"
           />
-          <button className="prefs-button" disabled={busy || address.trim() === ''} type="submit">
+          <Button disabled={busy || address.trim() === ''} type="submit">
             {busy ? 'Asking…' : 'Use'}
-          </button>
+          </Button>
           {store.custom && (
-            <button
-              className="prefs-button"
+            <Button
               onClick={() => {
                 setCommunityAddress('');
                 setAddress('');
                 setSaid(null);
               }}
-              type="button"
             >
               Back to Bezier's
-            </button>
+            </Button>
           )}
         </form>
       </Row>
@@ -140,17 +139,17 @@ function Writing({ docsUrl, name }: { docsUrl: string; name: string }) {
       note={`Anyone can read the wiki of ${name}. Changing it needs a token, which the owner of the store gives out. A change is live at once, and every version is kept.`}
     >
       <Row label="Token" note="Kept on this device, and sent only to this store.">
-        <input
-          aria-label="Wiki token"
+        <TextInput
+          label="Wiki token"
           autoComplete="off"
-          className="prefs-select collab-field collab-field--wide"
-          onChange={(event) => {
-            setToken(event.target.value);
-            saveDocsToken(docsUrl, event.target.value);
+          onChange={(value) => {
+            setToken(value);
+            saveDocsToken(docsUrl, value);
           }}
           placeholder="Paste it here"
           type="password"
           value={token}
+          className="collab-field--wide"
         />
       </Row>
     </Group>

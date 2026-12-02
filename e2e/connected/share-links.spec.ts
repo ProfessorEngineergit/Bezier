@@ -104,9 +104,9 @@ async function makeLink(
   mayExport = true,
 ) {
   const dialog = page.getByRole('dialog', { name: 'Share project' });
-  await dialog.getByLabel(access).check();
+  await dialog.getByRole('radio', { name: access }).check();
   if (access === 'Can view and comment') {
-    await dialog.getByLabel(who).check();
+    await dialog.getByRole('radio', { name: who }).check();
     await dialog.getByLabel('May export the model').setChecked(mayExport);
   }
   await dialog.getByTestId('make-share-link').click();
