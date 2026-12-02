@@ -5,6 +5,7 @@
 
 import type { PresentationRenderer } from '@bezier/renderer';
 import { type RefObject, useEffect, useState } from 'react';
+import { setReportPicture } from '../report/ReportHost.js';
 import { save } from './download.js';
 
 export function useCapture(
@@ -33,4 +34,12 @@ export function useCapture(
     });
   };
   return { capture, saved };
+}
+
+/** While Visualize is shown, a problem report pictures its render, not the hidden Modeling view. */
+export function useReportPicture(engine: RefObject<PresentationRenderer | null>, active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    return setReportPicture(async () => (await engine.current?.capture()) ?? null);
+  }, [engine, active]);
 }

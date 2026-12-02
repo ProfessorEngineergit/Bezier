@@ -186,3 +186,64 @@ test('a second project shows its own views in Drawings', async ({ page }) => {
   await toDrawings();
   await expect(page.locator('.drawing-paper polyline')).not.toHaveCount(0);
 });
+test('a problem report from Visualize pictures the render, not the hidden Modeling view', async ({
+  page,
+}) => {
+  test.setTimeout(process.env.CI ? 600_000 : 240_000);
+  await openApp(page);
+  await addBox(page);
+  await mode(page, 'Visualize');
+  const render = page.getByLabel('PBR presentation viewport');
+  await expect(render).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Capture', exact: true })).toBeEnabled({
+    timeout: 120_000,
+  });
+  // A WebGPU canvas cannot be read back by script, so the render is taken as a screenshot of the
+  // element, before the report window covers it.
+  const onScreen = `data:image/png;base64,${(await render.screenshot()).toString('base64')}`;
+  await page.getByRole('button', { name: 'Report a problem' }).click();
+  const picture = page
+    .getByRole('region', { name: 'Report a problem' })
+    .getByLabel('Picture of the view, to draw on');
+  await expect(picture).toBeVisible({ timeout: 30_000 });
+  // The canvas shows before the picture is drawn into it.
+  await expect
+    .poll(() =>
+      picture.evaluate((canvas: HTMLCanvasElement) => {
+        const data = (canvas.getContext('2d') as CanvasRenderingContext2D).getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        ).data;
+        return data.some((value, i) => i % 4 === 3 && value > 0);
+      }),
+    )
+    .toBe(true);
+  const inReport = await picture.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  // Both shrunk to 32 × 18 grey values and compared cell by cell. The Modeling view frames the box
+  // differently and draws a grid, so it differs from the render far more than the render from itself.
+  const difference = await page.evaluate(
+    async ([a, b]) => {
+      const grey = async (src: string) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        const copy = document.createElement('canvas');
+        copy.width = 32;
+        copy.height = 18;
+        const context = copy.getContext('2d') as CanvasRenderingContext2D;
+        context.drawImage(image, 0, 0, 32, 18);
+        const data = context.getImageData(0, 0, 32, 18).data;
+        const out: number[] = [];
+        for (let i = 0; i < data.length; i += 4)
+          out.push(((data[i] as number) + (data[i + 1] as number) + (data[i + 2] as number)) / 3);
+        return out;
+      };
+      const [x, y] = [await grey(a as string), await grey(b as string)];
+      return x.reduce((sum, value, i) => sum + Math.abs(value - (y[i] as number)), 0) / x.length;
+    },
+    [onScreen, inReport],
+  );
+  expect(difference).toBeLessThan(12);
+});

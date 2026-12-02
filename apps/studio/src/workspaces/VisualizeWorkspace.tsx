@@ -26,7 +26,7 @@ import { CATEGORIES, MATERIALS, type MaterialPreset } from './materials.js';
 import { claimPresentation, releasePresentation } from './presentation-claim.js';
 import { useBodyAppearance } from './use-body-appearance.js';
 import { useCanvasPicking } from './use-canvas-picking.js';
-import { useCapture } from './use-capture.js';
+import { useCapture, useReportPicture } from './use-capture.js';
 import { useFaceColours } from './use-face-colours.js';
 import { useFocusClick } from './use-focus-click.js';
 import { usePresentationRecovery } from './use-presentation-recovery.js';
@@ -360,6 +360,7 @@ export function VisualizeWorkspace({
   };
 
   const { capture, saved } = useCapture(engine, setError);
+  useReportPicture(engine, active);
 
   const record = () => {
     if (!canvas.current || !('MediaRecorder' in window)) {

@@ -18,6 +18,8 @@ interface Source {
 }
 
 let source: Source = { where: 'the app', capture: null };
+/** A workspace that draws with its own renderer (Visualize) takes the picture from that instead. */
+let pictureFrom: (() => Promise<Blob | null>) | null = null;
 const EVENT = 'bezier:report';
 /** Dispatched when the window opens and closes, for Nib in the title bar (a separate root). */
 export const REPORT_OPEN_EVENT = 'bezier:report-open';
@@ -31,6 +33,14 @@ export function setReportSource(next: Source): () => void {
   source = next;
   return () => {
     if (source === next) source = before;
+  };
+}
+
+/** Takes the report's picture from this view while it is shown. Returns the restore function. */
+export function setReportPicture(next: () => Promise<Blob | null>): () => void {
+  pictureFrom = next;
+  return () => {
+    if (pictureFrom === next) pictureFrom = null;
   };
 }
 
@@ -66,7 +76,8 @@ export function ReportHost() {
   useEffect(() => {
     const show = (event?: Event) => {
       const prefill = (event as CustomEvent<Prefill | undefined> | undefined)?.detail;
-      setOpen({ source, ...(prefill !== undefined ? { prefill } : {}) });
+      const shown = pictureFrom === null ? source : { ...source, capture: pictureFrom };
+      setOpen({ source: shown, ...(prefill !== undefined ? { prefill } : {}) });
     };
     const key = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'r') {
