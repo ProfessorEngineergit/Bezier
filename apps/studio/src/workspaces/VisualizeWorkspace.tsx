@@ -533,7 +533,7 @@ export function VisualizeWorkspace({
         </button>
       </div>
 
-      <aside aria-label="Look" className="viz-inspector">
+      <aside aria-label="Look" className="viz-inspector" data-edge="right">
         <ResizeHandle
           className="viz-inspector__resize"
           direction="left"

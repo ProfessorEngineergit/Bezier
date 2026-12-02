@@ -304,6 +304,7 @@ export function ViewerApp() {
             aria-label="Comments"
             className="viewer-glass viewer-comments"
             data-sheet={sheet.stop}
+            data-dragging={sheet.dragging === null ? undefined : ''}
             style={sheet.dragging === null ? undefined : { height: sheet.dragging }}
           >
             <Grip sheet={sheet} />

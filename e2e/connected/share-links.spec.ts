@@ -340,3 +340,59 @@ test('in the browser, an invite to look by name opens in the viewer', async ({ p
   await expect(erin.getByRole('complementary', { name: 'Comments' })).toBeVisible();
   await erin.context().close();
 });
+
+test('on a phone, the viewer keeps Export and the small comments sheet inside the window', async ({
+  page,
+  browser,
+}) => {
+  await openApp(page);
+  await addBox(page);
+  await shareFirstTime(page);
+  const link = await makeLink(page, 'Can view and comment', 'Anyone with the link', true);
+
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 780 },
+    hasTouch: true,
+  });
+  const phone = await context.newPage();
+  await onBeta(phone);
+  await phone.goto(handOver(link));
+  await phone.getByTestId('open-shared-link').click();
+  await expect(phone.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
+
+  // The menu is wider than this window would allow at its asked width; it fits instead.
+  await phone.getByRole('button', { name: 'Export' }).click();
+  const menu = phone.getByRole('menu', { name: 'Export' });
+  await expect(menu).toBeVisible();
+  const box = await menu.boundingBox();
+  expect(box).not.toBeNull();
+  if (box !== null) {
+    expect(box.x).toBeGreaterThanOrEqual(8);
+    expect(box.x + box.width).toBeLessThanOrEqual(360 - 8);
+  }
+  await phone.keyboard.press('Escape');
+
+  // Made small, the sheet shows its title; what is under it is not cut in half, it is hidden.
+  const sheet = phone.getByRole('complementary', { name: 'Comments' });
+  const grip = await phone.getByRole('button', { name: 'Make the comments larger' }).boundingBox();
+  expect(grip).not.toBeNull();
+  if (grip !== null) {
+    await phone.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await phone.mouse.down();
+    await phone.mouse.move(grip.x + grip.width / 2, 760, { steps: 8 });
+    await phone.mouse.up();
+  }
+  await expect(sheet).toHaveAttribute('data-sheet', 'low');
+  // Settled again after the drag: it moves with its transition, not at once.
+  await expect(sheet).not.toHaveAttribute('data-dragging');
+  expect(await sheet.evaluate((el) => getComputedStyle(el).transitionProperty)).toContain('height');
+  await expect(sheet.getByRole('heading', { name: /Comments/ })).toBeVisible();
+  await expect
+    .poll(() =>
+      sheet.evaluate((el) =>
+        [...el.children].slice(2).every((child) => getComputedStyle(child).opacity === '0'),
+      ),
+    )
+    .toBe(true);
+  await context.close();
+});

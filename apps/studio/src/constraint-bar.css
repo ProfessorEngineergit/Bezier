@@ -4,7 +4,7 @@
 .constraint-bar {
   position: absolute;
   bottom: 72px;
-  left: 50%;
+  left: var(--free-centre, 50%);
   z-index: 6;
   display: flex;
   gap: var(--pad-xs);
@@ -84,17 +84,12 @@
 
 /* The active selection filter (Tab cycles it; click to reset to Anything). */
 .selection-filter {
-  position: absolute;
-  top: 64px;
-  left: 50%;
-  z-index: 6;
   padding: var(--pad-xs) var(--pad-sm);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-control);
   background: var(--surface-popover, var(--panel-control));
   color: var(--text-dim);
   font: var(--text-size-sm) / 1 var(--font);
-  transform: translateX(-50%);
   cursor: pointer;
 }
 

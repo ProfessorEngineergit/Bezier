@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { afterFrames } from '../../app.js';
 import { expect } from '../../fixtures.js';
+import { misfits } from '../../system/fit.js';
 
 export const OUT = process.env.SHOTS_DIR ?? 'help-out';
 mkdirSync(join(OUT, 'arrows'), { recursive: true });
@@ -127,6 +128,12 @@ export async function photograph(page: Page, name: string, pointed: Pointed): Pr
     : union(await Promise.all([...(pointed.area ?? []), ...pointed.points].map(boxOf)));
   const clip = pointed.whole ? { x: 0, y: 0, ...view } : crop(area, view);
   await page.screenshot({ path: join(OUT, `${name}.png`), clip });
+  // FIT=1: also the whole window and what does not fit in it, for a pass over every screen.
+  if (process.env.FIT) {
+    mkdirSync(join(OUT, 'fit'), { recursive: true });
+    await page.screenshot({ path: join(OUT, 'fit', `${name}.png`) });
+    writeFileSync(join(OUT, 'fit', `${name}.json`), JSON.stringify(await misfits(page), null, 1));
+  }
   writeFileSync(
     join(OUT, 'arrows', `${name}.json`),
     JSON.stringify(targets.map((target) => arrowAt(target, clip))),

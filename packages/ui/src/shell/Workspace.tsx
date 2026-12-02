@@ -3,12 +3,14 @@
  * selection or commands. Rail contents are passed in.
  */
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { ImportIcon } from '../icons/Icons.js';
+import { CanvasTopSlot } from './CanvasTop.js';
 import type { RailGroup } from './Rail.js';
 import { Rail } from './Rail.js';
 import { TitleBar, type WorkspaceMode } from './TitleBar.js';
 import type { RunningTask } from './task-progress.js';
+import { useFreeCentre } from './use-free-centre.js';
 
 export interface WorkspaceProps {
   projectName: string;
@@ -88,6 +90,9 @@ export function Workspace({
   workspace,
   onWorkspaceChange,
 }: WorkspaceProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState<HTMLDivElement | null>(null);
+  useFreeCentre(stageRef);
   return (
     <div className="workspace" data-workspace={workspace}>
       {/* Spread: with `exactOptionalPropertyTypes` an absent callback must be an absent key. */}
@@ -108,25 +113,28 @@ export function Workspace({
         {...(onWorkspaceChange === undefined ? {} : { onWorkspaceChange })}
       />
 
-      <div className="stage" data-left-panel={leftPanel ? '' : undefined}>
-        {children}
-        <Rail
-          activeId={activeLeftId}
-          ariaLabel="Tools"
-          groups={leftGroups}
-          onActivate={onActivateLeft}
-          showLabels={showLabels && leftLabels}
-          side="left"
-        />
-        <Rail
-          activeId={activeRightId}
-          ariaLabel="View and utilities"
-          groups={rightGroups}
-          onActivate={onActivateRight}
-          showLabels={showLabels}
-          side="right"
-        />
-        {overlay}
+      <div className="stage" data-left-panel={leftPanel ? '' : undefined} ref={stageRef}>
+        <div className="stage__top" ref={setTop} />
+        <CanvasTopSlot.Provider value={top}>
+          {children}
+          <Rail
+            activeId={activeLeftId}
+            ariaLabel="Tools"
+            groups={leftGroups}
+            onActivate={onActivateLeft}
+            showLabels={showLabels && leftLabels}
+            side="left"
+          />
+          <Rail
+            activeId={activeRightId}
+            ariaLabel="View and utilities"
+            groups={rightGroups}
+            onActivate={onActivateRight}
+            showLabels={showLabels}
+            side="right"
+          />
+          {overlay}
+        </CanvasTopSlot.Provider>
         {dropping && (
           <div className="dropzone">
             <span className="dropzone__label">

@@ -6390,9 +6390,9 @@ export const BRAND_ICONS = {
         fill="none"
         style={{ color: 'inherit' }}
       >
-        <circle cx="3" cy="8" r="1.3" fill="url(#bi-more-f)" fillOpacity="1.00" stroke="none" />
-        <circle cx="8" cy="8" r="1.3" fill="url(#bi-more-f)" fillOpacity="1.00" stroke="none" />
-        <circle cx="13" cy="8" r="1.3" fill="url(#bi-more-f)" fillOpacity="1.00" stroke="none" />
+        <circle cx="3" cy="8" r="1.3" fill="url(#bi-more-s)" stroke="none" />
+        <circle cx="8" cy="8" r="1.3" fill="url(#bi-more-s)" stroke="none" />
+        <circle cx="13" cy="8" r="1.3" fill="url(#bi-more-s)" stroke="none" />
       </g>
       <g
         stroke="#fff"

@@ -28,14 +28,6 @@
 }
 
 /* The floating bars centre on what is left of the canvas. */
-.stage:has(.history-panel) .move-gizmo__toolbar {
-  left: calc(50% - var(--side-panel) / 2);
-}
-
-.stage[data-left-panel]:has(.history-panel) .move-gizmo__toolbar {
-  left: calc(50% + (var(--items-width, var(--panel-width)) + var(--pad) - var(--side-panel)) / 2);
-}
-
 /* The count before the Timelapse button, quiet, in figures that do not jump. */
 .history-panel__count {
   color: var(--text-faint);

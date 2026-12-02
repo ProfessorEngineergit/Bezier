@@ -312,10 +312,36 @@
 /* the stage */
 
 .stage {
+  /* The free band of the canvas between the panels at its edges, measured by `useFreeCentre`.
+     Anything centred over the canvas uses these two, never 50% of the window. */
+  --free-centre: calc((var(--free-left, 0px) + 100% - var(--free-right, 0px)) / 2);
+  --free-width: calc(100% - var(--free-left, 0px) - var(--free-right, 0px) - 2 * var(--edge));
   position: relative;
   min-height: 0;
   /* Subtle two-stop vertical gradient, lighter at the top, matched to the reference. */
   background: linear-gradient(to bottom, var(--canvas-top), var(--canvas-bottom));
+}
+
+/* The top of the canvas (CanvasTop.tsx): one column over the free band, so what floats there
+   stacks instead of overlapping. Only its items take the pointer. */
+.stage__top {
+  position: absolute;
+  z-index: 6;
+  top: var(--edge);
+  left: calc(var(--free-left, 0px) + var(--edge));
+  right: calc(var(--free-right, 0px) + var(--edge));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--grid-gap);
+  pointer-events: none;
+}
+
+.stage__top-item {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  pointer-events: auto;
 }
 
 /* rails */
@@ -588,7 +614,7 @@
 /* Right-rail icons are taller and more rounded than left-rail icons. */
 .rail--right .rail__icons .rail__icon {
   /* Square: as tall as the band is wide, minus padding and border. */
-  height: calc(var(--utility-column) - 2 * var(--rail-band-pad) - 2px);
+  height: var(--utility-height);
   border-radius: var(--radius-control);
 }
 

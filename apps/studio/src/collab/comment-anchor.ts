@@ -7,12 +7,20 @@
  * remembered this way, or one on no face, stays where it was written.
  */
 
-import { parseRef, type StableRef } from '@bezier/core';
+import { formatRef, parseRef, type StableRef } from '@bezier/core';
 import type { SurfacePoint } from '@bezier/renderer';
 import type { CommentAnchor } from '@bezier/sync';
 
 type Vec = { x: number; y: number; z: number };
 type Triple = readonly [number, number, number];
+
+/**
+ * How far a written point may lie from the face it was written on and still count as on it, in mm.
+ * Writer and reader mesh the same face apart (desktop, phone, another mesh setting); each mesh lies
+ * within its linear deflection of the true surface, at most 0.1 mm (Coarse, `mesh-quality.ts`), so
+ * two of them differ by up to 0.2.
+ */
+const ON_FACE_MM = 0.25;
 
 export interface AnchorLookup {
   centroid(ref: StableRef): Vec | null;
@@ -47,6 +55,13 @@ export function placeAnchor(anchor: CommentAnchor | undefined, look: AnchorLooku
   if (face === null) return { state: 'on', point };
   const middle = look.centroid(face);
   if (middle !== null) {
+    // Its face has not changed when the point still lies on it: it stays exactly there. The middle
+    // and the averaged normal are not read then, since on a closed curved face (a tube) the average
+    // is close to zero and its direction differs from one mesh to the next.
+    const here = look.surfaceNear(point[0], point[1], point[2]);
+    if (here !== null && here.distance <= ON_FACE_MM && here.ref !== null) {
+      if (formatRef(here.ref) === formatRef(face)) return { state: 'on', point };
+    }
     const origin = anchor.origin;
     if (origin === undefined) return { state: 'on', point };
     const offset = turned(
@@ -54,9 +69,12 @@ export function placeAnchor(anchor: CommentAnchor | undefined, look: AnchorLooku
       anchor.normal,
       look.normal(face),
     );
+    const followed: Triple = [middle.x + offset[0], middle.y + offset[1], middle.z + offset[2]];
+    // Laid back onto the surface, so a pin that followed its face never hangs in the air.
+    const onto = look.surfaceNear(followed[0], followed[1], followed[2]);
     return {
       state: 'on',
-      point: [middle.x + offset[0], middle.y + offset[1], middle.z + offset[2]],
+      point: onto === null ? followed : [onto.point.x, onto.point.y, onto.point.z],
     };
   }
   const near = look.surfaceNear(point[0], point[1], point[2]);

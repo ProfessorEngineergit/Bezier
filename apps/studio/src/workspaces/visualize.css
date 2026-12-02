@@ -348,16 +348,10 @@
   width: 40px;
 }
 
+/* The chosen material's settings belong to the row above them: a group on the panel's own glass,
+   not a second panel inside it (a surface on a surface reads as double glass). */
 .viz-adjust {
   margin-top: 10px;
-  padding: 11px 11px 3px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(145deg, rgb(255 255 255 / 7%), transparent 45%), var(--surface-sunken);
-  box-shadow:
-    inset 0 1px rgb(255 255 255 / 8%),
-    0 8px 24px rgb(0 0 0 / 8%);
 }
 
 .viz-assignment {

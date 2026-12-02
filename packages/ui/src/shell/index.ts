@@ -3,6 +3,7 @@
  * ./Rail.tsx for the two-column rail that carries the commands.
  */
 
+export { CanvasTop } from './CanvasTop.js';
 export type { CategoryId, Command } from './commands.js';
 export { allCommands, CATEGORIES, nextVariant, readyCount, variantsOf } from './commands.js';
 export type { EditorShortcut } from './editor-shortcuts.js';

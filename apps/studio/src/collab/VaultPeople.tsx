@@ -18,6 +18,7 @@ import { Button } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { Group, Row, Select, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
+import { Person } from './Person.js';
 
 const ROLES: readonly (readonly [Role, string])[] = [
   ['reader', 'Can view'],
@@ -102,6 +103,12 @@ export function VaultPeople({
           <Row
             key={m.userId}
             label={nameOf(m)}
+            lead={
+              <Person
+                name={m.userId === me ? collab.config.name : (m.name ?? 'Someone')}
+                self={m.userId === me}
+              />
+            }
             note={`Since ${new Date(m.addedAt).toLocaleDateString()}`}
           >
             <span className="collab-inline">

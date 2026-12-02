@@ -31,14 +31,18 @@ export function Group({
 export function Row({
   label,
   note,
+  lead,
   children,
 }: {
   label: string;
   note?: string | undefined;
+  /** Before the label, such as a person's badge. */
+  lead?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="prefs-row">
+      {lead}
       <span className="prefs-row__label">
         {label}
         {note && <small className="prefs-row__note">{note}</small>}

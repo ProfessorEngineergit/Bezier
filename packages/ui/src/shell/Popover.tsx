@@ -107,11 +107,14 @@ export function SegmentedChoice<T extends string>({
   options,
   value,
   onChange,
+  note,
 }: {
   label: string;
   options: readonly { value: T; label: string; icon?: ReactNode; detail?: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** A sentence under the choices, where a word inside them would not fit. */
+  note?: string | undefined;
 }) {
   return (
     <div className="bz-named">
@@ -135,6 +138,7 @@ export function SegmentedChoice<T extends string>({
         }))}
         value={value}
       />
+      {note !== undefined && <span className="bz-named__note">{note}</span>}
     </div>
   );
 }

@@ -38,6 +38,23 @@ function tellNewProblems(
 
 export type Run = (change: (session: Session) => Promise<SessionView>) => Promise<void>;
 
+/**
+ * What Stop takes back, from the undo depth before and after the change. Only an edit the change
+ * itself wrote: a rebuild or a project being opened writes none, and undoing then would take back
+ * the person's previous edit. A change that could not be inverted clears the stack (`after` below
+ * `before`); it stays and is said so.
+ */
+export function stopOutcome(before: number, after: number): 'undo' | 'nothing' | 'kept' {
+  if (after > before) return 'undo';
+  return after === before ? 'nothing' : 'kept';
+}
+
+const STOPPED = {
+  undo: 'Stopped. The last change was taken back.',
+  nothing: 'Stopped. Nothing you changed was lost.',
+  kept: 'Stopped. The change could not be taken back, so it stays in the model.',
+} as const;
+
 export function useRun({
   sessionRef,
   tasksRef,
@@ -65,6 +82,7 @@ export function useRun({
       const release = await lock.acquire();
       setBusy(true);
       const known = problems.current;
+      const depth = session.undoDepth;
       // Most changes finish within a frame or two and show nothing; slow ones get a progress bar.
       let slow: TaskHandle | undefined;
       const wait = setTimeout(() => {
@@ -74,12 +92,13 @@ export function useRun({
         const view = await traced('change', () => change(session));
         problems.current = brokenSteps(view);
         if (lock.takeCancel()) {
-          // Cancelled: the engine was terminated mid-change and its shapes are gone. Revert the
-          // change and rebuild from the journal on a fresh engine.
+          // Cancelled: the engine was terminated mid-change and its shapes are gone. Revert what
+          // this change wrote, if anything, and rebuild from the journal on a fresh engine.
           session.engineReplaced();
-          const back = await session.undo();
+          const outcome = stopOutcome(depth, session.undoDepth);
+          const back = outcome === 'undo' ? await session.undo() : null;
           setView(back ?? (await session.rebuild()));
-          say('Stopped. The last change was taken back.');
+          say(STOPPED[outcome]);
         } else if (sessionRef.current === session) setView(view);
         tellNewProblems(view, known, say);
         // Otherwise the project was left while this ran (a background model load): it is written to

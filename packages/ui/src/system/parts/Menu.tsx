@@ -343,7 +343,11 @@ export function Menu({
         style={{
           left: place?.x ?? 0,
           top: place?.y ?? 0,
-          minWidth,
+          // A phone may be narrower than the width asked for; the window wins.
+          minWidth:
+            minWidth === undefined
+              ? undefined
+              : `min(${String(minWidth)}px, 100vw - ${String(2 * EDGE)}px)`,
           visibility: place === null ? 'hidden' : undefined,
         }}
         tabIndex={-1}

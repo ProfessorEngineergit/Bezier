@@ -1,4 +1,4 @@
-import { formatRef, type StableRef } from '@bezier/core';
+import { formatRef, parseRef, type StableRef } from '@bezier/core';
 import type { SurfacePoint } from '@bezier/renderer';
 import { describe, expect, it } from 'vitest';
 import { faceOf, placeAnchor } from './comment-anchor.js';
@@ -18,6 +18,7 @@ function model(
 }
 
 const up = { x: 0, y: 0, z: 1 };
+const tubeRef = parseRef('F:extrude-1:side0');
 const lid = {
   ref: 'F:extrude-1:end',
   point: [5, 2, 10] as const,
@@ -53,6 +54,32 @@ describe('where a comment pin goes', () => {
     expect(point[0]).toBeCloseTo(10);
     expect(point[1]).toBeCloseTo(2);
     expect(point[2]).toBeCloseTo(-5);
+  });
+
+  it('stays exactly where it was written on a tube, whatever its averaged normal says', () => {
+    // A closed tube: its normals average to almost nothing, so the reader's mesh may say any
+    // direction. The point still lies on the tube, so it is not turned off into the air.
+    const tube = {
+      ref: 'F:extrude-1:side0',
+      point: [0, 10, 5] as const,
+      origin: [0, 0, 5] as const,
+      normal: [0, 1, 0] as const,
+    };
+    const near = { point: { x: 0, y: 10, z: 5 }, ref: tubeRef, distance: 0.02 };
+    const placed = placeAnchor(
+      tube,
+      model({ 'F:extrude-1:side0': { middle: { x: 0, y: 0, z: 5 }, normal: up } }, near),
+    );
+    expect(placed).toEqual({ state: 'on', point: [0, 10, 5] });
+  });
+
+  it('lays a pin that followed its face back onto the surface', () => {
+    const near = { point: { x: 35, y: 2, z: 25 }, ref: null, distance: 0.4 };
+    const placed = placeAnchor(
+      lid,
+      model({ 'F:extrude-1:end': { middle: { x: 30, y: 0, z: 25.4 }, normal: up } }, near),
+    );
+    expect(placed).toEqual({ state: 'on', point: [35, 2, 25] });
   });
 
   it('moves to the nearest surface left when its face was deleted, and says so', () => {

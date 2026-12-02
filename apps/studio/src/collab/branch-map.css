@@ -40,29 +40,12 @@
 }
 
 .branch-map__you {
+  display: inline-flex;
+  gap: calc(var(--grid-row-gap) * 2);
+  align-items: center;
   color: var(--text);
   font-size: var(--text-size-sm);
   font-weight: 600;
-}
-
-.branch-map__person {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
-  height: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
-  border-radius: 50%;
-  background: var(--surface-control);
-  color: var(--text);
-  font-size: var(--text-size-badge);
-  font-weight: 600;
-}
-
-/* Someone only looking stands a little back. */
-.branch-map__person[data-mode="viewing"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  color: var(--text-dim);
 }
 
 .branch-map__more {
@@ -144,10 +127,4 @@
     stroke-dashoffset: 24;
     opacity: 0;
   }
-}
-
-.branch-map__now {
-  fill: var(--text-faint);
-  font: var(--text-size-badge) var(--font);
-  text-anchor: middle;
 }

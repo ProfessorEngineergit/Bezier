@@ -1,3 +1,4 @@
+import { CanvasTop } from '@bezier/ui';
 import { ConstraintBar } from './ConstraintBar.js';
 import { FILTER_LABEL, type SelectionFilter } from './selection-filter.js';
 import type { SketchState } from './use-sketch.js';
@@ -16,9 +17,11 @@ export function SelectionControls({
   return (
     <>
       {filter !== 'any' && (
-        <button className="selection-filter" onClick={onClearFilter} type="button">
-          Selecting {FILTER_LABEL[filter]} · Tab to change
-        </button>
+        <CanvasTop order="hint">
+          <button className="selection-filter" onClick={onClearFilter} type="button">
+            Selecting {FILTER_LABEL[filter]} · Tab to change
+          </button>
+        </CanvasTop>
       )}
       {sketching && sketch.tool === null && sketch.selected.length > 0 && (
         <ConstraintBar

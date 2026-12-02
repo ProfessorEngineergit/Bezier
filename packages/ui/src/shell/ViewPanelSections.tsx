@@ -6,7 +6,6 @@
  */
 
 import { LARGE_MODEL_FACES } from '@bezier/core';
-import { MouseIcon, TrackpadIcon } from '../icons/Icons.js';
 import { Field, SegmentedChoice, Toggle } from './Popover.js';
 import { Slider } from './Slider.js';
 import type {
@@ -126,15 +125,13 @@ function ScrollDevice({
     <SegmentedChoice
       label="Scrolling with"
       onChange={onChange}
+      // Words only: with icons the three do not fit the quick settings' width, and what was seen
+      // is a sentence under them rather than a word squeezed into one.
+      note={seen === null ? undefined : `Scrolling with a ${seen} right now.`}
       options={[
-        {
-          value: 'auto',
-          label: 'Automatic',
-          icon: seen === 'mouse' ? <MouseIcon /> : <TrackpadIcon />,
-          ...(seen === null ? {} : { detail: seen === 'mouse' ? 'mouse now' : 'trackpad now' }),
-        },
-        { value: 'mouse', label: 'Mouse', icon: <MouseIcon /> },
-        { value: 'trackpad', label: 'Trackpad', icon: <TrackpadIcon /> },
+        { value: 'auto', label: 'Automatic' },
+        { value: 'mouse', label: 'Mouse' },
+        { value: 'trackpad', label: 'Trackpad' },
       ]}
       value={value}
     />

@@ -1,5 +1,6 @@
 /** Drawing tools and a visible sheet creation action on a shared top alignment. */
 
+import { CanvasTop } from '@bezier/ui';
 import { Menu } from '@bezier/ui/system';
 import { type ReactNode, useRef } from 'react';
 
@@ -62,160 +63,162 @@ export function DrawingToolbar({
 }: Props) {
   const exportButton = useRef<HTMLButtonElement>(null);
   return (
-    <div className="dwg-top-tools">
-      <div aria-label="Drawing tools" className="dwg-toolbar" role="toolbar">
-        {kindToggle}
-        {!physics && (
-          <div className="dwg-toolbar__group">
-            <button
-              aria-label="Dimension"
-              aria-pressed={dimensioning}
-              onClick={toggleDimension}
-              data-tip="Dimension (D)"
-              type="button"
-            >
-              <svg aria-hidden="true" {...ICON}>
-                <path d="M2 4v8M14 4v8M2 8h12M4.5 6.2 2.6 8l1.9 1.8M11.5 6.2 13.4 8l-1.9 1.8" />
-              </svg>
-              <span className="dwg-toolbar__label">Dimension</span>
-            </button>
-
-            <button
-              aria-label="Section"
-              aria-pressed={section !== null}
-              disabled={!hasViews && section === null}
-              onClick={() => {
-                setSection((s) => (s === null ? 0.5 : null));
-                invalidate();
-              }}
-              data-tip="Section view A–A"
-              type="button"
-            >
-              <svg aria-hidden="true" {...ICON}>
-                <rect height="10" rx="1" width="10" x="3" y="3" />
-                <path d="M3 9l6-6M3 13 13 3M7 13l6-6" strokeWidth="1" />
-              </svg>
-              <span className="dwg-toolbar__label">Section</span>
-            </button>
-            <button
-              aria-label="Detail"
-              aria-pressed={detailOn}
-              disabled={!hasViews}
-              onClick={toggleDetail}
-              data-tip="Detail view B"
-              type="button"
-            >
-              <svg aria-hidden="true" {...ICON}>
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="m10.3 10.3 3.7 3.7" />
-              </svg>
-              <span className="dwg-toolbar__label">Detail</span>
-            </button>
-          </div>
-        )}
-        <div className="dwg-toolbar__group">
-          <button
-            aria-label="Zoom out"
-            onClick={() => zoomBy(0.8)}
-            data-tip="Zoom out (−)"
-            type="button"
-          >
-            −
-          </button>
-          <button
-            aria-label="Fit sheet"
-            className="dwg-zoom"
-            onClick={fit}
-            data-tip="Fit sheet (F)"
-            type="button"
-          >
-            {percent}%
-          </button>
-          <button
-            aria-label="Zoom in"
-            onClick={() => zoomBy(1.25)}
-            data-tip="Zoom in (+)"
-            type="button"
-          >
-            +
-          </button>
-        </div>
-        <div className="dwg-toolbar__group">
+    <CanvasTop order="bar">
+      <div className="dwg-top-tools">
+        <div aria-label="Drawing tools" className="dwg-toolbar" role="toolbar">
+          {kindToggle}
           {!physics && (
-            <>
+            <div className="dwg-toolbar__group">
               <button
-                aria-label="Add sheet"
-                data-tip="New blank sheet · choose its items separately"
-                onClick={addSheet}
-                type="button"
-              >
-                + <span className="dwg-toolbar__label">Sheet</span>
-              </button>
-              <button
-                aria-label="Update from model"
-                disabled={!canUpdate || loading}
-                onClick={update}
-                data-tip="Project the model again"
+                aria-label="Dimension"
+                aria-pressed={dimensioning}
+                onClick={toggleDimension}
+                data-tip="Dimension (D)"
                 type="button"
               >
                 <svg aria-hidden="true" {...ICON}>
-                  <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
+                  <path d="M2 4v8M14 4v8M2 8h12M4.5 6.2 2.6 8l1.9 1.8M11.5 6.2 13.4 8l-1.9 1.8" />
                 </svg>
+                <span className="dwg-toolbar__label">Dimension</span>
               </button>
-            </>
+
+              <button
+                aria-label="Section"
+                aria-pressed={section !== null}
+                disabled={!hasViews && section === null}
+                onClick={() => {
+                  setSection((s) => (s === null ? 0.5 : null));
+                  invalidate();
+                }}
+                data-tip="Section view A–A"
+                type="button"
+              >
+                <svg aria-hidden="true" {...ICON}>
+                  <rect height="10" rx="1" width="10" x="3" y="3" />
+                  <path d="M3 9l6-6M3 13 13 3M7 13l6-6" strokeWidth="1" />
+                </svg>
+                <span className="dwg-toolbar__label">Section</span>
+              </button>
+              <button
+                aria-label="Detail"
+                aria-pressed={detailOn}
+                disabled={!hasViews}
+                onClick={toggleDetail}
+                data-tip="Detail view B"
+                type="button"
+              >
+                <svg aria-hidden="true" {...ICON}>
+                  <circle cx="7" cy="7" r="4.5" />
+                  <path d="m10.3 10.3 3.7 3.7" />
+                </svg>
+                <span className="dwg-toolbar__label">Detail</span>
+              </button>
+            </div>
           )}
-          <div className="dwg-export">
+          <div className="dwg-toolbar__group">
             <button
-              aria-label="Export Sheet"
-              aria-expanded={exportOpen}
-              aria-haspopup="menu"
-              className="dwg-primary"
-              disabled={!hasViews}
-              onClick={() => setExportOpen((o) => !o)}
-              onPointerDown={(event) => {
-                // A press on the open button closes the menu, rather than closing and reopening it.
-                if (exportOpen) event.stopPropagation();
-              }}
-              ref={exportButton}
+              aria-label="Zoom out"
+              onClick={() => zoomBy(0.8)}
+              data-tip="Zoom out (−)"
               type="button"
             >
-              <svg aria-hidden="true" {...ICON}>
-                <path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" />
-              </svg>
-              <span className="dwg-toolbar__label">Export Sheet</span>
-              <svg aria-hidden="true" {...ICON} height={10} width={10}>
-                <path d="m4 6 4 4 4-4" strokeWidth="1.8" />
-              </svg>
+              −
             </button>
-            {exportOpen && exportButton.current !== null && (
-              <Menu
-                anchor={exportButton.current.getBoundingClientRect()}
-                groups={[
-                  {
-                    items: [
-                      {
-                        id: 'pdf',
-                        label: 'PDF',
-                        note: 'Vector, for print and review',
-                        run: () => save('pdf'),
-                      },
-                      {
-                        id: 'dxf',
-                        label: 'DXF',
-                        note: 'R2013, millimetres, for CAD and CAM',
-                        run: () => save('dxf'),
-                      },
-                    ],
-                  },
-                ]}
-                label="Export"
-                onClose={() => setExportOpen(false)}
-                trigger={exportButton.current}
-              />
+            <button
+              aria-label="Fit sheet"
+              className="dwg-zoom"
+              onClick={fit}
+              data-tip="Fit sheet (F)"
+              type="button"
+            >
+              {percent}%
+            </button>
+            <button
+              aria-label="Zoom in"
+              onClick={() => zoomBy(1.25)}
+              data-tip="Zoom in (+)"
+              type="button"
+            >
+              +
+            </button>
+          </div>
+          <div className="dwg-toolbar__group">
+            {!physics && (
+              <>
+                <button
+                  aria-label="Add sheet"
+                  data-tip="New blank sheet · choose its items separately"
+                  onClick={addSheet}
+                  type="button"
+                >
+                  + <span className="dwg-toolbar__label">Sheet</span>
+                </button>
+                <button
+                  aria-label="Update from model"
+                  disabled={!canUpdate || loading}
+                  onClick={update}
+                  data-tip="Project the model again"
+                  type="button"
+                >
+                  <svg aria-hidden="true" {...ICON}>
+                    <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
+                  </svg>
+                </button>
+              </>
             )}
+            <div className="dwg-export">
+              <button
+                aria-label="Export Sheet"
+                aria-expanded={exportOpen}
+                aria-haspopup="menu"
+                className="dwg-primary"
+                disabled={!hasViews}
+                onClick={() => setExportOpen((o) => !o)}
+                onPointerDown={(event) => {
+                  // A press on the open button closes the menu, rather than closing and reopening it.
+                  if (exportOpen) event.stopPropagation();
+                }}
+                ref={exportButton}
+                type="button"
+              >
+                <svg aria-hidden="true" {...ICON}>
+                  <path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" />
+                </svg>
+                <span className="dwg-toolbar__label">Export Sheet</span>
+                <svg aria-hidden="true" {...ICON} height={10} width={10}>
+                  <path d="m4 6 4 4 4-4" strokeWidth="1.8" />
+                </svg>
+              </button>
+              {exportOpen && exportButton.current !== null && (
+                <Menu
+                  anchor={exportButton.current.getBoundingClientRect()}
+                  groups={[
+                    {
+                      items: [
+                        {
+                          id: 'pdf',
+                          label: 'PDF',
+                          note: 'Vector, for print and review',
+                          run: () => save('pdf'),
+                        },
+                        {
+                          id: 'dxf',
+                          label: 'DXF',
+                          note: 'R2013, millimetres, for CAD and CAM',
+                          run: () => save('dxf'),
+                        },
+                      ],
+                    },
+                  ]}
+                  label="Export"
+                  onClose={() => setExportOpen(false)}
+                  trigger={exportButton.current}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </CanvasTop>
   );
 }

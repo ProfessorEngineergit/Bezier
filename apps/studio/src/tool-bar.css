@@ -8,20 +8,11 @@
 .inspector {
   z-index: 2;
   gap: 4px;
-  /* Centred with `left: 50%`, which would otherwise cap it at half the window. */
+  /* Centred on the free canvas, which would otherwise cap it at half of it. */
   width: max-content;
-  max-width: calc(100vw - 2 * (var(--utility-size) + var(--pad-lg)));
+  max-width: var(--free-width, calc(100vw - 2 * (var(--utility-size) + var(--pad-lg))));
   padding: 6px 6px 6px 12px;
   white-space: nowrap;
-}
-
-/* It is centred on the window, so whichever side panel is wider sets the room on both sides. */
-:root:has(.items-panel) .inspector {
-  max-width: calc(
-    100vw -
-    2 *
-    (max(var(--items-width), var(--side-panel, 0px)) + var(--utility-size) + var(--pad-lg))
-  );
 }
 
 .inspector > .move-gizmo__heading {

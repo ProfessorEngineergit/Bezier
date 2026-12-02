@@ -16,6 +16,7 @@ import { StudyBrowser } from './StudyBrowser.js';
 import type { SimulationHandle } from './use-simulation.js';
 import './simulation.css';
 import './sim-inspector.css';
+import { CanvasTop } from '@bezier/ui';
 
 export { format } from './SimulationParts.js';
 
@@ -65,11 +66,13 @@ export function SimulationWorkspace({
       <PlacementGlyphs handleRef={handleRef} sim={sim} />
       <StudyBar sim={sim} />
       {sim.tool !== null && sim.editing === null && (
-        <div className="sim-hint" role="status">
-          {TOOL_TEXT[sim.tool].icon}
-          <span>{TOOL_TEXT[sim.tool].hint}</span>
-          <kbd>Esc</kbd>
-        </div>
+        <CanvasTop order="hint">
+          <div className="sim-hint" role="status">
+            {TOOL_TEXT[sim.tool].icon}
+            <span>{TOOL_TEXT[sim.tool].hint}</span>
+            <kbd>Esc</kbd>
+          </div>
+        </CanvasTop>
       )}
       {browserOpen && <StudyBrowser onWidthChange={onItemsWidth} sim={sim} width={itemsWidth} />}
       <SimulationInspector

@@ -320,7 +320,9 @@ button.bz-group {
   display: contents;
 }
 
-.bz-row:is(:hover, [data-hover], :focus-within, [aria-selected="true"]) .bz-row__quiet {
+/* Only when there are actions to take its place: a row with none keeps its counts and initials. */
+.bz-row:is(:hover, [data-hover], :focus-within, [aria-selected="true"]):has(.bz-row__actions)
+.bz-row__quiet {
   display: none;
 }
 
@@ -526,7 +528,11 @@ button.bz-group {
   box-sizing: border-box;
   min-inline-size: 0;
   border: 0;
-  display: flex;
+  /* Equal columns as wide as the longest choice, so no label is cut while there is room; in a
+     narrow place they shrink together. */
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   flex: none;
   gap: var(--grid-row-gap);
   height: var(--grid-field);
@@ -540,8 +546,13 @@ button.bz-group {
   margin: 0;
 }
 
+/* A row of its own: an icon sits centred on the text instead of on its baseline, which would make
+   the line taller than the option and cut it off at the bottom. */
 .bz-segment__option {
-  flex: 1;
+  display: flex;
+  gap: calc(var(--grid-row-gap) * 3);
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   overflow: hidden;
   padding: 0 var(--grid-pad);
@@ -550,6 +561,7 @@ button.bz-group {
   background: none;
   color: var(--text-dim);
   font: inherit;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition:
@@ -568,6 +580,7 @@ button.bz-group {
 
 /* Stacked choices, each a band with its name and a quieter line under it. */
 .bz-segment[data-kind="list"] {
+  display: flex;
   flex-direction: column;
   height: auto;
   background: none;
@@ -577,6 +590,9 @@ button.bz-group {
 .bz-segment[data-kind="list"] .bz-segment__option {
   display: grid;
   gap: var(--grid-row-gap);
+  align-items: start;
+  justify-content: stretch;
+  line-height: normal;
   padding: calc(var(--grid-row-gap) * 3) var(--grid-pad);
   border-radius: var(--grid-band-radius);
   color: var(--text);
@@ -668,9 +684,14 @@ button.bz-group {
   margin: 0;
 }
 
+.bz-named__note {
+  padding-left: var(--grid-pad);
+  color: var(--text-faint);
+  font-size: var(--text-size-sm);
+}
+
 /* A faint second word in a segment, after its label: what the choice looks like ("27.22"). */
 .bz-segment__detail {
-  margin-left: var(--grid-row-gap);
   color: var(--text-faint);
   font-size: var(--text-size-sm);
 }

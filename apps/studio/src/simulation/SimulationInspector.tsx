@@ -66,7 +66,7 @@ export function SimulationInspector({
 }) {
   const material = MATERIALS.find((m) => m.id === sim.study.materialId);
   return (
-    <aside aria-label="Study" className="sim-inspector">
+    <aside aria-label="Study" className="sim-inspector" data-edge="right">
       <div className="sim-inspector__scroll">
         <section aria-label="About the study" className="sim-section">
           <h3>{sim.study.name}</h3>

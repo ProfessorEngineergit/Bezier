@@ -12,6 +12,7 @@
 import { List, Row } from '@bezier/ui/system';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { across, type BranchMap as LinesMap, type MapLine } from './branch-map.js';
+import { Person } from './Person.js';
 
 export interface BranchMapProps {
   map: LinesMap;
@@ -22,6 +23,8 @@ export interface BranchMapProps {
   /** The line whose merge into Main is being considered, drawn as it would be. */
   preview?: string | null;
   onOpen: (line: string) => void;
+  /** Your name, for your badge. */
+  me: string;
 }
 
 interface Lane {
@@ -32,8 +35,10 @@ interface Lane {
 
 /** How far a bend runs across, at most. */
 const BEND = 22;
+/** The ring around the end of the line you are on. */
+const RING = 7;
 
-export function BranchMap({ map, current, readOnly, preview = null, onOpen }: BranchMapProps) {
+export function BranchMap({ map, current, readOnly, preview = null, onOpen, me }: BranchMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const [lanes, setLanes] = useState<readonly Lane[]>([]);
   const [hover, setHover] = useState<string | null>(null);
@@ -51,7 +56,9 @@ export function BranchMap({ map, current, readOnly, preview = null, onOpen }: Br
           const r = lane.getBoundingClientRect();
           return {
             x0: r.left - origin.left,
-            x1: r.right - origin.left,
+            // Short of the lane's end by the ring around the line you are on and a gap, so the ring
+            // never touches the badges after it.
+            x1: r.right - origin.left - RING - 6,
             y: r.top - origin.top + r.height / 2,
           };
         }),
@@ -89,7 +96,7 @@ export function BranchMap({ map, current, readOnly, preview = null, onOpen }: Br
               }}
               onPointerEnter={() => setHover(line.id)}
               selected={here}
-              trail={<People here={here} line={line} readOnly={readOnly} />}
+              trail={<People here={here} line={line} me={me} readOnly={readOnly} />}
               data-tip={story(line, here)}
             />
           );
@@ -145,9 +152,6 @@ export function BranchMap({ map, current, readOnly, preview = null, onOpen }: Br
               </g>
             );
           })}
-          <text className="branch-map__now" x={main.x1} y={Math.max(10, main.y - 12)}>
-            now
-          </text>
         </svg>
       )}
     </div>
@@ -158,28 +162,41 @@ export function BranchMap({ map, current, readOnly, preview = null, onOpen }: Br
 function End({ lane, here }: { lane: Lane; here: boolean }) {
   return (
     <>
-      {here && <circle className="branch-map__ring" cx={lane.x1} cy={lane.y} r={7} />}
+      {here && <circle className="branch-map__ring" cx={lane.x1} cy={lane.y} r={RING} />}
       <circle className="branch-map__end" cx={lane.x1} cy={lane.y} r={here ? 4 : 3} />
     </>
   );
 }
 
-/** Who is on the line now: you, by word, and the others by their initials. */
-function People({ line, here, readOnly }: { line: MapLine; here: boolean; readOnly: boolean }) {
+/** Who is on the line now: you, then the others, each with their badge. */
+function People({
+  line,
+  here,
+  readOnly,
+  me,
+}: {
+  line: MapLine;
+  here: boolean;
+  readOnly: boolean;
+  me: string;
+}) {
   const shown = line.people.slice(0, 3);
   const more = line.people.length - shown.length;
   return (
     <span className="branch-map__people">
-      {here && <span className="branch-map__you">{readOnly ? 'You, looking' : 'You'}</span>}
+      {here && (
+        <span className="branch-map__you">
+          <Person mode={readOnly ? 'viewing' : 'editing'} name={me} self />
+          {readOnly ? 'You, looking' : 'You'}
+        </span>
+      )}
       {shown.map((person) => (
-        <b
-          className="branch-map__person"
-          data-mode={person.mode}
-          data-tip={`${person.name} is ${person.mode} ${line.main ? 'Main' : line.name}`}
+        <Person
           key={person.device}
-        >
-          {initials(person.name)}
-        </b>
+          mode={person.mode}
+          name={person.name}
+          tip={`${person.name} is ${person.mode} ${line.main ? 'Main' : line.name}`}
+        />
       ))}
       {more > 0 && <span className="branch-map__more">+{more}</span>}
     </span>
@@ -197,16 +214,6 @@ export function story(line: MapLine, here: boolean): string {
     ...line.merges.map((merge) => `merged into Main by ${merge.by}, ${ago(merge.at)}`),
   ];
   return `${parts.join('; ')}. ${here ? 'You are here.' : 'Click to go there.'}`;
-}
-
-export function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
 }
 
 function ago(at: string): string {

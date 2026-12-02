@@ -216,6 +216,7 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
           <BranchMap
             current={project.project}
             map={map}
+            me={collab.config.name}
             onOpen={(line) => void go(line)}
             preview={plan === null ? null : project.project}
             readOnly={!canWrite}

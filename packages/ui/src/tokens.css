@@ -24,11 +24,13 @@
   /* Width the left rail claims (worst case: longest pill visible). */
   --rail-width: 160px;
 
-  /* Right utility strip: measured column 43 px, item height ~40 px. */
-  --utility-column: 40px;
-  --utility-height: 40px;
+  /* Right utility strip: from the rail's own sizes, so it scales with density and interface scale
+     like the left rail. Its buttons are square, as tall as the band is wide inside its padding and
+     border; the label pills beside them use the same height, row for row. */
+  --utility-column: calc(var(--rail-column) - 4px);
+  --utility-height: calc(var(--utility-column) - 2 * var(--rail-band-pad) - 2px);
   /* Legacy alias, used by existing right-positioning math. */
-  --utility-size: 40px;
+  --utility-size: var(--utility-column);
 
   /* Docked side panels (Items left, History right): `--panel-width` grows with the interface
      scale, so it is generated with the other sizes (system/tokens.ts). Opening Items moves the left

@@ -2,7 +2,7 @@
  * Dropdown, dialog and the hint pill: the floating parts besides the menu (`Menu.tsx`).
  */
 
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLayer } from '../layers.js';
 import { Key } from './Controls.js';
@@ -121,6 +121,34 @@ export function Dropdown<T extends string>({
  * the screen it was opened on (`layers.ts`), so it closes when the person leaves that screen.
  * Focus moves in and stays in until it closes, then goes back.
  */
+/**
+ * A dialog follows its content's height with a short glide instead of jumping, when a choice in it
+ * shows or hides more (Share's "Can edit" and "Can view and comment"). The body gets the content's
+ * height in pixels, since a height of `auto` cannot be animated in every engine. The first height
+ * is set without the glide, so the dialog opens at its size.
+ */
+function useSmoothHeight(
+  body: RefObject<HTMLDivElement | null>,
+  content: RefObject<HTMLDivElement | null>,
+): void {
+  useEffect(() => {
+    const outer = body.current;
+    const inner = content.current;
+    if (outer === null || inner === null) return;
+    const padding = () => {
+      const style = getComputedStyle(outer);
+      return Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+    };
+    outer.style.height = `${inner.offsetHeight + padding()}px`;
+    const observer = new ResizeObserver(() => {
+      outer.dataset.gliding = '';
+      outer.style.height = `${inner.offsetHeight + padding()}px`;
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [body, content]);
+}
+
 export function Dialog({
   label,
   title,
@@ -148,6 +176,9 @@ export function Dialog({
   className?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  useSmoothHeight(body, content);
   useLayer(
     'dialog',
     true,
@@ -195,7 +226,11 @@ export function Dialog({
       <header className="bz-panel__head">
         <h2 className="bz-panel__title">{title}</h2>
       </header>
-      <div className="bz-dialog__body">{children}</div>
+      <div className="bz-dialog__body" ref={body}>
+        <div className="bz-dialog__content" ref={content}>
+          {children}
+        </div>
+      </div>
       {actions !== undefined && <div className="bz-buttons bz-dialog__actions">{actions}</div>}
     </>
   );

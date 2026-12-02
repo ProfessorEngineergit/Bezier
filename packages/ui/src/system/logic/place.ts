@@ -62,7 +62,8 @@ export function placeMenu(
     x = isPoint ? a.left - size.width : a.right - size.width;
     flippedX = true;
   }
-  x = Math.min(Math.max(edge, x), view.width - edge - size.width);
+  // Wider than the window (a phone): the left edge stays in view, the CSS keeps the width in.
+  x = Math.max(edge, Math.min(x, view.width - edge - size.width));
   return { x, y, flippedX, flippedY };
 }
 

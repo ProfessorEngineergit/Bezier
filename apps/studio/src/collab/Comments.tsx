@@ -9,7 +9,7 @@ import { formatRef } from '@bezier/core';
 import type { CameraView } from '@bezier/renderer';
 import type { Comment, CommentAnchor } from '@bezier/sync';
 import { MAX_COMMENT } from '@bezier/sync';
-import { CommentIcon } from '@bezier/ui';
+import { CanvasTop, CommentIcon } from '@bezier/ui';
 import { Button } from '@bezier/ui/system';
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -377,11 +377,13 @@ function PickLayer({
         });
       }}
     >
-      <p className="comment-pick__hint">
-        {missed
-          ? 'That was beside the model. Click on the model itself, or Escape to stop.'
-          : 'Click the spot on the model. Escape to stop.'}
-      </p>
+      <CanvasTop order="hint">
+        <p className="comment-pick__hint">
+          {missed
+            ? 'That was beside the model. Click on the model itself, or Escape to stop.'
+            : 'Click the spot on the model. Escape to stop.'}
+        </p>
+      </CanvasTop>
     </div>,
     host,
   );

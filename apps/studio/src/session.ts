@@ -501,6 +501,11 @@ export class Session {
     return this.#undoStack.length > 0;
   }
 
+  /** How many edits Undo can take back: a checkpoint to tell whether a change wrote one. */
+  get undoDepth(): number {
+    return this.#undoStack.length;
+  }
+
   get canRedo(): boolean {
     return this.#redoStack.length > 0;
   }

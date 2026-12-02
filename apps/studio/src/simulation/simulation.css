@@ -6,8 +6,6 @@
  */
 
 .stage {
-  /* The free area the bar and hint centre on: from past the rail to short of the panel. */
-  --sim-free-left: calc(var(--rail-inset) + var(--rail-column) + var(--edge));
   --sim-load: #ffb020;
   --sim-support: #2fc3a5;
   --sim-heat: #ff6a3d;
@@ -24,33 +22,18 @@
  */
 
 .sim-bar {
-  position: absolute;
-  z-index: 6;
-  top: var(--edge);
-  left: calc((var(--sim-free-left) + 100% - var(--sim-inspector, 0px) - var(--edge) * 2) / 2);
   display: flex;
   gap: 6px;
   align-items: center;
   padding: 5px;
   /* Never wider than the free picture: with the study browser open on a small window the selects
      give way before the bar would run under the panel. */
-  max-width: calc(100% - var(--sim-free-left) - var(--sim-inspector, 0px) - var(--edge) * 3);
+  max-width: 100%;
   box-sizing: border-box;
   border-radius: var(--radius-lg);
-  transform: translateX(-50%);
   color: var(--text);
   font: var(--text-size) / 1.4 var(--font);
   white-space: nowrap;
-}
-
-.stage[data-left-panel] {
-  --sim-free-left: calc(
-    var(--rail-inset) +
-    var(--items-width, var(--panel-width)) +
-    var(--pad) +
-    var(--rail-column) +
-    var(--edge)
-  );
 }
 
 .sim-bar__rule {
@@ -157,20 +140,14 @@
   white-space: nowrap;
 }
 
-/* tool hint: under the bar, over the middle of the free picture */
+/* tool hint: under the bar, in the canvas top stack */
 
 .sim-hint {
-  position: absolute;
-  z-index: 6;
-  /* Below the bar: its 42 px and the same gap again. */
-  top: calc(var(--edge) * 2 + 42px);
-  left: calc((var(--sim-free-left) + 100% - var(--sim-inspector, 0px) - var(--edge) * 2) / 2);
   display: flex;
   gap: 8px;
   align-items: center;
   padding: 7px 8px 7px 10px;
   border-radius: var(--radius-lg);
-  transform: translateX(-50%);
   color: var(--text-dim);
   font: var(--text-size) / 1.4 var(--font);
   white-space: nowrap;

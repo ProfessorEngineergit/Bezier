@@ -144,7 +144,7 @@ export function InspectionPanel({
   }, [settle]);
 
   return (
-    <aside aria-label={label} className="bz-panel inspection-panel" ref={ref}>
+    <aside aria-label={label} className="bz-panel inspection-panel" data-edge="right" ref={ref}>
       <header className="bz-panel__head inspection-panel__header">
         <button
           aria-label={`Move ${title} panel`}

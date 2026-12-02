@@ -22,6 +22,17 @@ describe('placeMenu', () => {
     expect(p.x + size.width).toBe(990 - 0);
   });
 
+  it('keeps its left edge in a window narrower than the menu (a phone)', () => {
+    const phone = { width: 360, height: 780 };
+    const p = placeMenu(
+      { left: 250, top: 20, right: 350, bottom: 60 },
+      { width: 400, height: 300 },
+      phone,
+      8,
+    );
+    expect(p.x).toBe(8);
+  });
+
   it('takes a DOMRect-like box (with x and y) as a box, not as a point', () => {
     const rect = {
       x: 100,

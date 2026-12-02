@@ -284,11 +284,6 @@
 }
 .inspection-mode-label {
   pointer-events: none;
-  position: absolute;
-  z-index: 3;
-  top: var(--edge);
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -308,7 +303,6 @@
     width: 256px;
   }
   .inspection-mode-label {
-    top: 8px;
     font-size: var(--text-size-badge);
   }
 }

@@ -167,6 +167,7 @@ export function HistorySidebar({
         )
       }
       className="history-panel"
+      data-edge="right"
       label="History"
       role="complementary"
       style={{ width: `${width}px` }}

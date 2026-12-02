@@ -170,7 +170,8 @@ export const ICONS = {
   export: `<path d="M8 10V2.5M5 5.2 8 2.2l3 3"/><path d="M2.5 10.5v2a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-2"/>`,
   finish: `<path d="M3 8.5 6.5 12 13 4.5"/>`,
   exit: `<path d="M4 4l8 8M12 4l-8 8"/>`,
-  more: `<circle cx="3" cy="8" r="1.3" ${T(0.9)}/><circle cx="8" cy="8" r="1.3" ${T(0.9)}/><circle cx="13" cy="8" r="1.3" ${T(0.9)}/>`,
+  // Solid dots, not surfaces: the surface gradient runs diagonally and would fade them left to right.
+  more: `<circle cx="3" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="13" cy="8" r="1.3" fill="currentColor" stroke="none"/>`,
   eye: `<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2" ${T(0.4)}/><circle cx="8" cy="8" r="2"/>`,
   'eye-off': `<path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" ${G}/><path d="M2.5 13.5l11-11"/>`,
   folder: `<path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.8H13a1.5 1.5 0 0 1 1.5 1.5v5.7A1.5 1.5 0 0 1 13 13.5H3a1.5 1.5 0 0 1-1.5-1.5z" ${T(0.12)}/><path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.8H13a1.5 1.5 0 0 1 1.5 1.5v5.7A1.5 1.5 0 0 1 13 13.5H3a1.5 1.5 0 0 1-1.5-1.5z"/>`,

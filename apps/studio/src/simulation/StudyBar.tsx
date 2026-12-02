@@ -4,7 +4,15 @@
  */
 
 import { MATERIALS, type MeshResolution, RESOLUTION_ELEMENTS, STUDY_KINDS } from '@bezier/sim';
-import { MaterialIcon, MeshIcon, Slider, SolveIcon, StudyIcon, shortcutLabel } from '@bezier/ui';
+import {
+  CanvasTop,
+  MaterialIcon,
+  MeshIcon,
+  Slider,
+  SolveIcon,
+  StudyIcon,
+  shortcutLabel,
+} from '@bezier/ui';
 import { Dropdown } from '@bezier/ui/system';
 import type { ReactNode } from 'react';
 import type { SimulationHandle } from './use-simulation.js';
@@ -24,85 +32,87 @@ const face = (icon: ReactNode, value: string | undefined) => (
 export function StudyBar({ sim }: { sim: SimulationHandle }) {
   const optimising = sim.study.kind === 'shape-optimisation';
   return (
-    <div aria-label="Study" className="sim-bar" role="toolbar">
-      <Dropdown
-        className="sim-select"
-        face={face(<StudyIcon />, STUDY_KINDS.find((k) => k.id === sim.study.kind)?.label)}
-        label="Study type"
-        onChange={sim.setKind}
-        options={STUDY_KINDS.map((kind) => ({
-          value: kind.id,
-          label: kind.label,
-          disabled: kind.available ? false : 'Not in Bezier yet.',
-        }))}
-        value={sim.study.kind}
-      />
-      <Dropdown
-        className="sim-select"
-        face={face(<MaterialIcon />, MATERIALS.find((m) => m.id === sim.study.materialId)?.name)}
-        label="Material"
-        onChange={sim.setMaterial}
-        options={[
-          ...MATERIALS.filter((m) => m.family === 'polymer').map((m) => ({
-            value: m.id,
-            label: m.name,
-            group: 'Printed polymers',
-          })),
-          ...MATERIALS.filter((m) => m.family === 'metal').map((m) => ({
-            value: m.id,
-            label: m.name,
-            group: 'Metals',
-          })),
-        ]}
-        value={sim.study.materialId}
-      />
-      <Dropdown
-        className="sim-select"
-        face={face(<MeshIcon />, resolutionLabel(sim.study.resolution))}
-        label="Mesh density"
-        onChange={sim.setResolution}
-        options={(Object.keys(RESOLUTION_ELEMENTS) as MeshResolution[]).map((resolution) => ({
-          value: resolution,
-          label: resolutionLabel(resolution),
-        }))}
-        value={sim.study.resolution}
-      />
-      {optimising && (
-        <div className="sim-range" data-tip="Share of the material to keep">
-          <Slider
-            format={(v) => `${v} %`}
-            label="Keep"
-            max={80}
-            min={10}
-            onChange={(v) => sim.setOptimisation({ volumeFraction: v / 100 })}
-            stops={[{ value: 30 }, { value: 50 }]}
-            value={Math.round(sim.study.optimisation.volumeFraction * 100)}
-          />
-        </div>
-      )}
-      <span className="sim-bar__rule" />
-      {sim.running ? (
-        <button className="sim-solve sim-solve--running" onClick={sim.cancel} type="button">
-          <Ring fraction={sim.progress?.fraction ?? 0} />
-          <span className="sim-solve__detail">{sim.progress?.detail}</span>
-          <span className="sim-solve__cancel">Cancel</span>
-        </button>
-      ) : (
-        // Always clickable: pressed early, it says what is missing.
-        <button
-          className="sim-solve"
-          onClick={sim.solve}
-          data-tip={`Solve (${shortcutLabel('Cmd+↩')})`}
-          type="button"
-        >
-          <SolveIcon />
-          Solve
-        </button>
-      )}
-      {sim.stale && sim.result !== null && !sim.running && (
-        <span className="sim-badge">Model changed</span>
-      )}
-    </div>
+    <CanvasTop order="bar">
+      <div aria-label="Study" className="sim-bar" role="toolbar">
+        <Dropdown
+          className="sim-select"
+          face={face(<StudyIcon />, STUDY_KINDS.find((k) => k.id === sim.study.kind)?.label)}
+          label="Study type"
+          onChange={sim.setKind}
+          options={STUDY_KINDS.map((kind) => ({
+            value: kind.id,
+            label: kind.label,
+            disabled: kind.available ? false : 'Not in Bezier yet.',
+          }))}
+          value={sim.study.kind}
+        />
+        <Dropdown
+          className="sim-select"
+          face={face(<MaterialIcon />, MATERIALS.find((m) => m.id === sim.study.materialId)?.name)}
+          label="Material"
+          onChange={sim.setMaterial}
+          options={[
+            ...MATERIALS.filter((m) => m.family === 'polymer').map((m) => ({
+              value: m.id,
+              label: m.name,
+              group: 'Printed polymers',
+            })),
+            ...MATERIALS.filter((m) => m.family === 'metal').map((m) => ({
+              value: m.id,
+              label: m.name,
+              group: 'Metals',
+            })),
+          ]}
+          value={sim.study.materialId}
+        />
+        <Dropdown
+          className="sim-select"
+          face={face(<MeshIcon />, resolutionLabel(sim.study.resolution))}
+          label="Mesh density"
+          onChange={sim.setResolution}
+          options={(Object.keys(RESOLUTION_ELEMENTS) as MeshResolution[]).map((resolution) => ({
+            value: resolution,
+            label: resolutionLabel(resolution),
+          }))}
+          value={sim.study.resolution}
+        />
+        {optimising && (
+          <div className="sim-range" data-tip="Share of the material to keep">
+            <Slider
+              format={(v) => `${v} %`}
+              label="Keep"
+              max={80}
+              min={10}
+              onChange={(v) => sim.setOptimisation({ volumeFraction: v / 100 })}
+              stops={[{ value: 30 }, { value: 50 }]}
+              value={Math.round(sim.study.optimisation.volumeFraction * 100)}
+            />
+          </div>
+        )}
+        <span className="sim-bar__rule" />
+        {sim.running ? (
+          <button className="sim-solve sim-solve--running" onClick={sim.cancel} type="button">
+            <Ring fraction={sim.progress?.fraction ?? 0} />
+            <span className="sim-solve__detail">{sim.progress?.detail}</span>
+            <span className="sim-solve__cancel">Cancel</span>
+          </button>
+        ) : (
+          // Always clickable: pressed early, it says what is missing.
+          <button
+            className="sim-solve"
+            onClick={sim.solve}
+            data-tip={`Solve (${shortcutLabel('Cmd+↩')})`}
+            type="button"
+          >
+            <SolveIcon />
+            Solve
+          </button>
+        )}
+        {sim.stale && sim.result !== null && !sim.running && (
+          <span className="sim-badge">Model changed</span>
+        )}
+      </div>
+    </CanvasTop>
   );
 }
 

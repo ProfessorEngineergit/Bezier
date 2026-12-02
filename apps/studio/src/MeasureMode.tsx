@@ -1,7 +1,7 @@
 /** A point-measurement session, with readings pinned per project. */
 
 import type { DisplayGeometry } from '@bezier/renderer';
-import { CrossIcon, formatLength, type ViewSettings } from '@bezier/ui';
+import { CanvasTop, CrossIcon, formatLength, type ViewSettings } from '@bezier/ui';
 import { Button, Buttons, Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { InspectionPanel } from './InspectionPanel.js';
@@ -119,9 +119,11 @@ export function MeasureMode({
             settings={settings}
             showSnaps={points.length < 2}
           />
-          <div className="inspection-mode-label">
-            <span aria-hidden="true">↔</span> Point-to-Point Distance
-          </div>
+          <CanvasTop order="bar">
+            <div className="inspection-mode-label">
+              <span aria-hidden="true">↔</span> Point-to-Point Distance
+            </div>
+          </CanvasTop>
           <InspectionPanel label="Measurements" onClose={onClose} title="Measure">
             {body}
             <p className="inspection-panel__eyebrow">Point-to-point distance</p>

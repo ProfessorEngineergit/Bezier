@@ -107,7 +107,7 @@ body {
 .selection {
   position: absolute;
   bottom: var(--floor);
-  left: 50%;
+  left: var(--free-centre, 50%);
   z-index: 3;
   margin: 0;
   padding: var(--pad-xs) var(--pad);
@@ -360,11 +360,6 @@ body {
    since the user can resize it. */
 .stage[data-left-panel] .rail--left {
   left: calc(var(--rail-inset) + var(--items-width, var(--panel-width)) + var(--pad));
-}
-
-/* A floating bar centres on the remaining canvas, or it would run under the shifted rail. */
-.stage[data-left-panel] .move-gizmo__toolbar {
-  left: calc(50% + (var(--items-width, var(--panel-width)) + var(--pad)) / 2);
 }
 
 .items-panel__head {
@@ -1110,6 +1105,7 @@ span.sketch-dimension__value {
 
 .prefs-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pad);
   align-items: center;
   justify-content: space-between;
@@ -1132,7 +1128,27 @@ span.sketch-dimension__value {
   margin: 0;
 }
 
-.prefs-row > .bz-dropdown {
+/* The label takes the room that is left; when the controls no longer fit beside it, they move to
+   a line of their own on the trailing edge instead of running out of the row. */
+.prefs-row__label {
+  flex: 1 1 calc(var(--grid-row) * 6);
+  min-width: 0;
+}
+
+.prefs-row > :last-child:not(.prefs-row__label) {
+  flex: none;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.prefs-row .collab-inline {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* A dropdown in a row is as wide as its longest choice, also inside an inline group. */
+.prefs-row .bz-dropdown {
+  flex: none;
   width: auto;
   min-width: calc(var(--grid-row) * 6);
 }

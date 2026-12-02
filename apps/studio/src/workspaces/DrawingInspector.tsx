@@ -186,7 +186,7 @@ export function DrawingInspector(p: Props) {
   const needsDatum = !FORM.has(characteristic);
 
   return (
-    <aside aria-label="Sheet" className="dwg-inspector">
+    <aside aria-label="Sheet" className="dwg-inspector" data-edge="right">
       <ResizeHandle
         className="dwg-inspector__resize"
         direction="left"

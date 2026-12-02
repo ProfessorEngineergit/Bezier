@@ -14,8 +14,8 @@
   display: flex;
   flex-direction: column;
   min-width: calc(var(--grid-row) * 7);
-  max-width: calc(var(--grid-row) * 13);
-  /* Never past the window: a long list scrolls inside it. */
+  /* Never past the window: on a phone it is as wide as the window allows, a long list scrolls. */
+  max-width: min(calc(var(--grid-row) * 13), 100vw - 2 * var(--edge));
   max-height: calc(100vh - 2 * var(--edge));
   padding: var(--menu-pad);
   border-radius: var(--grid-panel-radius);
@@ -296,9 +296,21 @@
 }
 
 .bz-dialog__body {
+  box-sizing: border-box;
   min-height: 0;
   overflow: auto;
   padding: 0 0 var(--grid-pad);
+}
+
+/* Glides to its content's height after the first (useSmoothHeight). */
+.bz-dialog__body[data-gliding] {
+  transition: height var(--medium) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-dialog__body[data-gliding] {
+    transition: none;
+  }
 }
 
 .bz-dialog__actions {
@@ -323,7 +335,8 @@
 .bz-bottom-bar {
   position: absolute;
   bottom: var(--floor);
-  left: 50%;
+  left: var(--free-centre, 50%);
+  max-width: var(--free-width, none);
   z-index: 20;
   translate: -50% 0;
   animation: bz-fade var(--fast) var(--ease);

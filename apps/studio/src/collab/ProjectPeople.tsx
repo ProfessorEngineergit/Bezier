@@ -4,9 +4,11 @@
  * nothing for unshared projects.
  */
 
+import { CanvasTop } from '@bezier/ui';
 import { useLayer } from '@bezier/ui/system';
 import { useState } from 'react';
 import { useCollab } from './CollabProvider.js';
+import { Person } from './Person.js';
 import { ProjectChanges } from './ProjectChanges.js';
 
 export function ProjectPeople() {
@@ -21,43 +23,37 @@ export function ProjectPeople() {
   const { present, status, readOnly, line } = openProject;
   const offline = status === 'offline';
   return (
-    <div className="collab-presence__anchor">
-      <button
-        aria-expanded={open}
-        className="collab-presence"
-        data-offline={offline ? '' : undefined}
-        data-testid="project-people"
-        onClick={() => setOpen((o) => !o)}
-        data-tip="Lines and changes"
-        type="button"
-      >
-        <span className="collab-presence__state">
-          {offline
-            ? 'Offline. Your changes wait on this device.'
-            : `${readOnly ? 'Live, view only' : 'Live'}${line === null ? '' : ` on ${line}`}`}
-        </span>
-        {present.map((person) => (
-          <span
-            className="collab-presence__person"
-            key={person.device}
-            data-tip={`${person.name} is ${person.mode} on ${person.machine}`}
-          >
-            <b aria-hidden="true">{initials(person.name)}</b>
-            <span>
-              {person.name} <small>on {person.machine}</small>
-            </span>
+    <CanvasTop order="presence">
+      <div className="collab-presence__anchor">
+        <button
+          aria-expanded={open}
+          className="collab-presence"
+          data-offline={offline ? '' : undefined}
+          data-testid="project-people"
+          onClick={() => setOpen((o) => !o)}
+          data-tip="Lines and changes"
+          type="button"
+        >
+          <span className="collab-presence__state">
+            {offline
+              ? 'Offline. Your changes wait on this device.'
+              : `${readOnly ? 'Live, view only' : 'Live'}${line === null ? '' : ` on ${line}`}`}
           </span>
-        ))}
-      </button>
-      {open && <ProjectChanges onClose={() => setOpen(false)} project={openProject} />}
-    </div>
+          {present.map((person) => (
+            <span
+              className="collab-presence__person"
+              key={person.device}
+              data-tip={`${person.name} is ${person.mode} on ${person.machine}`}
+            >
+              <Person mode={person.mode} name={person.name} />
+              <span>
+                {person.name} <small>on {person.machine}</small>
+              </span>
+            </span>
+          ))}
+        </button>
+        {open && <ProjectChanges onClose={() => setOpen(false)} project={openProject} />}
+      </div>
+    </CanvasTop>
   );
-}
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
 }
