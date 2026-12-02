@@ -4,7 +4,7 @@
  */
 
 import { CrossIcon, Slider } from '@bezier/ui';
-import { Dropdown } from '@bezier/ui/system';
+import { Dropdown, Switch } from '@bezier/ui/system';
 import { type ReactNode, useRef, useState } from 'react';
 import { ResizeHandle } from '../ResizeHandle.js';
 import {
@@ -124,16 +124,10 @@ export function Toggle({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <label className="dwg-toggle">
-      <span>{label}</span>
-      <input
-        aria-checked={checked}
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        role="switch"
-        type="checkbox"
-      />
-    </label>
+    <div className="dwg-toggle">
+      <span aria-hidden="true">{label}</span>
+      <Switch checked={checked} label={label} onChange={onChange} />
+    </div>
   );
 }
 

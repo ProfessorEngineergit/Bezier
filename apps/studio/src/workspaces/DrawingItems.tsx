@@ -1,5 +1,6 @@
 import type { BodySummary, FeatureRecord } from '@bezier/core';
 import { DeleteIcon, DrawingsIcon, ModelingIcon, SketchIcon } from '@bezier/ui';
+import { Switch } from '@bezier/ui/system';
 import { ITEMS_WIDTH_DEFAULT, ITEMS_WIDTH_MAX, ITEMS_WIDTH_MIN } from '../ItemsPanel.js';
 import { ResizeHandle } from '../ResizeHandle.js';
 import type { DrawingSheet } from './drawing-sheets.js';
@@ -151,28 +152,28 @@ export function DrawingItems({
             </div>
             <h4>Bodies</h4>
             {bodies.map((body) => (
-              <label className="dwg-items__choice" key={body.key}>
-                <input
-                  type="checkbox"
+              <div className="dwg-items__choice" key={body.key}>
+                <ModelingIcon />
+                <span aria-hidden="true">{body.label}</span>
+                <Switch
                   checked={includedBodies.includes(body.key)}
+                  label={body.label}
                   onChange={() => setBodies(toggle(includedBodies, body.key))}
                 />
-                <ModelingIcon />
-                <span>{body.label}</span>
-              </label>
+              </div>
             ))}
             {bodies.length === 0 && <p className="dwg-items__empty">No bodies yet</p>}
             <h4>Sketches</h4>
             {sketches.map((sketch) => (
-              <label className="dwg-items__choice" key={sketch.id}>
-                <input
-                  type="checkbox"
+              <div className="dwg-items__choice" key={sketch.id}>
+                <SketchIcon />
+                <span aria-hidden="true">{sketch.name}</span>
+                <Switch
                   checked={book.sheet.sketches.includes(sketch.id)}
+                  label={sketch.name}
                   onChange={() => setSketches(toggle(book.sheet.sketches, sketch.id))}
                 />
-                <SketchIcon />
-                <span>{sketch.name}</span>
-              </label>
+              </div>
             ))}
             {sketches.length === 0 && <p className="dwg-items__empty">No sketches yet</p>}
           </>

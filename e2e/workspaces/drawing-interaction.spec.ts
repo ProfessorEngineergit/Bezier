@@ -151,19 +151,19 @@ test('a visible New Sheet button starts a blank sheet with its own items and ove
   await page.getByRole('button', { name: 'Add sheet', exact: true }).click();
   const items = page.getByRole('complementary', { name: 'Drawing items', exact: true });
   await expect(items).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Body 1', exact: true })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Body 1', exact: true })).not.toBeChecked();
   await expect(page.locator('.dwg-overview [data-active] polyline')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Export Sheet', exact: true })).toBeDisabled();
-  await page.getByRole('checkbox', { name: 'Sketch 1', exact: true }).first().check();
+  await page.getByRole('switch', { name: 'Sketch 1', exact: true }).first().check();
   await expect(page.locator('.dwg-overview [data-active] polyline')).not.toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Sheet 2 A3/ })).toContainText(
     '0 bodies · 1 sketches',
   );
   await expect(page.locator('.dwg__sheet[data-active] .drawing-paper')).toContainText('2 / 2');
   await page.getByRole('button', { name: /^Sheet 1 A3/ }).click();
-  await expect(page.getByRole('checkbox', { name: 'Body 1', exact: true })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Body 1', exact: true })).toBeChecked();
   await expect(
-    page.getByRole('checkbox', { name: 'Sketch 1', exact: true }).first(),
+    page.getByRole('switch', { name: 'Sketch 1', exact: true }).first(),
   ).not.toBeChecked();
   await expect(page.locator('.dwg__sheet[data-active] .drawing-paper')).toContainText('1 / 2');
 });

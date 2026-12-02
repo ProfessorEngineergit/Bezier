@@ -19,7 +19,7 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
   await openApp(page);
   await openItems(page);
   await openLibrary(page);
-  await sheet(page).locator('.parts-sizes label', { hasText: /^M8$/ }).click();
+  await sheet(page).getByRole('radio', { name: 'M8', exact: true }).click();
   await expect(sheet(page).getByRole('button', { name: /^Length:/ })).toHaveAccessibleName(
     'Length: 25 mm',
   );
@@ -34,7 +34,7 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
 test('a countersunk screw starts at M3, as its standard does', async ({ page }) => {
   await openApp(page);
   await openLibrary(page);
-  const sizes = sheet(page).locator('.parts-sizes label');
+  const sizes = sheet(page).getByRole('radiogroup', { name: 'Size' }).getByRole('radio');
   await expect(sizes.first()).toHaveText('M2');
   await sheet(page)
     .locator('.part-card', { hasText: 'Countersunk' })
@@ -59,7 +59,7 @@ test('on a selected face a screw brings its counterbore and sits down in it', as
   await railButton(page, 'Tools').click();
   await openLibrary(page);
   await expect(sheet(page).getByLabel('With its hole')).toBeChecked();
-  await sheet(page).locator('.parts-sizes label', { hasText: /^M5$/ }).click();
+  await sheet(page).getByRole('radio', { name: 'M5', exact: true }).click();
   await add(page);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await expect(page.locator('.history-step')).toHaveText([

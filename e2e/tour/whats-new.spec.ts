@@ -189,7 +189,11 @@ test("what's new in 1.5", async ({ page, browser }) => {
     { name: 'desk-scan.ply', mimeType: 'application/ply', buffer: Buffer.from(ply) },
   ]);
   await expect(page.locator('.convert__list li[data-state="ready"]')).toHaveCount(2);
-  await page.locator('.convert__targets label').filter({ hasText: 'GLB' }).click();
+  await page
+    .getByRole('radiogroup', { name: 'Save as' })
+    .getByRole('radio')
+    .filter({ hasText: 'GLB' })
+    .click();
   await shot(page, 'convert', railButton(page, 'Convert files'));
   await railButton(page, 'Convert files').click();
 

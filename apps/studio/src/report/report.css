@@ -9,11 +9,14 @@
   align-content: start;
 }
 
-.report__kinds {
+/* What it is: three tiles, the mark grey at rest and in the kind's colour when chosen. The
+   segment's radio behaviour, drawn larger. */
+.report__kinds.bz-segment {
+  display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  height: auto;
   padding: 0;
-  border: 0;
   background: transparent;
 }
 
@@ -60,10 +63,6 @@
   grid-template-columns: 1fr auto auto;
   gap: var(--pad-sm);
   align-items: center;
-}
-
-.report__tools .image-panel__mode {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 .report__count {
@@ -121,60 +120,42 @@
   background: var(--accent-hover);
 }
 
-/* Report kind tiles: the mark grey at rest, in the kind's colour when selected. */
-.report__kinds .image-panel__choice {
+.report__kinds .bz-segment__option {
   --kind: var(--text-dim);
+  height: auto;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text-dim);
+}
+
+.report__kind {
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: center;
-  justify-content: center;
-  min-height: 64px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--text-dim);
-  font-size: 12px;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
 }
 
-.report__kinds .image-panel__choice:hover {
-  background: var(--surface-control);
-}
-
-.report__kinds .image-panel__choice[data-kind="problem"] {
+.report__kinds .bz-segment__option:has([data-kind="problem"]) {
   --kind: #ff6b5f;
 }
 
-.report__kinds .image-panel__choice[data-kind="rough"] {
+.report__kinds .bz-segment__option:has([data-kind="rough"]) {
   --kind: #f5a524;
 }
 
-.report__kinds .image-panel__choice[data-kind="idea"] {
+.report__kinds .bz-segment__option:has([data-kind="idea"]) {
   --kind: #e9c64a;
 }
 
-.report__kinds .image-panel__choice:has(input:checked) {
+.report__kinds .bz-segment__option[aria-checked="true"] {
   border-color: color-mix(in srgb, var(--kind) 55%, transparent);
   background: color-mix(in srgb, var(--kind) 12%, transparent);
   color: var(--text);
 }
 
-.report__kinds .image-panel__choice:has(input:checked) svg {
+.report__kinds .bz-segment__option[aria-checked="true"] svg {
   color: var(--kind);
-}
-
-.report__kinds .image-panel__choice svg {
-  flex: none;
-}
-
-.report__kinds input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* Optional attachments: one rounded card with dividers between rows. */

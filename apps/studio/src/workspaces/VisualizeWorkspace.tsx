@@ -13,6 +13,7 @@ import type {
   PresentationSettings,
 } from '@bezier/renderer';
 import { Slider as SegmentSlider } from '@bezier/ui';
+import { Switch } from '@bezier/ui/system';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { ResizeHandle } from '../ResizeHandle.js';
 import { DrawingItemsRail } from './DrawingItemsRail.js';
@@ -873,15 +874,15 @@ export function VisualizeWorkspace({
                 step={1}
                 value={s.lightAngle}
               />
-              <label className="viz-toggle">
-                <span>Ground Shadow</span>
-                <input
+              <div className="viz-toggle">
+                <span aria-hidden="true">Ground Shadow</span>
+                <Switch
                   checked={s.ground && !s.transparent}
                   disabled={s.transparent}
-                  onChange={(e) => update('ground', e.target.checked)}
-                  type="checkbox"
+                  label="Ground Shadow"
+                  onChange={(on) => update('ground', on)}
                 />
-              </label>
+              </div>
             </section>
           </div>
         )}

@@ -65,9 +65,20 @@ export function Buttons({ children }: { children: ReactNode }) {
 export interface SegmentProps<T extends string> {
   label: string;
   value: T;
-  options: readonly { value: T; label: ReactNode; disabled?: boolean }[];
+  options: readonly {
+    value: T;
+    label: ReactNode;
+    disabled?: boolean;
+    /** The option's name when its label is not text (a colour): read out and shown as its tip. */
+    name?: string;
+  }[];
   onChange: (value: T) => void;
   className?: string;
+  /**
+   * `list` stacks the choices, each with room for a second line saying what it does; the band is for
+   * two to four short words.
+   */
+  kind?: 'band' | 'list';
 }
 
 /**
@@ -80,6 +91,7 @@ export function Segment<T extends string>({
   options,
   onChange,
   className,
+  kind = 'band',
 }: SegmentProps<T>) {
   const group = useRef<HTMLDivElement>(null);
   const key = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -102,6 +114,7 @@ export function Segment<T extends string>({
     <div
       aria-label={label}
       className={cx('bz-segment', className)}
+      data-kind={kind === 'band' ? undefined : kind}
       onKeyDown={key}
       ref={group}
       role="radiogroup"
@@ -110,7 +123,9 @@ export function Segment<T extends string>({
         // biome-ignore lint/a11y/useSemanticElements: a radio drawn as a band segment; a native radio cannot take this shape in every engine
         <button
           aria-checked={option.value === value}
+          aria-label={option.name}
           className="bz-segment__option"
+          data-tip={option.name}
           data-value={option.value}
           disabled={option.disabled}
           key={option.value}

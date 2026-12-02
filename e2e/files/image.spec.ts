@@ -146,7 +146,7 @@ test('cropping takes a side off at the picture scale, and Reset crop brings it b
   await importPicture(page, 'plan.png', 'image/png', twoColourPng(200, 100, RED, BLUE));
   await expect(panel(page)).toBeVisible();
 
-  await panel(page).getByRole('radio', { name: 'Crop' }).check();
+  await panel(page).getByRole('radio', { name: 'Crop' }).click();
   await expect(handle(page, 'edge-w')).toBeVisible();
   const west = await centreOf(page, 'edge-w');
   const east = await centreOf(page, 'edge-e');

@@ -4,6 +4,7 @@
  * prefilled GitHub issue. Built on the app's floating window and inspection panel classes.
  */
 
+import { Segment, Switch } from '@bezier/ui/system';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FloatingWindow } from '../FloatingWindow.js';
 import { openExternal } from '../open-external.js';
@@ -214,20 +215,21 @@ export function ReportWindow({
           void send();
         }}
       >
-        <div aria-label="What it is" className="image-panel__mode report__kinds" role="radiogroup">
-          {KINDS.map((entry) => (
-            <label className="image-panel__choice" data-kind={entry.id} key={entry.id}>
-              <input
-                checked={kind === entry.id}
-                name="report-kind"
-                onChange={() => setKind(entry.id)}
-                type="radio"
-              />
-              <KindMark kind={entry.id} />
-              <span>{entry.label}</span>
-            </label>
-          ))}
-        </div>
+        <Segment
+          className="report__kinds"
+          label="What it is"
+          onChange={setKind}
+          options={KINDS.map((entry) => ({
+            value: entry.id,
+            label: (
+              <span className="report__kind" data-kind={entry.id}>
+                <KindMark kind={entry.id} />
+                {entry.label}
+              </span>
+            ),
+          }))}
+          value={kind}
+        />
 
         <label className="image-field">
           <span className="image-field__label">In a few words</span>
@@ -264,14 +266,14 @@ export function ReportWindow({
         {capture !== null && (
           <section aria-label="Picture" className="report__picture">
             <div className="report__picturebar">
-              <label className="image-panel__keep">
-                <input
+              <div className="image-panel__keep">
+                <span aria-hidden="true">Add a picture of the view</span>
+                <Switch
                   checked={withPicture}
-                  onChange={(event) => setWithPicture(event.target.checked)}
-                  type="checkbox"
+                  label="Add a picture of the view"
+                  onChange={setWithPicture}
                 />
-                <span>Add a picture of the view</span>
-              </label>
+              </div>
               <button
                 className="image-panel__action"
                 disabled={taking}
@@ -315,19 +317,12 @@ export function ReportWindow({
                   ref={canvas}
                 />
                 <div className="report__tools">
-                  <div aria-label="Drawing tool" className="image-panel__mode" role="radiogroup">
-                    {TOOLS.map((entry) => (
-                      <label className="image-panel__choice" key={entry.id}>
-                        <input
-                          checked={tool === entry.id}
-                          name="report-tool"
-                          onChange={() => setTool(entry.id)}
-                          type="radio"
-                        />
-                        <span>{entry.label}</span>
-                      </label>
-                    ))}
-                  </div>
+                  <Segment
+                    label="Drawing tool"
+                    onChange={setTool}
+                    options={TOOLS.map((entry) => ({ value: entry.id, label: entry.label }))}
+                    value={tool}
+                  />
                   <button
                     className="image-panel__action"
                     disabled={shapeCount === 0}
@@ -359,7 +354,7 @@ export function ReportWindow({
         )}
 
         <div className="report__include">
-          <label className="inspection-toggle">
+          <div className="inspection-toggle">
             <span>
               Add what the app logged
               <small className="report__count">
@@ -370,16 +365,10 @@ export function ReportWindow({
                   : 'Left out'}
               </small>
             </span>
-            <input
-              aria-checked={withLog}
-              checked={withLog}
-              onChange={(event) => setWithLog(event.target.checked)}
-              role="switch"
-              type="checkbox"
-            />
-          </label>
+            <Switch checked={withLog} label="Add what the app logged" onChange={setWithLog} />
+          </div>
 
-          <label className="inspection-toggle">
+          <div className="inspection-toggle">
             <span>
               Add details of this machine
               <small className="report__count">
@@ -388,16 +377,14 @@ export function ReportWindow({
                   : 'Left out'}
               </small>
             </span>
-            <input
-              aria-checked={withDiagnostics}
+            <Switch
               checked={withDiagnostics}
-              onChange={(event) => setWithDiagnostics(event.target.checked)}
-              role="switch"
-              type="checkbox"
+              label="Add details of this machine"
+              onChange={setWithDiagnostics}
             />
-          </label>
+          </div>
 
-          <label className="inspection-toggle">
+          <div className="inspection-toggle">
             <span>
               Add what I did in this project
               <small className="report__count">
@@ -406,14 +393,12 @@ export function ReportWindow({
                   : 'Off. Only if you turn it on, and you see it below before anything is sent.'}
               </small>
             </span>
-            <input
-              aria-checked={withActivity}
+            <Switch
               checked={withActivity}
-              onChange={(event) => setWithActivity(event.target.checked)}
-              role="switch"
-              type="checkbox"
+              label="Add what I did in this project"
+              onChange={setWithActivity}
             />
-          </label>
+          </div>
         </div>
 
         <details className="report__preview">

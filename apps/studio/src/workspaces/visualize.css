@@ -760,10 +760,6 @@
   cursor: pointer;
 }
 
-.viz-toggle input {
-  accent-color: var(--accent);
-}
-
 .viz-field {
   display: grid;
   gap: 6px;

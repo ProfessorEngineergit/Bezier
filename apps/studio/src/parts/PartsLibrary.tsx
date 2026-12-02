@@ -6,7 +6,7 @@
 
 import { fastenerLengths } from '@bezier/core';
 import { CrossIcon } from '@bezier/ui';
-import { Dropdown } from '@bezier/ui/system';
+import { Dropdown, Segment, Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { NUTS_AND_WASHERS, SCREWS, type StandardPart, sizesOf, usualLength } from './catalog.js';
 import type { OwnPart } from './own-parts.js';
@@ -233,24 +233,17 @@ export function PartsLibrary({
         <footer className="parts-sheet__foot">
           {picked.from === 'standard' && (
             <>
-              <fieldset className="parts-sizes">
-                <legend>Size</legend>
-                {sizesOf(picked.part).map((name) => (
-                  <label data-on={name === size ? '' : undefined} key={name}>
-                    <input
-                      checked={name === size}
-                      name="parts-size"
-                      onChange={() => {
-                        if (picked.from !== 'standard') return;
-                        setSize(name);
-                        setLength(usualLength(picked.part, name));
-                      }}
-                      type="radio"
-                    />
-                    {name}
-                  </label>
-                ))}
-              </fieldset>
+              <Segment
+                className="parts-sizes"
+                label="Size"
+                onChange={(name) => {
+                  if (picked.from !== 'standard') return;
+                  setSize(name);
+                  setLength(usualLength(picked.part, name));
+                }}
+                options={sizesOf(picked.part).map((name) => ({ value: name, label: name }))}
+                value={size}
+              />
               {picked.part.long && (
                 <div className="parts-length">
                   <span aria-hidden="true">Length</span>
@@ -276,14 +269,10 @@ export function PartsLibrary({
           )}
           <div className="parts-sheet__action">
             {picked.from === 'standard' && onFace ? (
-              <label className="parts-hole">
-                <input
-                  checked={withHole}
-                  onChange={(event) => setWithHole(event.target.checked)}
-                  type="checkbox"
-                />
-                With its hole
-              </label>
+              <div className="parts-hole">
+                <span aria-hidden="true">With its hole</span>
+                <Switch checked={withHole} label="With its hole" onChange={setWithHole} />
+              </div>
             ) : (
               <span className="parts-sheet__where">{destination}</span>
             )}

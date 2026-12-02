@@ -278,53 +278,7 @@
 }
 
 .parts-sizes {
-  display: flex;
-  gap: 2px;
-  align-items: center;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.parts-sizes legend {
-  float: left;
-  margin-right: 8px;
-  color: var(--text-dim);
-  font: 500 11px / 28px var(--font);
-}
-
-.parts-sizes label {
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 9px;
-  color: var(--text-dim);
-  font: 600 12px var(--font);
-  font-variant-numeric: tabular-nums;
-  cursor: default;
-}
-
-.parts-sizes label:hover {
-  background: rgb(127 127 127 / 12%);
-  color: var(--text);
-}
-
-.parts-sizes label[data-on] {
-  background: var(--select);
-  color: #fff;
-}
-
-.parts-sizes input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.parts-sizes label:has(input:focus-visible) {
-  box-shadow: 0 0 0 2px var(--select);
 }
 
 .parts-length {
@@ -386,11 +340,6 @@
   gap: 6px;
   align-items: center;
   color: var(--text);
-}
-
-.parts-hole input {
-  margin: 0;
-  accent-color: var(--select);
 }
 
 .parts-sheet__add {

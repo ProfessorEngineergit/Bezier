@@ -98,12 +98,12 @@ export const DRAWINGS: Record<string, State> = {
     const items = page.getByRole('complementary', { name: 'Drawing items', exact: true });
     await expect(items).toBeVisible();
     await page.getByRole('button', { name: /^Sheet 1 A3/ }).click();
-    await expect(page.getByRole('checkbox', { name: 'Body 1', exact: true })).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Body 1', exact: true })).toBeChecked();
     await rest(page);
     return {
       points: [
         items.locator('.dwg-items__sheets'),
-        page.getByRole('checkbox', { name: 'Body 1', exact: true }),
+        page.getByRole('switch', { name: 'Body 1', exact: true }),
       ],
       whole: true,
     };

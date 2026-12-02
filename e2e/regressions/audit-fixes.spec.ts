@@ -663,7 +663,7 @@ test('D4: the image panel says what Size and Crop change, which is only the hand
   const panel = page.getByRole('complementary', { name: 'Image' });
   await expect(panel.getByText('Handles on the picture')).toBeVisible();
   await expect(panel.getByText('Drag the corners to resize the picture.')).toBeVisible();
-  await panel.getByRole('radio', { name: 'Crop' }).check({ force: true });
+  await panel.getByRole('radio', { name: 'Crop' }).click();
   await expect(panel.getByText('The picture stays where it is.', { exact: false })).toBeVisible();
 });
 

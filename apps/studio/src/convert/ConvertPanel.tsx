@@ -9,6 +9,7 @@ import type { StableRef } from '@bezier/core';
 import type { GeometryKernel } from '@bezier/kernel';
 import { writeMeshFile } from '@bezier/renderer';
 import { SegmentedChoice } from '@bezier/ui';
+import { Segment } from '@bezier/ui/system';
 import { type DragEvent, type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { save } from '../download.js';
 import { InspectionPanel } from '../InspectionPanel.js';
@@ -245,21 +246,26 @@ export function ConvertPanel({
           type="file"
         />
 
-        <fieldset className="convert__targets">
-          <legend>Save as</legend>
-          {TARGETS.map((t) => (
-            <label data-chosen={t.id === target ? '' : undefined} key={t.id}>
-              <input
-                checked={t.id === target}
-                name="convert-target"
-                onChange={() => setTarget(t.id)}
-                type="radio"
-              />
-              <b>{t.label}</b>
-              <small>{t.note}</small>
-            </label>
-          ))}
-        </fieldset>
+        <div className="convert__targets">
+          <span aria-hidden="true" className="convert__legend">
+            Save as
+          </span>
+          <Segment
+            kind="list"
+            label="Save as"
+            onChange={setTarget}
+            options={TARGETS.map((t) => ({
+              value: t.id,
+              label: (
+                <>
+                  <b>{t.label}</b>
+                  <span className="bz-segment__note">{t.note}</span>
+                </>
+              ),
+            }))}
+            value={target}
+          />
+        </div>
 
         {someExact && target !== 'step' && (
           <SegmentedChoice

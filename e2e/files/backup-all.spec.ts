@@ -49,7 +49,7 @@ test('a project with a hole and its screw opens from a backup and still builds',
   await railButton(page, 'Parts').click();
   await railButton(page, 'Library').click();
   const sheet = page.getByRole('region', { name: 'Parts library' });
-  await sheet.locator('.parts-sizes label', { hasText: /^M5$/ }).click();
+  await sheet.getByRole('radio', { name: 'M5', exact: true }).click();
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
   await expect(page.locator('.history-step', { hasText: 'Hole' })).toBeVisible();

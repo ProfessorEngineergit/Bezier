@@ -56,9 +56,12 @@ const box = readFileSync(
 
 /** Chooses a target the way people do, on its card. */
 async function target(page: Page, name: string) {
-  const card = page.locator('.convert__targets label').filter({ hasText: name });
+  const card = page
+    .getByRole('radiogroup', { name: 'Save as' })
+    .getByRole('radio')
+    .filter({ hasText: name });
   await card.click();
-  await expect(card).toHaveAttribute('data-chosen', '');
+  await expect(card).toBeChecked();
 }
 
 async function openConverter(page: Page) {

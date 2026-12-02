@@ -566,6 +566,34 @@ button.bz-group {
   color: var(--band-selected-text);
 }
 
+/* Stacked choices, each a band with its name and a quieter line under it. */
+.bz-segment[data-kind="list"] {
+  flex-direction: column;
+  height: auto;
+  background: none;
+  padding: 0;
+}
+
+.bz-segment[data-kind="list"] .bz-segment__option {
+  display: grid;
+  gap: var(--grid-row-gap);
+  padding: calc(var(--grid-row-gap) * 3) var(--grid-pad);
+  border-radius: var(--grid-band-radius);
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+
+.bz-segment[data-kind="list"] .bz-segment__option:hover:not([aria-checked="true"]) {
+  background: var(--control-hover);
+}
+
+.bz-segment__note {
+  color: var(--text-dim);
+  font-size: var(--text-size-sm);
+  line-height: 1.35;
+}
+
 /* On and off. The track has the row's band colour when on: the interface is black and white. */
 .bz-switch {
   position: relative;

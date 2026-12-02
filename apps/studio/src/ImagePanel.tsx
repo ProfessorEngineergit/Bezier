@@ -5,7 +5,7 @@
 
 import type { FeatureRecord } from '@bezier/core';
 import { Slider } from '@bezier/ui';
-import { Dropdown } from '@bezier/ui/system';
+import { Dropdown, Segment, Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { ImageNumberField } from './ImageNumberField.js';
 import { InspectionPanel } from './InspectionPanel.js';
@@ -85,19 +85,15 @@ export function ImagePanel({
     <InspectionPanel label="Image" onClose={onClose} title={feature.name}>
       <div className="image-panel">
         <p className="image-panel__caption">Handles on the picture</p>
-        <div aria-label="What the handles do" className="image-panel__mode" role="radiogroup">
-          {(['place', 'crop'] as const).map((id) => (
-            <label className="image-panel__choice" key={id}>
-              <input
-                checked={mode === id}
-                name="image-mode"
-                onChange={() => onMode(id)}
-                type="radio"
-              />
-              <span>{id === 'place' ? 'Size' : 'Crop'}</span>
-            </label>
-          ))}
-        </div>
+        <Segment
+          label="What the handles do"
+          onChange={onMode}
+          options={[
+            { value: 'place', label: 'Size' },
+            { value: 'crop', label: 'Crop' },
+          ]}
+          value={mode}
+        />
 
         {/* Explains that the toggle changes only handle behaviour, not the image. */}
         <p className="image-panel__hint">
@@ -161,14 +157,10 @@ export function ImagePanel({
           />
         </div>
 
-        <label className="image-panel__keep">
-          <input
-            checked={keepShape}
-            onChange={(event) => onKeepShape(event.target.checked)}
-            type="checkbox"
-          />
-          <span>Keep proportions</span>
-        </label>
+        <div className="image-panel__keep">
+          <span aria-hidden="true">Keep proportions</span>
+          <Switch checked={keepShape} label="Keep proportions" onChange={onKeepShape} />
+        </div>
 
         <Slider
           format={(value) => `${String(Math.round(value * 100))} %`}

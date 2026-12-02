@@ -2,6 +2,7 @@
 
 import type { DisplayGeometry } from '@bezier/renderer';
 import { CrossIcon, formatLength, type ViewSettings } from '@bezier/ui';
+import { Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { InspectionPanel } from './InspectionPanel.js';
 import { MeasurementOverlay } from './MeasurementOverlay.js';
@@ -162,16 +163,10 @@ export function MeasureMode({
                 </div>
               </dl>
             )}
-            <label className="inspection-toggle">
-              <span>Include X, Y, Z deltas</span>
-              <input
-                checked={deltas}
-                aria-checked={deltas}
-                onChange={(event) => setDeltas(event.target.checked)}
-                role="switch"
-                type="checkbox"
-              />
-            </label>
+            <div className="inspection-toggle">
+              <span aria-hidden="true">Include X, Y, Z deltas</span>
+              <Switch checked={deltas} label="Include X, Y, Z deltas" onChange={setDeltas} />
+            </div>
             {result && deltas && (
               <dl className="measure-deltas">
                 {(['dx', 'dy', 'dz'] as const).map((axis) => (

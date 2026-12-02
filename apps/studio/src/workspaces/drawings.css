@@ -363,43 +363,6 @@
   justify-content: space-between;
 }
 
-/* A switch, drawn from the checkbox so it stays a native, labelled control. */
-.dwg-toggle input {
-  position: relative;
-  width: 30px;
-  height: 18px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--surface-control);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  appearance: none;
-  cursor: pointer;
-  transition: background var(--fast) var(--ease);
-}
-
-.dwg-toggle input::after {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  content: "";
-  transition:
-    transform var(--fast) var(--ease),
-    background var(--fast) var(--ease);
-}
-
-.dwg-toggle input:checked {
-  background: var(--accent);
-}
-
-.dwg-toggle input:checked::after {
-  background: var(--text-on-accent);
-  transform: translateX(12px);
-}
-
 .dwg-row2 {
   display: grid;
   grid-template-columns: 1fr 88px;
@@ -767,10 +730,9 @@
 .dwg-items__choice:hover {
   background: var(--control-hover);
 }
-.dwg-items__choice input {
-  accent-color: var(--accent);
-}
 .dwg-items__choice span {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

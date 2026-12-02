@@ -94,21 +94,20 @@ export function Swatches({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="prefs-swatches">
-      {options.map(([colour, label]) => (
-        <label className="prefs-swatch" data-tip={label} key={colour} style={{ color: colour }}>
-          <input
-            aria-label={label}
-            checked={value === colour}
-            name={name}
-            onChange={() => onChange(colour)}
-            type="radio"
-          />
-        </label>
-      ))}
-    </div>
+    <Segment
+      className="prefs-swatches"
+      label={name}
+      onChange={onChange}
+      options={options.map(([colour, label]) => ({
+        value: colour,
+        name: label,
+        label: <span className="prefs-swatch" style={{ color: colour }} />,
+      }))}
+      value={value}
+    />
   );
 }
+/** Choices with a sentence each, stacked: the system's segment as a list. */
 export function Choices<T extends string>({
   name,
   value,
@@ -121,17 +120,22 @@ export function Choices<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="prefs-choices">
-      {options.map(([id, label, detail]) => (
-        <label className="prefs-choice" key={id}>
-          <input checked={value === id} name={name} onChange={() => onChange(id)} type="radio" />
-          <span className="prefs-choice__text">
+    <Segment
+      className="prefs-choices"
+      kind="list"
+      label={name}
+      onChange={onChange}
+      options={options.map(([id, label, detail]) => ({
+        value: id,
+        label: (
+          <>
             <b>{label}</b>
-            <span className="prefs-choice__detail">{detail}</span>
-          </span>
-        </label>
-      ))}
-    </div>
+            <span className="bz-segment__note">{detail}</span>
+          </>
+        ),
+      }))}
+      value={value}
+    />
   );
 }
 export function Select({
