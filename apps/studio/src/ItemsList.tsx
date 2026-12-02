@@ -161,6 +161,11 @@ export function ItemsList({
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(new Set());
   const [renaming, setRenaming] = useState<string | null>(null);
+  /**
+   * A folder being named before it exists: shown at once with its name field, filed only when the
+   * name is kept, so nothing typed waits on the model and Escape leaves everything as it was.
+   */
+  const [pendingFolder, setPendingFolder] = useState<readonly string[] | null>(null);
   const [filterMenu, setFilterMenu] = useState<DOMRect | null>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -180,15 +185,7 @@ export function ItemsList({
     setVisible: onBodiesVisible,
     isolate: onIsolateBody,
     file: onBodyFolder,
-    newFolder:
-      onBodyFolder === undefined
-        ? undefined
-        : (keys) => {
-            const name = freshFolderName(userFolderNames);
-            for (const key of keys) onBodyFolder(key, name);
-            setOpen((current) => new Set([...current, `folder:${name}`]));
-            setRenaming(`folder:${name}`);
-          },
+    newFolder: onBodyFolder === undefined ? undefined : (keys) => setPendingFolder(keys),
     exportBody: onExportBody,
     remove: onRemoveBody,
   };
@@ -501,6 +498,28 @@ export function ItemsList({
       />,
     );
     if (groupOpen('bodies')) {
+      if (pendingFolder !== null) {
+        const suggested = freshFolderName(userFolderNames);
+        rows.push(
+          <Row
+            className="tree-row"
+            data-kind="folder"
+            icon={<FolderIcon />}
+            key="folder:pending"
+            name={suggested}
+            onRename={(name) => {
+              const keys = pendingFolder;
+              setPendingFolder(null);
+              if (name === null || onBodyFolder === undefined) return;
+              for (const key of keys) onBodyFolder(key, name);
+              setOpen((current) => new Set([...current, `folder:${name}`]));
+            }}
+            renameValue={suggested}
+            renaming
+            role="treeitem"
+          />,
+        );
+      }
       for (const { folder, bodies: inside } of foldersShown) {
         const holdsSelection = folder.bodies.some((body) => selectedBodies.has(body.key));
         const expanded = open.has(folder.id) || holdsSelection || query !== '';

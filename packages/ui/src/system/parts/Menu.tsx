@@ -93,8 +93,28 @@ export function Menu({
   const exitPoint = useRef<{ x: number; y: number } | null>(null);
   const outside = useRef(0);
 
-  useLayer('menu', true, () => {
+  /**
+   * Closes the menu and, for a top-level menu, puts focus back on its trigger at once: not after
+   * the next frame, when keys typed in between would reach the page's shortcuts.
+   */
+  const closeNow = () => {
+    const back = opener.current;
+    const active = document.activeElement;
+    const inMenu =
+      active === null || active === document.body || active.closest('.bz-menu') !== null;
+    if (
+      submenuOf === undefined &&
+      inMenu &&
+      back instanceof HTMLElement &&
+      document.contains(back)
+    ) {
+      back.focus({ preventScroll: true });
+    }
     onClose();
+  };
+
+  useLayer('menu', true, () => {
+    closeNow();
     return true;
   });
 
@@ -104,7 +124,10 @@ export function Menu({
     opener.current = submenuOf === undefined ? (trigger ?? document.activeElement) : null;
     return () => {
       const back = opener.current;
-      if (back instanceof HTMLElement && document.contains(back))
+      // Only when focus was still in the menu (it is on the body once the menu is gone): a choice
+      // that moved focus on purpose (a name field to type in) keeps it there.
+      const lost = document.activeElement === null || document.activeElement === document.body;
+      if (lost && back instanceof HTMLElement && document.contains(back))
         back.focus({ preventScroll: true });
     };
   }, [submenuOf]);
@@ -154,7 +177,7 @@ export function Menu({
       return;
     }
     // A choice ends the whole menu, not only the submenu it was in.
-    (closeAll ?? onClose)();
+    (closeAll ?? closeNow)();
     item.run?.();
   };
 
@@ -291,7 +314,7 @@ export function Menu({
                 ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(sub.id)}"]`)
                 ?.focus({ preventScroll: true });
             }}
-            closeAll={closeAll ?? onClose}
+            closeAll={closeAll ?? closeNow}
             submenuOf={sub.rect}
           />
         </SubmenuFrame>

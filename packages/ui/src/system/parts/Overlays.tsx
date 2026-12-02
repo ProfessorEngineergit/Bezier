@@ -131,8 +131,11 @@ export function Dialog({
     );
     (first ?? panel.current)?.focus({ preventScroll: true });
     return () => {
-      if (back instanceof HTMLElement && document.contains(back))
+      // Only when focus was still in the dialog: an action that moved it on purpose keeps it.
+      const lost = document.activeElement === null || document.activeElement === document.body;
+      if (lost && back instanceof HTMLElement && document.contains(back)) {
         back.focus({ preventScroll: true });
+      }
     };
   }, []);
   const trap = (event: React.KeyboardEvent) => {

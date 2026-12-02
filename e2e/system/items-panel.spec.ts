@@ -88,10 +88,10 @@ test('Move to folder, New folder: the body goes into a folder that is named on t
     .getByRole('menu', { name: 'Move to folder' })
     .getByRole('menuitem', { name: 'New folder' })
     .click();
-  const name = panel(page).getByRole('textbox', { name: 'Name' });
-  await expect(name).toBeFocused();
+  // Typed at once: the name field is there before the folder is made, so nothing goes astray.
   await page.keyboard.type('Fasteners');
   await page.keyboard.press('Enter');
+  await expect(panel(page).getByRole('searchbox', { name: 'Find an item' })).toHaveValue('');
   await expect(panel(page).locator('.tree-row[data-kind="folder"]')).toHaveText(/Fasteners/);
 });
 

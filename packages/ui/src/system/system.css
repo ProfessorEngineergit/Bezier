@@ -110,7 +110,8 @@
   color: var(--text-faint);
 }
 
-.bz-field:focus-within {
+/* Ringed while typing in it; a button inside the field (a filter) has its own focus ring. */
+.bz-field:has(> .bz-field__input:focus) {
   box-shadow: inset 0 0 0 1px var(--focus-ring);
 }
 
@@ -297,6 +298,13 @@ button.bz-group {
   min-width: var(--grid-icon);
   color: var(--text-faint);
   font-size: var(--text-size-sm);
+}
+
+.bz-row__quiet {
+  display: inline-flex;
+  gap: calc(var(--grid-gap) - var(--grid-row-gap));
+  align-items: center;
+  white-space: nowrap;
 }
 
 .bz-row__actions {

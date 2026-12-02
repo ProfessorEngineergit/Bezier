@@ -7,7 +7,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -147,9 +147,12 @@ function RenameField({
   const [value, setValue] = useState(initial);
   const field = useRef<HTMLInputElement>(null);
   const done = useRef(false);
-  useEffect(() => {
-    field.current?.focus();
-    field.current?.select();
+  // Before the frame is painted, so no key typed in between goes past the field to the list.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (el === null) return;
+    el.focus();
+    el.select();
   }, []);
   const finish = (name: string | null) => {
     if (done.current) return;
