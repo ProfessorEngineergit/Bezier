@@ -158,6 +158,29 @@ describe('static stress', () => {
     expect(placement.issues.some((issue) => issue.includes('constraint'))).toBe(true);
   });
 
+  it('finds a bar held at one end held wherever on it the load sits', () => {
+    // A load spread over many cells, here along a side: the walk from each loaded cell must reach
+    // the support, not stop where the walk from an earlier one left off.
+    for (const [nx, ny, nz] of [
+      [12, 4, 4],
+      [20, 6, 3],
+      [8, 8, 8],
+    ] as const) {
+      for (const face of ['maxX', 'minY', 'maxZ']) {
+        const issues = place(
+          gridSystem(boxGrid(nx, ny, nz, 1)),
+          {
+            constraints: [{ id: 'c', kind: 'fixed', faces: ['minX'] }],
+            loads: [{ id: 'l', kind: 'force', faces: [face], magnitude: 1, direction: [0, 1, 0] }],
+          },
+          STEEL,
+          FACES,
+        ).issues;
+        expect(issues, `${String(nx)}×${String(ny)}×${String(nz)}, load on ${face}`).toEqual([]);
+      }
+    }
+  });
+
   it('asks for a support when the load sits on a piece that does not touch the held one', () => {
     // Two 2×2×2 blocks with an empty slice between them: held at −x, pushed at +x.
     const grid = boxGrid(5, 2, 2, 1);
@@ -220,6 +243,20 @@ describe('voxelise', () => {
     for (let b = 0; b < grid.boundary.count; b++) {
       expect(grid.boundary.face[b]).toBe(grid.boundary.side[b]);
     }
+  });
+
+  it('finds the default box of a new project, held at one end and pushed on its side held', () => {
+    // The box a new project adds, at Medium, as the Simulation spec places them.
+    const issues = place(
+      gridSystem(voxelise(boxSurface([0, 0, 0], [40, 20, 15]), 24_000)),
+      {
+        constraints: [{ id: 'c', kind: 'fixed', faces: ['maxX'] }],
+        loads: [{ id: 'l', kind: 'force', faces: ['minY'], magnitude: 100, direction: [0, 1, 0] }],
+      },
+      STEEL,
+      FACES,
+    ).issues;
+    expect(issues).toEqual([]);
   });
 
   it('gives a thin-walled part as many elements as a solid one, so its walls stay whole', () => {

@@ -201,37 +201,36 @@ export function loadedPieceUnheld(
   elements.forEach((voxel, e) => {
     elementOfVoxel[voxel] = e;
   });
-  const seen = new Uint8Array(elements.length);
-  for (const start of loaded) {
-    if (seen[start] === 1) continue;
-    // Walk the loaded element's piece; stop as soon as a supported element is reached.
-    const piece = [start];
-    seen[start] = 1;
-    let isHeld = false;
-    while (piece.length > 0 && !isHeld) {
-      const e = piece.pop() as number;
-      if (held.has(e)) isHeld = true;
-      const voxel = elements[e] as number;
-      const i = voxel % nx,
-        j = Math.floor(voxel / nx) % ny,
-        k = Math.floor(voxel / (nx * ny));
-      for (const [a, b, c] of [
-        [i - 1, j, k],
-        [i + 1, j, k],
-        [i, j - 1, k],
-        [i, j + 1, k],
-        [i, j, k - 1],
-        [i, j, k + 1],
-      ] as const) {
-        if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz) continue;
-        const next = elementOfVoxel[a + nx * (b + ny * c)] as number;
-        if (next < 0 || seen[next] === 1) continue;
-        seen[next] = 1;
-        piece.push(next);
-      }
-    }
-    if (!isHeld) return true;
+  // Everything a support reaches through shared faces; a loaded element outside it is unheld.
+  const reached = new Uint8Array(elements.length);
+  const stack: number[] = [];
+  for (const e of held) {
+    if (reached[e] === 1) continue;
+    reached[e] = 1;
+    stack.push(e);
   }
+  while (stack.length > 0) {
+    const e = stack.pop() as number;
+    const voxel = elements[e] as number;
+    const i = voxel % nx,
+      j = Math.floor(voxel / nx) % ny,
+      k = Math.floor(voxel / (nx * ny));
+    for (const [a, b, c] of [
+      [i - 1, j, k],
+      [i + 1, j, k],
+      [i, j - 1, k],
+      [i, j + 1, k],
+      [i, j, k - 1],
+      [i, j, k + 1],
+    ] as const) {
+      if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz) continue;
+      const next = elementOfVoxel[a + nx * (b + ny * c)] as number;
+      if (next < 0 || reached[next] === 1) continue;
+      reached[next] = 1;
+      stack.push(next);
+    }
+  }
+  for (const e of loaded) if (reached[e] !== 1) return true;
   return false;
 }
 
