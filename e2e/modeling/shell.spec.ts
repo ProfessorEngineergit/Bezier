@@ -44,7 +44,8 @@ test('a half outline against the vertical axis revolves about it', async ({ page
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'More settings' }).click();
-  await expect(page.getByLabel('Axis', { exact: true })).toHaveValue('v');
+  // The axis is the design system's dropdown, named by its label and the value in words.
+  await expect(page.getByRole('button', { name: 'Axis: Vertical' })).toBeVisible();
   await expect(page.getByLabel('Angle', { exact: true })).toHaveValue('360');
 });
 

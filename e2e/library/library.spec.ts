@@ -26,7 +26,8 @@ test('a new project left without doing anything is not kept', async ({ page }) =
 });
 
 /** The start page accent per scheme: the logo's silver on dark, graphite on light. */
-const MONO = { dark: '#ececee', light: '#1d1d1f' };
+// The look's silver and graphite: the library takes the editor's accent, it has none of its own.
+const MONO = { dark: '#e8e8ea', light: '#29292b' };
 
 test('home opens on every project, in monochrome, with settings at the foot', async ({ page }) => {
   await openLibrary(page);

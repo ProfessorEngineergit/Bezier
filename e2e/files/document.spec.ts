@@ -116,10 +116,10 @@ test('says which reference was lost rather than rounding something else', async 
 
   await page.locator('.history-step', { hasText: 'Fillet' }).click();
 
-  // The reference is shown in words, with the canonical name as its title. It is stored as text;
-  // rendering it as an object would show an empty row.
+  // The reference is shown in words, with the canonical name as its tooltip (the design system's
+  // `data-tip`). It is stored as text; rendering it as an object would show an empty row.
   await expect(page.locator('.property-panel__row--refs li')).toHaveAttribute(
-    'title',
+    'data-tip',
     edge as string,
   );
   await expect(page.locator('.property-panel__row--refs li')).toContainText('Edge of Extrude');

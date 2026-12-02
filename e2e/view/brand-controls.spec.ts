@@ -45,7 +45,8 @@ test('Learn actions use the brand font and silver action', async ({ page }) => {
     .getByRole('button', { name: 'Learn', exact: true })
     .click();
   await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeVisible();
-  expect((await accent(page, '.lessons-button--primary')).accent).toBe('#ececee');
+  // The library has no accent of its own any more: it is the look's silver, as in the editor.
+  expect((await accent(page, '.lessons-button--primary')).accent).toBe('#e8e8ea');
   expect((await accent(page, '.lessons-button--primary')).font).toContain('Archivo');
   await page.screenshot({ path: test.info().outputPath('bezier-brand-learn.png') });
 });

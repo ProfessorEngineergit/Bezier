@@ -67,12 +67,14 @@ test('the tool bar stays one strip, with what is rare behind More', async ({ pag
   await expect(bar).toBeVisible();
   const box = await bar.boundingBox();
   expect(box?.height).toBeLessThan(60);
-  await expect(page.getByRole('combobox', { name: 'Plane' })).toHaveCount(0);
+  // A choice is the design system's dropdown: a button named by its label and value.
+  const plane = page.getByRole('button', { name: /^Plane:/ });
+  await expect(plane).toHaveCount(0);
   await page.getByRole('button', { name: 'More settings' }).click();
-  await expect(page.getByRole('combobox', { name: 'Plane' })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Result' })).toContainText('New body');
+  await expect(plane).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Result: New body' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox', { name: 'Plane' })).toHaveCount(0);
+  await expect(plane).toHaveCount(0);
   // Escape shut the sheet, not the tool.
   await expect(bar).toBeVisible();
 });
