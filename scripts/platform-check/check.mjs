@@ -115,14 +115,16 @@ try {
     ),
   );
   await run(
-    `const later = [...document.querySelectorAll('.nib-island__action')].find((b) => b.textContent === 'Later'); later?.click(); return true;`,
+    `const later = [...document.querySelectorAll('.nib-island__action')].find((b) => ['Later', 'Not now'].includes(b.textContent.trim())); later?.click(); return true;`,
   );
   await sleep(1500);
+  // A rail button by its label: a title in older builds, its own text since 1.6.
+  const rail = `const rail = (label) => [...document.querySelectorAll('.rail__icon')].find((b) => b.title === label || [...b.querySelectorAll('*')].some((e) => e.childElementCount === 0 && e.textContent.trim() === label));`;
   // 4. Tool clicks, timed to the third frame after the click.
   const tools = {};
   for (const label of ['Sketch', 'Items', 'Quick settings', 'Transform', 'Tools']) {
-    tools[label] = await runAsync(`const done = arguments[arguments.length - 1];
-      const el = document.querySelector('.rail__icon[title="${label}"]');
+    tools[label] = await runAsync(`const done = arguments[arguments.length - 1]; ${rail}
+      const el = rail('${label}');
       if (!el) return done('missing');
       const t0 = performance.now(); el.click();
       requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done(Math.round(performance.now() - t0)))));`);
@@ -138,14 +140,10 @@ try {
   }
   say('tool click to third frame, ms', tools);
   // 5. A box, then the idle frame rate. Open Tools only if Extrude is not already visible.
-  await run(
-    `if (!document.querySelector('.rail__icon[title="Extrude"]')) [...document.querySelectorAll('.rail__icon')].find((b) => b.title === 'Tools').click(); return true;`,
-  );
+  await run(`${rail} if (!rail('Extrude')) rail('Tools').click(); return true;`);
   await sleep(600);
   const boxAt = Date.now();
-  await run(
-    `[...document.querySelectorAll('.rail__icon')].find((b) => b.title === 'Extrude')?.click(); return true;`,
-  );
+  await run(`${rail} rail('Extrude')?.click(); return true;`);
   await until(
     'the box',
     `const c = document.querySelector('canvas.viewport'); return !!c && !!c.dataset.triangles && c.dataset.triangles !== '0'`,
