@@ -36,8 +36,10 @@ docker run --rm --platform linux/amd64 \
   bezier-linux-build bash -lc '
     set -e
     pnpm install --frozen-lockfile
-    pnpm --filter @bezier/desktop exec tauri build --bundles "$BUNDLES"
     bundle=apps/desktop/src-tauri/target/release/bundle
+    # The target volume keeps packages of earlier versions; only this build'"'"'s may be copied out.
+    rm -rf $bundle
+    pnpm --filter @bezier/desktop exec tauri build --bundles "$BUNDLES"
     case ",$BUNDLES," in *,deb,*) cp $bundle/deb/*.deb /out/ ;; esac
     case ",$BUNDLES," in *,appimage,*) cp $bundle/appimage/*.AppImage /out/ ;; esac
   '

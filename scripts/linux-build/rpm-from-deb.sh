@@ -13,7 +13,8 @@ deb="$(cd "$(dirname "${1:?give the .deb}")" && pwd)/$(basename "$1")"
 out="$(cd "${2:?give an output directory}" && pwd)"
 root="$(git rev-parse --show-toplevel)"
 conf="$root/apps/desktop/src-tauri/tauri.conf.json"
-version="$(node -p "require('$conf').version")"
+# rpm takes no hyphen in a version; a pre-release is written 1.6.0~beta.1, which sorts before 1.6.0.
+version="$(node -p "require('$conf').version.replace('-', '~')")"
 requires="$(node -p "require('$conf').bundle.linux.rpm.depends.join(', ')")"
 
 docker run --rm -v "$deb:/in/app.deb:ro" -v "$out:/out" \
