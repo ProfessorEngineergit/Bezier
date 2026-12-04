@@ -119,7 +119,7 @@ test("what's new in 1.5", async ({ page, browser }) => {
   await page.getByTestId('share-button').click();
   const dialog = page.getByRole('dialog', { name: 'Share project' });
   await dialog.getByLabel('Your name').fill('Johann');
-  await dialog.getByText('Use a server you run').click();
+  await dialog.getByLabel('Use a server you run').check();
   await dialog.getByLabel('Server address').fill(SERVER);
   await dialog.getByLabel('Enrollment code').fill(CODE);
   await dialog.getByRole('button', { name: 'Continue' }).click();

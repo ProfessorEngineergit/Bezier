@@ -34,6 +34,16 @@ export const LINK_DAYS: Readonly<Record<LinkAccess, readonly number[]>> = {
 };
 export const DEFAULT_DAYS: Readonly<Record<LinkAccess, number>> = { edit: 7, view: 30 };
 /** People one invite link may bring in. */
+/** A day as Share writes it everywhere: "3 January", with the year when it is not this one. */
+export function onDay(iso: string | number, now = new Date()): string {
+  const day = new Date(iso);
+  return day.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'long',
+    ...(day.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  });
+}
+
 export const INVITE_USES = 10;
 /** People a link to look may let in, when each of them comes in by name. */
 export const VIEWER_USES = 25;

@@ -416,8 +416,6 @@
    scrolling inside when a short window cannot hold them. */
 .library-dialog:has(.collab-share) {
   width: min(640px, calc(100vw - 2 * var(--pad-lg)));
-  max-height: calc(100vh - 2 * var(--pad-lg));
-  overflow: auto;
 }
 
 /* Share: the sections apart from each other and from the title. */
@@ -427,24 +425,15 @@
   margin-top: var(--pad-sm);
 }
 
-.collab-share__backup {
-  border-radius: var(--radius-control);
-  background: var(--surface-control);
-}
-
-/* Share's first step: a name, and a server someone runs folded away under it. */
+/* Share's first step: a name, and a server someone runs behind a switch. */
 .collab-share__first {
   display: grid;
   gap: var(--pad);
 }
 
-.collab-share__server summary {
-  cursor: pointer;
+/* A role nobody here may change, read on the row's trailing edge. */
+.collab-role {
   color: var(--text-dim);
-}
-
-.collab-share__server[open] summary {
-  margin-bottom: var(--pad-sm);
 }
 
 /* Settings → Community: another store's address, with its response below. */

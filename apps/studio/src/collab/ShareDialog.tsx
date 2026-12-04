@@ -7,7 +7,7 @@
  */
 
 import type { Member, VaultHandle } from '@bezier/sync';
-import { Button, Buttons } from '@bezier/ui/system';
+import { Button } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../boot.js';
 import { LibraryDialog } from '../LibraryDialogs.js';
@@ -21,6 +21,7 @@ import {
   type LinkAccess,
   type LinkRights,
   makeLink,
+  onDay,
   SHARED_SERVER,
   shareOnItsOwn,
   VIEWER_USES,
@@ -52,6 +53,12 @@ export function ShareDialog({
   const [problem, setProblem] = useState<string | null>(null);
   /** Counts links made here, so the list of links out below reads them again. */
   const [made, setMade] = useState(0);
+  const [first, setFirst] = useState<FirstAnswers>({
+    name: collab.config.name,
+    own: false,
+    server: '',
+    code: '',
+  });
 
   // A project shared before: find its vault, so the dialog opens on its links and people.
   useEffect(() => {
@@ -119,7 +126,21 @@ export function ShareDialog({
           <Button onClick={onClose} variant="primary">
             Done
           </Button>
-        ) : undefined
+        ) : (
+          <>
+            <Button onClick={onClose}>Cancel</Button>
+            <Button
+              disabled={
+                busy || first.name.trim() === '' || (first.own && first.server.trim() === '')
+              }
+              form={FIRST_FORM}
+              type="submit"
+              variant="primary"
+            >
+              {busy ? 'Getting ready…' : 'Continue'}
+            </Button>
+          </>
+        )
       }
       label="Share project"
       onClose={onClose}
@@ -134,8 +155,8 @@ export function ShareDialog({
         )}
         {!collab.connected ? (
           <FirstTime
-            busy={busy}
-            onCancel={onClose}
+            answers={first}
+            onChange={setFirst}
             onStart={(...args) => void act(() => collab.quickStart(...args))}
           />
         ) : (
@@ -176,24 +197,32 @@ export function ShareDialog({
   );
 }
 
+/** What the first step asks; kept by the dialog, whose footer holds its buttons. */
+interface FirstAnswers {
+  name: string;
+  own: boolean;
+  server: string;
+  code: string;
+}
+
+const FIRST_FORM = 'share-first';
+
 /** The one question before the first share: what others see you as. */
 function FirstTime({
-  busy,
+  answers,
+  onChange,
   onStart,
-  onCancel,
 }: {
-  busy: boolean;
+  answers: FirstAnswers;
+  onChange: (next: FirstAnswers) => void;
   onStart: (name: string, server?: string, enrollment?: string) => void;
-  onCancel: () => void;
 }) {
-  const collab = useCollab();
-  const [name, setName] = useState(collab.config.name);
-  const [own, setOwn] = useState(false);
-  const [server, setServer] = useState('');
-  const [code, setCode] = useState('');
+  const { name, own, server, code } = answers;
+  const set = (patch: Partial<FirstAnswers>) => onChange({ ...answers, ...patch });
   return (
     <form
       className="collab-share__first"
+      id={FIRST_FORM}
       onSubmit={(event) => {
         event.preventDefault();
         if (own) onStart(name, server, code);
@@ -209,37 +238,42 @@ function FirstTime({
           <TextInput
             label="Your name"
             maxLength={60}
-            onChange={setName}
+            onChange={(next) => set({ name: next })}
             placeholder="Johann"
             required
             value={name}
           />
         </Row>
-      </Group>
-      <details className="collab-share__server" onToggle={(e) => setOwn(e.currentTarget.open)}>
-        <summary>Use a server you run</summary>
-        <Row label="Server" note={`Instead of ${SHARED_SERVER}, which anyone may use.`}>
-          <TextInput
-            label="Server address"
-            onChange={setServer}
-            placeholder="sync.example.org"
-            value={server}
+        <Row
+          label="Use a server you run"
+          note={`Instead of ${SHARED_SERVER}, which anyone may use.`}
+        >
+          <Switch
+            checked={own}
+            label="Use a server you run"
+            onChange={(next) => set({ own: next })}
           />
         </Row>
-        <Row label="Enrollment code" note="If the server asks for one.">
-          <TextInput label="Enrollment code" onChange={setCode} value={code} />
-        </Row>
-      </details>
-      <Buttons>
-        <Button onClick={onCancel}>Cancel</Button>
-        <Button
-          disabled={busy || name.trim() === '' || (own && server.trim() === '')}
-          type="submit"
-          variant="primary"
-        >
-          {busy ? 'Getting ready…' : 'Continue'}
-        </Button>
-      </Buttons>
+        {own && (
+          <>
+            <Row label="Server">
+              <TextInput
+                label="Server address"
+                onChange={(next) => set({ server: next })}
+                placeholder="sync.example.org"
+                value={server}
+              />
+            </Row>
+            <Row label="Enrollment code" note="If the server asks for one.">
+              <TextInput
+                label="Enrollment code"
+                onChange={(next) => set({ code: next })}
+                value={code}
+              />
+            </Row>
+          </>
+        )}
+      </Group>
     </form>
   );
 }
@@ -276,8 +310,6 @@ function LinkMaker({
     }
   };
 
-  const ends = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
   const explain =
     access === 'edit'
       ? `Up to ${INVITE_USES} people can join with it and change the model. Each is listed below and can be removed.`
@@ -367,7 +399,7 @@ function LinkMaker({
       ) : (
         <Row
           label={copied ? 'Copied' : 'Link'}
-          note={`Works until ${ends(made.expiresAt)}, or until you stop it below.`}
+          note={`Works until ${onDay(made.expiresAt)}, or until you stop it below.`}
         >
           <span className="collab-inline">
             <TextInput
@@ -393,41 +425,43 @@ function BackupNudge() {
   const [passphrase, setPassphrase] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   return (
-    <div className="collab-share__backup">
-      <Row
-        label="Save a backup of your account"
-        note="It lives on this computer only; with a backup you can use it on another."
-      >
-        <span className="collab-inline">
-          <TextInput
-            autoComplete="new-password"
-            label="Backup passphrase"
-            minLength={10}
-            onChange={setPassphrase}
-            placeholder="Passphrase, 10 characters or more"
-            type="password"
-            value={passphrase}
-          />
-          <Button
-            disabled={passphrase.length < 10}
-            onClick={() =>
-              void collab
-                .backup(passphrase)
-                .then(() => setProblem(null))
-                .catch((error: unknown) =>
-                  setProblem(error instanceof Error ? error.message : String(error)),
-                )
-            }
-          >
-            Save
-          </Button>
-        </span>
-      </Row>
+    <>
+      <Group label="Account">
+        <Row
+          label="Save a backup"
+          note="Your account lives on this computer only; with a backup you can use it on another."
+        >
+          <span className="collab-inline">
+            <TextInput
+              autoComplete="new-password"
+              label="Backup passphrase"
+              minLength={10}
+              onChange={setPassphrase}
+              placeholder="10 characters or more"
+              type="password"
+              value={passphrase}
+            />
+            <Button
+              disabled={passphrase.length < 10}
+              onClick={() =>
+                void collab
+                  .backup(passphrase)
+                  .then(() => setProblem(null))
+                  .catch((error: unknown) =>
+                    setProblem(error instanceof Error ? error.message : String(error)),
+                  )
+              }
+            >
+              Save
+            </Button>
+          </span>
+        </Row>
+      </Group>
       {problem !== null && (
         <p className="collab-problem" role="alert">
           {problem}
         </p>
       )}
-    </div>
+    </>
   );
 }

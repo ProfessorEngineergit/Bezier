@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Group, Row, Select, TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
 import { Person } from './Person.js';
+import { onDay } from './share-flow.js';
 
 const ROLES: readonly (readonly [Role, string])[] = [
   ['reader', 'Can view'],
@@ -109,16 +110,22 @@ export function VaultPeople({
                 self={m.userId === me}
               />
             }
-            note={`Since ${new Date(m.addedAt).toLocaleDateString()}`}
+            note={`Since ${onDay(m.addedAt)}`}
           >
             <span className="collab-inline">
-              <Select
-                disabled={!isAdmin || m.userId === me}
-                label={`Role of ${nameOf(m)}`}
-                onChange={(next) => void act(() => client().share(vault, m.userId, next as Role))}
-                options={ROLES}
-                value={m.role}
-              />
+              {isAdmin && m.userId !== me ? (
+                <Select
+                  label={`Role of ${nameOf(m)}`}
+                  onChange={(next) => void act(() => client().share(vault, m.userId, next as Role))}
+                  options={ROLES}
+                  value={m.role}
+                />
+              ) : (
+                // A role nobody here can change is read, not offered as a dead dropdown.
+                <span className="collab-role">
+                  {ROLES.find(([role]) => role === m.role)?.[1] ?? m.role}
+                </span>
+              )}
               {isAdmin && m.userId !== me && (
                 <Button
                   data-testid="remove-member"
@@ -138,7 +145,7 @@ export function VaultPeople({
             <Row
               key={invite.id}
               label={invite.role === 'reader' ? 'Invite to look' : 'Invite to edit'}
-              note={`${invite.uses === 1 ? 'One use' : `${invite.uses} uses`} left, until ${new Date(invite.expiresAt).toLocaleDateString()}`}
+              note={`${invite.uses === 1 ? 'One use' : `${invite.uses} uses`} left, until ${onDay(invite.expiresAt)}`}
             >
               <Button
                 data-testid="stop-invite"
@@ -153,7 +160,7 @@ export function VaultPeople({
             <Row
               key={v.id}
               label={v.label || 'A link to look'}
-              note={`Until ${new Date(v.expiresAt).toLocaleDateString()}`}
+              note={`Until ${onDay(v.expiresAt)}`}
             >
               <Button
                 data-testid="stop-view-link"
@@ -257,7 +264,7 @@ export function VaultPeople({
             <Row
               key={v.id}
               label={v.label || 'A read-only link'}
-              note={`Until ${new Date(v.expiresAt).toLocaleDateString()}`}
+              note={`Until ${onDay(v.expiresAt)}`}
             >
               <Button
                 onClick={() => void act(() => withdrawViewLink(client().conn, vault, v.id))}

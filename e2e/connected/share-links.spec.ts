@@ -90,7 +90,7 @@ async function shareFirstTime(page: Page): Promise<void> {
   await page.getByTestId('share-button').click();
   const dialog = page.getByRole('dialog', { name: 'Share project' });
   await dialog.getByLabel('Your name').fill('Johann');
-  await dialog.getByText('Use a server you run').click();
+  await dialog.getByLabel('Use a server you run').check();
   await dialog.getByLabel('Server address').fill(SERVER);
   await dialog.getByLabel('Enrollment code').fill(CODE);
   await dialog.getByRole('button', { name: 'Continue' }).click();
@@ -122,7 +122,7 @@ test('one button shares, and the link brings Lena into the project', async ({ pa
   const link = await makeLink(page, 'Can edit');
   expect(link).toMatch(/#join=[0-9a-f]{32}\.[\w-]{43}&s=/);
   // The account lives on this device only until it is backed up; the dialog says so once.
-  await expect(page.getByText('Save a backup of your account')).toBeVisible();
+  await expect(page.getByText(/^Save a backup/)).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
 
   const lena = await device(browser);
