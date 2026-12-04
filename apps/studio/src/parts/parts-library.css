@@ -355,7 +355,7 @@
 }
 
 .parts-gauge__grip {
-  fill: var(--accent);
+  fill: var(--text);
   transition: fill var(--fast) var(--ease);
 }
 
@@ -383,6 +383,29 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.5px;
   white-space: nowrap;
+}
+
+/* The length to type or drag, on one line with its name, under the standard. */
+.parts-gauge__readout .parts-gauge__field {
+  display: flex;
+  gap: var(--pad-sm);
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: var(--pad-xs);
+}
+
+.parts-gauge__field .bz-field {
+  width: 84px;
+  margin: 0;
+}
+
+.parts-gauge__readout .parts-gauge__sizer {
+  height: 0;
+  font: 600 var(--text-size-display) / 1.1 var(--font);
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .parts-gauge__readout strong span {

@@ -27,6 +27,13 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
   await expect(length).toHaveAttribute('aria-valuetext', '40 mm');
   await expect(sheet(page).locator('.parts-gauge__readout strong')).toHaveText('M8 × 40');
+  // Typed, a length goes on to the next one the standard has, and ↓ goes back one.
+  const field = sheet(page).getByRole('spinbutton', { name: 'Length' });
+  await field.fill('42');
+  await field.press('Enter');
+  await expect(length).toHaveAttribute('aria-valuetext', '45 mm');
+  await field.press('ArrowDown');
+  await expect(length).toHaveAttribute('aria-valuetext', '40 mm');
   await add(page);
   await expect(sheet(page)).toHaveCount(0);
   await expect(page.locator('html[data-busy]')).toHaveCount(0);
@@ -34,28 +41,47 @@ test('a screw goes in from the library, at a length its standard has', async ({ 
   await expect(page.locator('.history-step__problem')).toHaveCount(0);
 });
 
-test('pulling the tip of the drawn screw settles on a length its standard has', async ({
+test('dragging the drawn screw either way settles on lengths its standard has', async ({
   page,
 }) => {
   await openApp(page);
   await openLibrary(page);
   const length = sheet(page).getByRole('slider', { name: 'Length' });
   await expect(length).toHaveAttribute('aria-valuetext', '16 mm');
+  // Measured once the sheet has risen; it stays put while dragged, whatever length it reads.
+  await expect(sheet(page)).not.toHaveAttribute('data-entering', '');
+  await page.waitForTimeout(400);
   const drawing = await length.boundingBox();
   if (drawing === null) throw new Error('no drawing');
   const y = drawing.y + drawing.height * 0.4;
-  await page.mouse.move(drawing.x + drawing.width * 0.3, y);
-  await page.mouse.down();
-  await page.mouse.move(drawing.x + drawing.width * 0.7, y, { steps: 6 });
-  // While pulled it already reads a length of the standard, never one in between.
   const readout = sheet(page).locator('.parts-gauge__readout strong');
-  await expect(readout).toHaveText(/^M5 × (30|35|40|45)$/);
-  const pulled = (await readout.textContent())?.split(' × ')[1];
+  // Grabbed anywhere, even on the head, it moves from where it is: nothing jumps on the press.
+  await page.mouse.move(drawing.x + drawing.width * 0.1, y);
+  await page.mouse.down();
+  await expect(readout).toHaveText('M5 × 16');
+  await page.mouse.move(drawing.x + drawing.width * 0.45, y, { steps: 6 });
+  // While dragged it already reads a length of the standard, never one in between.
+  await expect(readout).toHaveText(/^M5 × (25|30|35|40|45|50)$/);
+  const longer = Number((await readout.textContent())?.split(' × ')[1]);
   await page.mouse.up();
-  await expect(length).toHaveAttribute('aria-valuetext', `${pulled} mm`);
-  await length.focus();
-  await page.keyboard.press('End');
+  await expect(length).toHaveAttribute('aria-valuetext', `${longer} mm`);
+
+  // And back the other way, from somewhere else on it.
+  await page.mouse.move(drawing.x + drawing.width * 0.5, y);
+  await page.mouse.down();
+  await page.mouse.move(drawing.x + drawing.width * 0.3, y, { steps: 6 });
+  await page.mouse.up();
+  const shorter = Number((await length.getAttribute('aria-valuetext'))?.split(' ')[0]);
+  expect(await length.boundingBox()).toEqual(drawing);
+  expect(shorter).toBeLessThan(longer);
+  expect([3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50]).toContain(shorter);
+
+  // A click on the rule picks the length there: past its end, the longest.
+  await page.mouse.click(drawing.x + drawing.width - 2, drawing.y + drawing.height - 3);
   await expect(length).toHaveAttribute('aria-valuetext', '50 mm');
+  await length.focus();
+  await page.keyboard.press('Home');
+  await expect(length).not.toHaveAttribute('aria-valuetext', '50 mm');
 });
 
 test('a countersunk screw starts at M3, as its standard does', async ({ page }) => {

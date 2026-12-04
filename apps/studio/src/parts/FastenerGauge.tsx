@@ -1,10 +1,14 @@
 /**
  * The picked fastener drawn from its standard's own numbers, side on: head, shank, tip chamfer and
- * the thread at its real pitch. A screw's length is set by pulling its tip; it settles on the
- * lengths its standard has, marked on a rule underneath. Beside it, what will be added.
+ * the thread at its real pitch. A screw's length is set by dragging anywhere on it, either way, from
+ * where it is: the tip moves from one of its standard's lengths to the next, marked on a rule
+ * underneath, and a click on the rule picks a length outright. Beside it, what will be added, and
+ * the length as a field of its own: typed, stepped or dragged, it moves to the next standard length
+ * in the direction it went.
  */
 
 import { fastenerSizes, metricSize, screwSection, sunkSizes, threadLength } from '@bezier/core';
+import { NumberField } from '@bezier/ui/system';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { StandardPart } from './catalog.js';
 
@@ -159,6 +163,8 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
   const host = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [pulling, setPulling] = useState<number | null>(null);
+  /** Where a drag began, on screen and in length; it moves from there, not from the pointer. */
+  const grab = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null);
   const metric = metricSize(size);
   const long = part.long && lengths.length > 0;
   const longest = long ? (lengths[lengths.length - 1] ?? length) : 0;
@@ -173,13 +179,21 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
   const nearest = (raw: number) =>
     lengths.reduce((best, next) => (Math.abs(next - raw) < Math.abs(best - raw) ? next : best));
   const settled = pulling === null ? length : nearest(pulling);
+  // A number from the field goes to the standard length the way it went, so a step of 1 from 16
+  // reaches 20 and does not fall back to 16.
+  const towards = (raw: number) => {
+    if (raw > length) return lengths.find((option) => option >= raw) ?? longest;
+    if (raw < length) return [...lengths].reverse().find((option) => option <= raw) ?? lengths[0];
+    return length;
+  };
   const shown = useSettle(long ? settled : 0, host);
 
-  const lengthAt = (event: PointerEvent) => {
-    const box = svg.current?.getBoundingClientRect();
-    if (!box) return length;
-    const at = ((event.clientX - box.left) / box.width) * WIDTH;
-    return Math.max(lengths[0] ?? 0, Math.min(longest, (at - seat) / scale));
+  const clamp = (raw: number) => Math.max(lengths[0] ?? 0, Math.min(longest, raw));
+  // Through the drawing's own matrix, so a drawing scaled to its height still maps right.
+  const toDrawing = (event: PointerEvent) => {
+    const matrix = svg.current?.getScreenCTM();
+    if (!matrix) return null;
+    return new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   };
 
   // Mirrored about the axis: the upper half, then the lower half back.
@@ -237,10 +251,15 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
     if (last === undefined || roomy(option, last)) labelled.push(option);
   }
 
+  // The ref, not the state: losing the capture comes right after the release, before a render.
   const settle = () => {
+    if (grab.current === null) return;
     if (pulling !== null) onLength(nearest(pulling));
     setPulling(null);
+    grab.current = null;
   };
+  const GRIP = Math.min(Math.max(shank * 2 * scale + 14, 22), 2 * (AXIS - 12));
+  const POINTS = AXIS - GRIP / 2 - 6;
 
   const drawing = (
     <svg
@@ -249,7 +268,7 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
       ref={svg}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
     >
-      <line className="parts-gauge__axis" x1={x(-head) - 6} x2={x(shown) + 6} y1={AXIS} y2={AXIS} />
+      <line className="parts-gauge__axis" x1={x(-head)} x2={x(shown)} y1={AXIS} y2={AXIS} />
       {extra.hex !== null && (
         <polygon className="parts-gauge__part" points={mirrored(extra.hex).join(' ')} />
       )}
@@ -306,15 +325,14 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
               </text>
             ))}
           </g>
-          {/* What to pull: a bar at the tip, taller than the shank. */}
-          <rect
-            className="parts-gauge__grip"
-            height={Math.max(shank * 2 * scale + 14, 22)}
-            rx="2"
-            width="4"
-            x={x(shown) + 3}
-            y={AXIS - Math.max(shank * scale + 7, 11)}
-          />
+          {/* What to drag: a bar at the tip, taller than the shank, and a point either way. */}
+          <g className="parts-gauge__grip">
+            <rect height={GRIP} rx="2" width="4" x={x(shown) + 5} y={AXIS - GRIP / 2} />
+            {/* Above it, a point each way: it goes both. */}
+            <path
+              d={`M${x(shown) + 1} ${POINTS} l4 -3.5 v7 z M${x(shown) + 13} ${POINTS} l-4 -3.5 v7 z`}
+            />
+          </g>
         </>
       )}
     </svg>
@@ -338,12 +356,29 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
             if (event.button !== 0) return;
             // On the element, not the drawing: WebKit drops moves captured by an SVG element.
             event.currentTarget.setPointerCapture(event.pointerId);
-            setPulling(lengthAt(event));
+            const at = toDrawing(event);
+            if (at === null) return;
+            grab.current = { x: at.x, y: at.y, from: length, moved: false };
+            setPulling(length);
           }}
           onPointerMove={(event) => {
-            if (pulling !== null) setPulling(lengthAt(event));
+            const from = grab.current;
+            const at = toDrawing(event);
+            if (from === null || at === null) return;
+            if (Math.abs(at.x - from.x) > 3) from.moved = true;
+            if (from.moved) setPulling(clamp(from.from + (at.x - from.x) / scale));
           }}
-          onPointerUp={settle}
+          onPointerUp={() => {
+            // A click on the rule, without a drag, picks the length under it.
+            const from = grab.current;
+            if (from !== null && !from.moved && from.y > RULE - 16) {
+              onLength(nearest(clamp((from.x - seat) / scale)));
+              setPulling(null);
+              grab.current = null;
+              return;
+            }
+            settle();
+          }}
           role="slider"
           tabIndex={0}
         >
@@ -365,6 +400,29 @@ export function FastenerGauge({ part, size, lengths, length, onLength }: Fastene
           )}
         </strong>
         <span>{part.standard}</span>
+        {long && (
+          <NumberField
+            className="parts-gauge__field"
+            digits={0}
+            label="Length"
+            max={longest}
+            min={lengths[0] ?? 0}
+            onChange={(value) => {
+              setPulling(null);
+              onLength(towards(value) ?? length);
+            }}
+            onScrub={(value) => setPulling(clamp(value))}
+            scrubStep={0.25}
+            unit="mm"
+            value={settled}
+          />
+        )}
+        {/* As wide as the longest length reads, so the drawing never shifts while it is dragged. */}
+        {long && (
+          <span aria-hidden="true" className="parts-gauge__sizer">
+            {size} × {longest}
+          </span>
+        )}
       </div>
     </div>
   );
