@@ -87,7 +87,7 @@ import { useLibrary } from './use-library.js';
 import { useLoftSweep } from './use-loft-sweep.js';
 import { usePrefs } from './use-prefs.js';
 import { useProject } from './use-project.js';
-import { usePutDown } from './use-put-down.js';
+import { useFlyoutPutDown, usePutDown } from './use-put-down.js';
 import { useQualityRebuild } from './use-quality.js';
 import { useReferences } from './use-reference-images.js';
 import { useRun } from './use-run.js';
@@ -346,6 +346,7 @@ export function App() {
     sessionId: dash.dashboardOpen || view === null ? null : documentId,
     ...{ sessionRef, depsRef, tasks: project.tasks, run, open: dash.openDocument },
   });
+  useFlyoutPutDown(category, () => setCategory(null), viewportRef);
   usePutDown(documentId, () => {
     deselectAll();
     setSelectedFeature(null);
@@ -605,8 +606,7 @@ export function App() {
   const guard = category === 'sketch' ? surfaceLabel(mode.surface) : undefined;
 
   const planePicking = category === 'sketch' && mode.surface === null;
-  // A flyout hides rail labels; a mode keeps them, since the rail is the mode's toolbar. Sketch is
-  // a mode too.
+  // A flyout hides rail labels; a mode (Sketch too) keeps them: the rail is the mode's toolbar.
   const { cue } = historyPanel;
   const railCategory = cue === null ? category : cue.category;
   const railLabels = prefs.showLabels && (railCategory === null || railCategory === 'sketch');

@@ -112,6 +112,28 @@ test('future workspaces and power tools stay out of the modelling surface', asyn
   }
 });
 
+test('a press anywhere else shuts a category flyout, as any popover', async ({ page }) => {
+  await openApp(page);
+  const flyout = page.locator('.rail--left .rail__flyout');
+  await railButton(page, 'Parts').click();
+  await expect(flyout).toBeVisible();
+  // Inside the rail it stays open.
+  await flyout.locator('.rail__label').first().hover();
+  await expect(flyout).toBeVisible();
+  const rect = await canvasRect(page);
+  await page.mouse.click(rect.x + rect.width * 0.8, rect.y + rect.height * 0.8);
+  await expect(flyout).toHaveCount(0);
+  await expect(railButton(page, 'Parts')).toHaveAttribute('aria-current', 'false');
+
+  // Sketch is a mode and not a flyout: its tool's variants stay while the canvas is drawn on.
+  await railButton(page, 'Sketch').click();
+  await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await railButton(page, 'Rectangle').click();
+  await expect(flyout).toBeVisible();
+  await page.mouse.click(rect.x + rect.width * 0.3, rect.y + rect.height * 0.3);
+  await expect(railButton(page, 'Finish Sketch')).toBeVisible();
+});
+
 test('a variant flyout takes the label column instead of landing on top of it', async ({
   page,
 }) => {
