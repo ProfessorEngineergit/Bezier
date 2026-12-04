@@ -3,6 +3,7 @@
  * back from the start page. A new install sees the intro film instead and nothing of this.
  */
 
+import { VERSION } from '../../apps/studio/src/version.js';
 import { expect, test } from '../fixtures.js';
 
 const NAME = "What's new in Bezier 1.5";
@@ -55,5 +56,5 @@ test('a new install sees nothing of it', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
   await expect(page.getByRole('dialog', { name: NAME })).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('bezier.whats-new.seen'))).toBe('1.5.0');
+  expect(await page.evaluate(() => localStorage.getItem('bezier.whats-new.seen'))).toBe(VERSION);
 });
