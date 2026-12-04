@@ -1,7 +1,8 @@
 /** Whether the History sidebar is open, and its width. It makes room through `--side-panel`. */
 
 import type { CadDocument, FeatureId } from '@bezier/core';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { OPEN_LINES } from './collab/LiveBar.js';
 import { HISTORY_WIDTH_DEFAULT, HISTORY_WIDTH_MAX, HISTORY_WIDTH_MIN } from './HistorySidebar.js';
 import type { SessionView } from './session.js';
 import type { TimelapseCue } from './timelapse-script.js';
@@ -23,7 +24,17 @@ export function useHistorySidebar(available: boolean) {
   const shown = open && available;
   useSidePanel(width, shown);
   const toggle = useCallback(() => setOpen((was) => !was), []);
-  const sidebar = { onCue: setCue, width, onWidthChange: setWidth };
+  // The title bar's line opens the panel on a shared project's lines.
+  const [linesAsked, setLinesAsked] = useState(0);
+  useEffect(() => {
+    const ask = () => {
+      setOpen(true);
+      setLinesAsked((n) => n + 1);
+    };
+    window.addEventListener(OPEN_LINES, ask);
+    return () => window.removeEventListener(OPEN_LINES, ask);
+  }, []);
+  const sidebar = { onCue: setCue, width, onWidthChange: setWidth, linesAsked };
   return { shown, toggle, cue, sidebar };
 }
 

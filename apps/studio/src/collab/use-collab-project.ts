@@ -1,7 +1,7 @@
 /**
  * Collaboration for an open shared project: keeps it live (`live-project.ts`), enforces read-only
  * when shared for viewing, announces presence ("Alice is editing this on Workshop PC"), and
- * publishes peers and connection state for the title bar (`ProjectPeople.tsx`). Does nothing for
+ * publishes peers and connection state for the title bar (`LiveBar.tsx`). Does nothing for
  * unshared projects or with collaboration off.
  */
 

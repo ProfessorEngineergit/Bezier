@@ -1,6 +1,6 @@
 /**
  * Project UI drawn over the canvas that is not geometry: the export menu behind its title-bar
- * button, and the collaborators in a shared project.
+ * button.
  *
  * Project notices are registered with the shell's notification feed here, keeping their
  * app-owned lifetime while the title bar renders them.
@@ -9,7 +9,6 @@
 import type { Notice } from '@bezier/ui';
 import { useNotificationSource } from '@bezier/ui';
 import { useCollab } from './collab/CollabProvider.js';
-import { ProjectPeople } from './collab/ProjectPeople.js';
 import { type ExportBody, ExportMenu, ExportRefused } from './ExportMenu.js';
 import type { ExportFormat } from './use-export.js';
 
@@ -51,7 +50,6 @@ export function ProjectChrome({
 
   return (
     <>
-      <ProjectPeople />
       {exportOpen && exportsAllowed && exportButton() !== null && (
         <ExportMenu
           anchor={exportButton() as HTMLElement}

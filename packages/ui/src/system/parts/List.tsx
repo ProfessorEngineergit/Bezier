@@ -87,6 +87,8 @@ export interface RowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect
   /** Shows a field in place of the name. Enter or leaving keeps it, Escape puts it back. */
   renaming?: boolean;
   renameValue?: string;
+  /** What leaving the field does: keep the name (the default), or cancel as Escape does. */
+  renameOnBlur?: 'keep' | 'cancel';
   onRename?: (name: string | null) => void;
 }
 
@@ -102,6 +104,7 @@ export function Row({
   drop = false,
   renaming = false,
   renameValue,
+  renameOnBlur = 'keep',
   onRename,
   className,
   style,
@@ -126,6 +129,7 @@ export function Row({
       {renaming ? (
         <RenameField
           initial={renameValue ?? (typeof name === 'string' ? name : '')}
+          onBlur={renameOnBlur}
           onDone={onRename}
         />
       ) : (
@@ -146,9 +150,11 @@ export function Row({
 
 function RenameField({
   initial,
+  onBlur,
   onDone,
 }: {
   initial: string;
+  onBlur: 'keep' | 'cancel';
   onDone: ((name: string | null) => void) | undefined;
 }) {
   const [value, setValue] = useState(initial);
@@ -177,7 +183,7 @@ function RenameField({
     <input
       aria-label="Name"
       className="bz-row__rename"
-      onBlur={() => finish(value)}
+      onBlur={() => finish(onBlur === 'keep' ? value : null)}
       onChange={(event) => setValue(event.target.value)}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={key}

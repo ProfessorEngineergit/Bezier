@@ -114,7 +114,7 @@ export const COLLAB: Record<string, State> = {
     await page.getByLabel('Project name').fill('Bracket');
     await page.getByLabel('Project name').press('Enter');
     await expect(page.locator('html[data-busy]')).toHaveCount(0);
-    await page.getByTestId('project-people').click();
+    await page.getByTestId('project-line').click();
     const list = page.getByTestId('project-changes');
     // A change's actions are in its menu, on the row's "…".
     const row = list.getByRole('listbox', { name: 'Recent changes' }).getByRole('option').first();

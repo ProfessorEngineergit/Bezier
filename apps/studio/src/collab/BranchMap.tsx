@@ -187,7 +187,7 @@ function People({
       {here && (
         <span className="branch-map__you">
           <Person mode={readOnly ? 'viewing' : 'editing'} name={me} self />
-          {readOnly ? 'You, looking' : 'You'}
+          <span className="branch-map__you-word">{readOnly ? 'You, looking' : 'You'}</span>
         </span>
       )}
       {shown.map((person) => (

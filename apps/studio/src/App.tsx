@@ -24,7 +24,7 @@ import type { TasksHandle } from './use-tasks.js';
 import { ExtraWorkspaces } from './workspaces/ExtraWorkspaces.js';
 import { type StudioMode, WORKSPACES } from './workspaces/WorkspaceModes.js';
 import './workspaces/workspaces.css';
-import { BarExtras } from './BarExtras.js';
+import { BarExtras, LineChip } from './BarExtras.js';
 import { ContactPrompt } from './ContactPrompt.js';
 import { useCollabProject } from './collab/use-collab-project.js';
 import { EdgeGizmo } from './EdgeGizmo.js';
@@ -664,6 +664,7 @@ export function App() {
         setExportStart(null);
         setExportOpen((open) => !open);
       }}
+      titleAfterName={<LineChip />}
       titleTrailing={<BarExtras {...{ view, workspace, depsRef, viewportRef, documentId, dash }} />}
       onHome={goHomeWhileIdle}
       onRename={project.rename}

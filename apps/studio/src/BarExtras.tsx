@@ -1,6 +1,6 @@
 /**
- * What the editor adds to the title bar before notifications and Export: Comments (in a shared
- * project), Share and Report a problem. In one place so the editor passes one
+ * What the editor adds to the title bar before notifications and Export: who is here and Comments
+ * (in a shared project), Share and Report a problem. In one place so the editor passes one
  * element.
  */
 
@@ -8,6 +8,11 @@ import { PeopleIcon } from '@bezier/ui';
 import { type RefObject, useState } from 'react';
 import { useCollab } from './collab/CollabProvider.js';
 import { CommentsButton } from './collab/Comments.js';
+import { PresenceAvatars } from './collab/LiveBar.js';
+
+/** The line after the project's name, beside the rest of the bar's shared-project parts. */
+export { LineChip } from './collab/LiveBar.js';
+
 import { ShareDialog } from './collab/ShareDialog.js';
 import type { LocalProjects } from './collab/shared-projects.js';
 import { ReportButton } from './report/ReportButton.js';
@@ -39,6 +44,7 @@ export function BarExtras({
   const lookingOnly = useCollab().openProject?.readOnly === true;
   return (
     <>
+      {view !== null && <PresenceAvatars />}
       {view !== null && <CommentsButton viewportRef={viewportRef} />}
       {view !== null && !lookingOnly && (
         <button

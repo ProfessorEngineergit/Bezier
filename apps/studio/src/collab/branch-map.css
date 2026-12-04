@@ -7,6 +7,7 @@
 
 .branch-map {
   position: relative;
+  container: branch-map / inline-size;
 }
 
 /* Name, then the lane the picture draws in, then who is on the line. */
@@ -17,16 +18,21 @@
   overflow: visible;
 }
 
+.branch-map .bz-row__name {
+  min-width: 0;
+}
+
+/* The name gives way first, then the lane, down to what a narrow History panel holds. */
 .branch-map__name {
-  flex: none;
-  width: calc(var(--grid-row) * 3.5);
+  flex: 0 1 calc(var(--grid-row) * 3.5);
+  min-width: calc(var(--grid-row) * 2);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .branch-map__lane {
   flex: 1;
-  min-width: calc(var(--grid-row) * 3);
+  min-width: calc(var(--grid-row) * 2);
   align-self: stretch;
 }
 
@@ -46,6 +52,13 @@
   color: var(--text);
   font-size: var(--text-size-sm);
   font-weight: 600;
+}
+
+/* Narrow, your ringed badge says it alone. */
+@container branch-map (width < 320px) {
+  .branch-map__you-word {
+    display: none;
+  }
 }
 
 .branch-map__more {

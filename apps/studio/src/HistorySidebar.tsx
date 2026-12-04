@@ -2,8 +2,9 @@
  * The history down the right side of the model, the counterpart of the Items panel on the left. The
  * steps run from the top down and the playhead stands where they stop being built: drag it, or use
  * the controls at the head of the panel, and the model follows. That is the session's rollback, so
- * nothing is written to the document. While it moves, the list keeps it in view. The panel, its
- * buttons and its rows are the design system's.
+ * nothing is written to the document. While it moves, the list keeps it in view. A shared project
+ * adds its lines and recent changes under the steps (`LiveHistory`). The panel, its buttons and its
+ * rows are the design system's.
  */
 
 /// <reference lib="dom" />
@@ -29,6 +30,8 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useCollab } from './collab/CollabProvider.js';
+import { LiveHistory } from './collab/LiveHistory.js';
 import { HistorySteps, type HistoryStepsProps } from './HistorySteps.js';
 import { gapAt, headOf, rollbackAt } from './history-playback.js';
 import { ResizeHandle } from './ResizeHandle.js';
@@ -56,6 +59,8 @@ export interface HistorySidebarProps extends Steps {
   viewport: RefObject<ViewportHandle | null>;
   width: number;
   onWidthChange: (width: number) => void;
+  /** Counts the times the title bar's line asked for a shared project's lines. */
+  linesAsked: number;
 }
 
 export function HistorySidebar({
@@ -66,8 +71,11 @@ export function HistorySidebar({
   viewport,
   width,
   onWidthChange,
+  linesAsked,
   ...steps
 }: HistorySidebarProps) {
+  const shared = useCollab().openProject;
+  const live = shared !== null && <LiveHistory linesAsked={linesAsked} project={shared} />;
   const count = steps.features.length;
   const built = headOf(rollback, count);
   const steady = useHistoryPlayback(built, count, onRollback);
@@ -200,7 +208,9 @@ export function HistorySidebar({
           <p className="items-list__empty-title">Nothing yet</p>
           <p className="items-list__empty-note">Every step you make shows up here, in order</p>
         </div>
-      ) : (
+      ) : null}
+      {count === 0 && live && <ScrollArea className="history-panel__body">{live}</ScrollArea>}
+      {count > 0 && (
         <ScrollArea className="history-panel__body">
           <div className="history-panel__list" ref={body}>
             <HistorySteps
@@ -244,6 +254,7 @@ export function HistorySidebar({
               tabIndex={0}
             />
           </div>
+          {live}
         </ScrollArea>
       )}
 

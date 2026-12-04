@@ -1,10 +1,10 @@
 /**
- * The lines and history of the open shared project. On top, the map of its lines (`BranchMap`):
- * where you are, who is on which line, what was merged where; a line is opened by clicking it.
- * On a branch, Merge shows on the map what it would do before it is pressed, and can be undone
- * after. Below, the history, with two ways out of an unwanted change: revert to before it (a new
- * edit, visible to everyone and undoable) or start a branch from before it. Opened from the people
- * pill (`ProjectPeople.tsx`).
+ * The lines and history of the open shared project, in the History panel under the steps. Lines:
+ * the map (`BranchMap`) of where you are, who is on which line and what was merged where; a line
+ * opens by clicking it. On a branch, Merge shows on the map what it would do before it is pressed,
+ * and can be undone after. A new branch starts from a row with a name ready, so one click and Enter
+ * start it. Activity: the latest changes, each with a way back to before it (a new edit, visible to
+ * everyone and undoable) or a branch from before it.
  */
 
 import type { CadDocument } from '@bezier/core';
@@ -12,15 +12,11 @@ import { MoreIcon } from '@bezier/ui';
 import {
   Button,
   Buttons,
-  Fields,
   Group,
   IconButton,
   List,
   type MenuGroup,
-  Panel,
   Row,
-  ScrollArea,
-  TextField,
   useMenu,
 } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
@@ -40,23 +36,27 @@ import './branch-map.css';
 import { type OpenProject, useCollab } from './CollabProvider.js';
 import { links } from './collab-store.js';
 
-export interface ProjectChangesProps {
+export interface LiveHistoryProps {
   project: OpenProject;
-  onClose: () => void;
+  /** Asked from the title bar's line: the lines open, whatever was folded. */
+  linesAsked: number;
 }
 
 /** The newest changes shown; the server keeps a few hundred. */
 const SHOWN = 40;
 
-export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
+export function LiveHistory({ project, linesAsked }: LiveHistoryProps) {
   const collab = useCollab();
   const collabRef = useRef(collab);
   collabRef.current = collab;
   const [changes, setChanges] = useState<readonly Change[] | null>(null);
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [parent, setParent] = useState<{ id: string; name: string } | null>(null);
-  const [branchName, setBranchName] = useState('');
-  const [from, setFrom] = useState<{ before: CadDocument; label: string } | null>(null);
+  /** A new branch being named, and from where; null while there is none. */
+  const [naming, setNaming] = useState<{ before: CadDocument | null; label: string } | null>(null);
+  const [linesOpen, setLinesOpen] = useState(true);
+  const [activityOpen, setActivityOpen] = useState(true);
+  const lines = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [map, setMap] = useState<LinesMap | null>(null);
@@ -114,6 +114,13 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
     };
   }, [project.vault, project.project, tick]);
 
+  // The title bar's line opens the lines and brings them into view.
+  useEffect(() => {
+    if (linesAsked === 0) return;
+    setLinesOpen(true);
+    lines.current?.scrollIntoView({ block: 'nearest' });
+  }, [linesAsked]);
+
   if (vault === undefined) return null;
 
   const act = async (what: () => Promise<string | null>) => {
@@ -129,7 +136,7 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
     }
   };
 
-  const branch = () =>
+  const branch = (name: string, before: CadDocument | null) =>
     act(async () => {
       const library = project.library();
       if (library === null) return 'The library is not open.';
@@ -137,10 +144,9 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
       const localId = await createBranch(ws, (p) => collab.liveChannel(vault, p), library, links, {
         vault: vault.id,
         parent: project.project,
-        name: branchName,
-        from: from?.before ?? project.document(),
+        name,
+        from: before ?? project.document(),
       });
-      onClose();
       project.open(localId);
       return null;
     });
@@ -189,7 +195,6 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
         links,
         { vault: vault.id, project: line, readOnly: !canWrite },
       );
-      onClose();
       project.open(localId);
       return null;
     });
@@ -201,98 +206,108 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
     });
 
   const shown = (changes ?? []).slice(-SHOWN).reverse();
+  // Main is the first line, so a new one is numbered after those there are.
+  const suggestion = `Branch ${map?.lines.length ?? 1}`;
+  const startNaming = () => {
+    if (!busy && naming === null) setNaming({ before: null, label: '' });
+  };
   return (
-    <Panel
+    <section
+      aria-label="Lines and changes"
       className="collab-changes"
       data-testid="project-changes"
-      label="Changes"
-      role="dialog"
-      title="Lines and changes"
     >
-      <ScrollArea>
-        {map === null ? (
-          <p className="collab-changes__text">Reading the lines…</p>
-        ) : (
-          <BranchMap
-            current={project.project}
-            map={map}
-            me={collab.config.name}
-            onOpen={(line) => void go(line)}
-            preview={plan === null ? null : project.project}
-            readOnly={!canWrite}
-          />
-        )}
+      <div ref={lines}>
+        <Group onToggle={() => setLinesOpen((open) => !open)} open={linesOpen} title="Lines" />
+      </div>
+      {linesOpen && (
+        <>
+          {map === null ? (
+            <p className="collab-changes__text">Reading the lines…</p>
+          ) : (
+            <BranchMap
+              current={project.project}
+              map={map}
+              me={collab.config.name}
+              onOpen={(line) => void go(line)}
+              preview={plan === null ? null : project.project}
+              readOnly={!canWrite}
+            />
+          )}
 
-        {parent !== null && canWrite && (
-          <div className="collab-changes__merge">
-            <Buttons>
-              <Button disabled={busy} onClick={() => void discard()}>
-                Discard branch
-              </Button>
-              <Button
-                disabled={busy}
-                onBlur={() => setPlan(null)}
-                onClick={() => void merge()}
-                onFocus={consider}
-                onPointerEnter={consider}
-                onPointerLeave={() => setPlan(null)}
-                variant="primary"
-              >
-                Merge into Main
-              </Button>
-            </Buttons>
-            {plan !== null && (
-              <p className="collab-changes__text" role="status">
-                {plan === 'reading' ? 'Looking at what would go in…' : planText(plan)}
-              </p>
-            )}
-          </div>
-        )}
+          {canWrite && (
+            <List label="New branch">
+              <Row
+                className="collab-changes__new"
+                name="New branch"
+                onClick={startNaming}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && naming === null) startNaming();
+                }}
+                onRename={(name) => {
+                  const from = naming;
+                  setNaming(null);
+                  if (name !== null) void branch(name, from?.before ?? null);
+                }}
+                renameOnBlur="cancel"
+                renameValue={suggestion}
+                renaming={naming !== null}
+                tabIndex={0}
+              />
+            </List>
+          )}
+          {naming?.before != null && (
+            <p className="collab-changes__text">From before “{naming.label}”.</p>
+          )}
 
-        {said !== null && (
-          <div className="collab-changes__said" role="status">
-            <p className="collab-changes__text">{said}</p>
-            {undo !== null && (
+          {parent !== null && canWrite && (
+            <div className="collab-changes__merge">
               <Buttons>
-                <Button disabled={busy} onClick={() => void undoMerge()}>
-                  Undo merge
+                <Button disabled={busy} onClick={() => void discard()}>
+                  Discard branch
+                </Button>
+                <Button
+                  disabled={busy}
+                  onBlur={() => setPlan(null)}
+                  onClick={() => void merge()}
+                  onFocus={consider}
+                  onPointerEnter={consider}
+                  onPointerLeave={() => setPlan(null)}
+                  variant="primary"
+                >
+                  Merge into Main
                 </Button>
               </Buttons>
-            )}
-          </div>
-        )}
+              {plan !== null && (
+                <p className="collab-changes__text" role="status">
+                  {plan === 'reading' ? 'Looking at what would go in…' : planText(plan)}
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
 
-        {canWrite && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void branch();
-            }}
-          >
-            <Group
-              title={
-                from === null ? 'New branch from here' : `New branch from before “${from.label}”`
-              }
-            />
-            <Fields>
-              <TextField
-                label="Branch name"
-                onChange={setBranchName}
-                placeholder="Name, for example Taller lid"
-                value={branchName}
-              />
-            </Fields>
+      {said !== null && (
+        <div className="collab-changes__said" role="status">
+          <p className="collab-changes__text">{said}</p>
+          {undo !== null && (
             <Buttons>
-              {from !== null && <Button onClick={() => setFrom(null)}>From here instead</Button>}
-              <Button disabled={busy || branchName.trim() === ''} type="submit">
-                Start branch
+              <Button disabled={busy} onClick={() => void undoMerge()}>
+                Undo merge
               </Button>
             </Buttons>
-          </form>
-        )}
+          )}
+        </div>
+      )}
 
-        <Group title="Recent changes" />
-        {changes === null ? (
+      <Group
+        onToggle={() => setActivityOpen((open) => !open)}
+        open={activityOpen}
+        title="Activity"
+      />
+      {activityOpen &&
+        (changes === null ? (
           <p className="collab-changes__text">Reading the history…</p>
         ) : shown.length === 0 ? (
           <p className="collab-changes__text">Nothing has changed since it was shared.</p>
@@ -315,7 +330,10 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
                     {
                       id: 'branch',
                       label: 'Branch from before',
-                      run: () => setFrom({ before: change.before, label: change.description }),
+                      run: () => {
+                        setLinesOpen(true);
+                        setNaming({ before: change.before, label: change.description });
+                      },
                     },
                   ],
                 },
@@ -353,10 +371,9 @@ export function ProjectChanges({ project, onClose }: ProjectChangesProps) {
               );
             })}
           </List>
-        )}
-      </ScrollArea>
+        ))}
       {menu.element}
-    </Panel>
+    </section>
   );
 }
 

@@ -56,7 +56,7 @@ export async function misfits(page: Page): Promise<Misfit[]> {
       '.bz-panel',
       '[role="dialog"]',
       '.inspection-panel',
-      '.collab-presence',
+      '.collab-avatars__list ul',
       '.bz-floating-bar',
       '.floating-bar',
       '.tool-bar',
@@ -101,7 +101,7 @@ export async function misfits(page: Page): Promise<Misfit[]> {
       }
       // Touching: closer than 2 px to the surface's edge, inside a surface that has room around
       // its contents (rails and pills hold their buttons edge to edge on purpose).
-      if (surface.matches('.rail__icons, .rail__flyout, .collab-presence, .titlebar')) continue;
+      if (surface.matches('.rail__icons, .rail__flyout, .titlebar')) continue;
       // Only what draws a surface of its own can be seen touching; a bare hit area cannot.
       const look = getComputedStyle(control);
       const drawn =

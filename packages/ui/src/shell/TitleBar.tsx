@@ -24,6 +24,8 @@ export interface TitleBarProps {
    */
   onHome?: () => void;
   onExport?: () => void;
+  /** Right after the project name: which line of a shared project this is. */
+  afterName?: ReactNode;
   /** Extra controls before notifications and Export (e.g. Report a problem). */
   trailing?: ReactNode;
   tasks?: readonly RunningTask[];
@@ -44,6 +46,7 @@ export function TitleBar({
   onRename,
   onHome,
   onExport,
+  afterName,
   trailing,
   tasks = [],
   toasts = true,
@@ -89,6 +92,7 @@ export function TitleBar({
       )}
 
       <ProjectName name={projectName} onRename={onRename} />
+      {afterName}
 
       {/* Empty part of the bar, used to drag the window. */}
       <span className="titlebar__free" data-tauri-drag-region="" />

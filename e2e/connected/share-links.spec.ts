@@ -132,7 +132,7 @@ test('one button shares, and the link brings Lena into the project', async ({ pa
   await invite.getByLabel('Your name').fill('Lena');
   await invite.getByTestId('open-shared-link').click();
   await expect(lena.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
-  await expect(lena.getByTestId('project-people')).toContainText('Live', { timeout: 30_000 });
+  await expect(lena.getByTestId('project-line')).toHaveText('Main', { timeout: 30_000 });
   await expect(page.getByTestId('project-people')).toContainText('Lena', { timeout: 30_000 });
   await lena.context().close();
 });

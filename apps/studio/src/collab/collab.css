@@ -259,69 +259,165 @@
   width: 100%;
 }
 
-/* People in the open shared project (ProjectPeople.tsx); floats over the canvas, so glass. */
-.collab-presence__anchor {
-  position: relative;
-  display: grid;
-  justify-items: center;
-}
-
-/* The changes panel hangs under the pill, over whatever stacks below it: it is a popover. */
-.collab-presence__anchor > .collab-changes {
-  position: absolute;
-  top: calc(100% + var(--grid-gap));
-  left: 50%;
-  translate: -50% 0;
-}
-
-.collab-presence {
-  display: flex;
-  width: max-content;
-  align-items: center;
-  gap: 10px;
-  max-width: min(640px, 70vw);
-  padding: 5px 12px 5px 10px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--text);
-  font: var(--text-size-sm) / 1.3 var(--font);
-  cursor: pointer;
-}
-
-.collab-presence:focus-visible {
-  outline: var(--focus-ring);
-}
-
-.collab-presence__state {
+/* A shared project in the title bar (LiveBar.tsx). The line after the name: quiet like the name,
+   lit on hover, with "offline" or "view only" after it only when that is so. */
+.collab-line {
+  -webkit-app-region: no-drag;
   display: inline-flex;
+  flex: none;
+  gap: var(--pad-xs);
   align-items: center;
-  gap: 6px;
+  padding: var(--pad-xs) var(--pad-sm);
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--surface-control);
   color: var(--text-dim);
+  font: var(--text-size-sm) / 1.2 var(--font);
   white-space: nowrap;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
 }
 
-/* Status dot: quiet while edits flow, the busy colour while they wait. */
-.collab-presence__state::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  content: "";
+.collab-line:hover {
+  background: var(--control-hover);
+  color: var(--text);
 }
 
-.collab-presence[data-offline] .collab-presence__state::before {
-  background: var(--busy);
+.collab-line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
-.collab-presence__person {
-  display: inline-flex;
+.collab-line__note {
+  color: var(--text-faint);
+}
+
+.collab-line__note::before {
+  margin-right: var(--pad-xs);
+  content: "·";
+}
+
+.collab-line[data-offline] .collab-line__note:first-of-type {
+  color: var(--busy);
+}
+
+/* Who is here, before Comments: badges laid over each other that move apart when pointed at. */
+.collab-avatars {
+  -webkit-app-region: no-drag;
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.collab-avatars__row {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  padding: var(--pad-xs);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: default;
+}
+
+.collab-avatars__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.collab-avatars__row > .collab-person {
+  margin-left: calc(var(--grid-row-gap) * -3);
+  outline: 2px solid var(--surface-bar);
+  transition: margin var(--medium) var(--ease);
+}
+
+.collab-avatars__row > .collab-person:first-child {
+  margin-left: 0;
+}
+
+.collab-avatars:hover .collab-avatars__row > .collab-person:not(:first-child),
+.collab-avatars:focus-within .collab-avatars__row > .collab-person:not(:first-child) {
+  margin-left: var(--grid-row-gap);
+}
+
+/* Everyone, unfolding from under the badges' right corner. The padding is the bridge the pointer
+   crosses from the badges to the list, so it stays open on the way. */
+.collab-avatars__list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1000;
+  padding-top: var(--pad-xs);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  scale: 0.96;
+  transform-origin: top right;
+  transition:
+    opacity var(--medium) var(--ease),
+    scale var(--medium) var(--ease),
+    visibility 0s linear var(--medium);
+}
+
+.collab-avatars:hover .collab-avatars__list,
+.collab-avatars:focus-within .collab-avatars__list {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  scale: 1;
+  transition:
+    opacity var(--medium) var(--ease),
+    scale var(--medium) var(--ease);
+}
+
+.collab-avatars__list ul {
+  display: grid;
+  gap: var(--grid-row-gap);
+  min-width: calc(var(--grid-row) * 7);
+  max-height: calc(var(--grid-row) * 9);
+  margin: 0;
+  padding: calc(var(--grid-row-gap) * 3);
+  overflow-y: auto;
+  border-radius: var(--grid-panel-radius);
+  box-shadow: var(--shadow-popover);
+  list-style: none;
+}
+
+/* One after another, a step apart, so the list reads as unfolding and not as appearing. */
+.collab-avatars__list li {
+  display: flex;
+  gap: var(--pad-sm);
+  align-items: center;
+  padding: var(--grid-row-gap) var(--pad-sm);
+  opacity: 0;
+  translate: 0 -2px;
+  transition:
+    opacity var(--medium) var(--ease),
+    translate var(--medium) var(--ease);
+  transition-delay: calc(var(--i, 0) * 18ms);
+}
+
+.collab-avatars:hover .collab-avatars__list li,
+.collab-avatars:focus-within .collab-avatars__list li {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.collab-avatars__list li > span {
+  display: grid;
   min-width: 0;
+  color: var(--text);
+  font-size: var(--text-size-sm);
   white-space: nowrap;
+}
+
+.collab-avatars__list small {
+  color: var(--text-dim);
+  font-size: var(--text-size-badge);
+}
+
+.collab-avatars__more {
+  color: var(--text-dim);
 }
 
 /* A person's badge (Person.tsx): their initials in a circle, the same everywhere. */
@@ -376,15 +472,13 @@
     0 0 0 1.5px var(--text);
 }
 
-.collab-presence__person small {
-  color: var(--text-dim);
-}
-
-/* Lines and changes of the open shared project (ProjectChanges.tsx). Layout only: the panel,
-   rows, fields and buttons are the design system's. */
+/* Lines and changes of the open shared project, under the steps in History (LiveHistory.tsx).
+   Layout only: the groups, rows, fields and buttons are the design system's. */
 .collab-changes {
-  width: min(calc(var(--grid-row) * 15), 90vw);
-  max-height: min(calc(var(--grid-row) * 22), 70vh);
+  display: grid;
+  margin-top: var(--grid-gap);
+  padding-top: var(--grid-gap);
+  border-top: 1px solid var(--line);
 }
 
 /* A sentence in the panel: on the text column, quieter than the controls. */
@@ -401,6 +495,15 @@
   display: grid;
   gap: var(--grid-gap);
   margin: var(--grid-gap) 0;
+}
+
+/* Two buttons side by side while they fit, one under the other in a narrow panel. */
+.collab-changes__merge .bz-buttons {
+  flex-wrap: wrap;
+}
+
+.collab-changes__merge .bz-buttons > * {
+  flex: 1 1 auto;
 }
 
 .collab-changes__merge .collab-changes__text,

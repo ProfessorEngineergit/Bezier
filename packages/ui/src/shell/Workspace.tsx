@@ -42,6 +42,8 @@ export interface WorkspaceProps {
   onExport?: () => void;
   /** Extra title bar controls, before Export. */
   titleTrailing?: ReactNode;
+  /** Right after the project name in the title bar. */
+  titleAfterName?: ReactNode;
   /** Rename in place; absent leaves the title as plain text. */
   onRename?: (name: string) => void;
   /** Project settings: the gear next to the name. */
@@ -79,6 +81,7 @@ export function Workspace({
   onHome,
   onExport,
   titleTrailing,
+  titleAfterName,
   onRename,
   onSettings,
   tasks = [],
@@ -106,6 +109,7 @@ export function Workspace({
         {...(onHome === undefined ? {} : { onHome })}
         {...(onExport === undefined ? {} : { onExport })}
         {...(titleTrailing === undefined ? {} : { trailing: titleTrailing })}
+        {...(titleAfterName === undefined ? {} : { afterName: titleAfterName })}
         {...(onRename === undefined ? {} : { onRename })}
         {...(onSettings === undefined ? {} : { onSettings })}
         {...(workspaces === undefined ? {} : { workspaces })}

@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
-import { addBox, choose, expectSaid, onBeta, openApp, openItems } from '../app.js';
+import { addBox, choose, expectSaid, onBeta, openApp, openItems, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 import { measurePanels } from '../system/measure.js';
 
@@ -184,13 +184,19 @@ test('two people work in one project at the same time, and branch from a change'
   const bob = await device(browser);
   await joinWith(bob, invite, 'Bob', 'Bob’s MacBook');
   await openProject(bob, project);
-  await expect(bob.getByTestId('project-people')).toContainText('Live');
+  // After the name, the line it is on.
+  await expect(bob.getByTestId('project-line')).toHaveText('Main');
 
   // Alice opens it too and sees Bob present.
   await openProject(page, project);
   await expect(page.getByTestId('project-people')).toContainText('Bob', { timeout: 30_000 });
   await expect(page.getByTestId('project-people')).toContainText('Bob’s MacBook');
   await page.screenshot({ path: test.info().outputPath('live-people.png') });
+  // Pointing at the badges unfolds everyone under them.
+  await page.getByTestId('project-people').hover();
+  await expect(page.locator('.collab-avatars__list')).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: test.info().outputPath('live-people-open.png') });
+  await page.mouse.move(10, 400);
 
   // Bob renames it; Alice's open project updates without reopening.
   await rename(bob, 'Bracket');
@@ -199,8 +205,8 @@ test('two people work in one project at the same time, and branch from a change'
   await rename(page, 'Bracket v2');
   await expect(bob.locator('.titlebar__name')).toHaveText('Bracket v2', { timeout: 15_000 });
 
-  // Alice branches from before Bob's rename to try her own.
-  await page.getByTestId('project-people').click();
+  // Alice branches from before Bob's rename to try her own. The line opens History on the lines.
+  await page.getByTestId('project-line').click();
   const changes = page.getByTestId('project-changes');
   // The history is a list; a change's own actions are in its menu.
   const bobs = changes
@@ -211,16 +217,19 @@ test('two people work in one project at the same time, and branch from a change'
   await expect(bobs).toBeVisible();
   await bobs.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Branch from before' }).click();
-  await changes.getByLabel('Branch name').fill('idea');
-  await changes.getByRole('button', { name: 'Start branch' }).click();
+  // A name is ready and selected; typed over and Enter starts it.
+  const name = changes.getByRole('textbox', { name: 'Name' });
+  await expect(name).toBeFocused();
+  await name.fill('idea');
+  await name.press('Enter');
   await expect(page.locator('.titlebar__name')).toHaveText(`${project} (idea)`, {
     timeout: 20_000,
   });
-  // The pill says which line this is, without opening anything.
-  await expect(page.getByTestId('project-people')).toContainText('Live on idea', {
-    timeout: 15_000,
-  });
-  // A change on the branch: name the extrusion.
+  // The title bar says which line this is, without opening anything.
+  await expect(page.getByTestId('project-line')).toHaveText('idea', { timeout: 15_000 });
+  // A change on the branch: name the extrusion, in Items with History shut.
+  await railButton(page, 'History').click();
+  await expect(page.getByTestId('project-changes')).toHaveCount(0);
   await openItems(page);
   await page.locator('.history-step', { hasText: 'Extrude' }).dblclick();
   await page.locator('.history-step .bz-row__rename').fill('Base Plate');
@@ -228,14 +237,13 @@ test('two people work in one project at the same time, and branch from a change'
   await expect(page.locator('.history-step', { hasText: 'Base Plate' })).toBeVisible();
 
   // The map of lines: Alice is on the branch, Bob on Main, live.
-  const pill = page.getByTestId('project-people');
-  // Closed and opened again with the pill, so the panel reads the lines afresh.
+  // History shut and opened again, so it reads the lines afresh.
   const reread = async () => {
-    await pill.click();
+    await railButton(page, 'History').click();
     await expect(page.getByTestId('project-changes')).toHaveCount(0);
-    await pill.click();
+    await railButton(page, 'History').click();
   };
-  await pill.click();
+  await page.getByTestId('project-line').click();
   const lines = page.getByRole('listbox', { name: 'Lines of this project' });
   await expect(lines.getByRole('option')).toHaveCount(2, { timeout: 15_000 });
   await expect(lines.getByRole('option', { name: /idea/ })).toHaveAttribute(
@@ -271,20 +279,20 @@ test('two people work in one project at the same time, and branch from a change'
   await page.getByTestId('project-changes').screenshot({
     path: test.info().outputPath('lines-after-merge.png'),
   });
-  // On the grid, as every panel.
-  const reports = await measurePanels(page, '.collab-changes');
+  // On the grid of the History panel it is part of.
+  const reports = await measurePanels(page, '.history-panel');
   expect(reports.flatMap((r) => r.problems)).toEqual([]);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.getByTestId('project-changes').screenshot({
     path: test.info().outputPath('lines-after-merge-dark.png'),
   });
   await page.emulateMedia({ colorScheme: 'light' });
-  // Main is the way back: one click on its line.
+  // Main is the way back: one click on its line. It has the name Alice gave it before branching.
   await lines.getByRole('option', { name: /Main/ }).click();
-  await expect(page.locator('.titlebar__name')).toHaveText(project, { timeout: 20_000 });
-  await expect(page.getByTestId('project-people')).not.toContainText('on idea');
+  await expect(page.locator('.titlebar__name')).toHaveText('Bracket v2', { timeout: 20_000 });
+  await expect(page.getByTestId('project-line')).toHaveText('Main');
   // Bob's project updates live, and its history shows who did what.
-  await bob.getByTestId('project-people').click();
+  await bob.getByTestId('project-line').click();
   const latest = bob
     .getByTestId('project-changes')
     .getByRole('listbox', { name: 'Recent changes' })
@@ -315,7 +323,7 @@ test('a reader follows a shared project and cannot change it', async ({ page, br
   await joinWith(carol, invite, 'Carol', 'Office');
   await openProject(carol, project);
   await expectSaid(carol, 'View only');
-  await expect(carol.getByTestId('project-people')).toContainText('view only');
+  await expect(carol.getByTestId('project-line')).toContainText('view only');
 
   // An edit is refused, with a reason.
   await rename(carol, 'Mine now');
