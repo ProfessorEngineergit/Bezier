@@ -46,7 +46,7 @@
   --gizmo-surface-raised: #414145;
   --gizmo-text: #f2f2f4;
   --gizmo-text-dim: #a6a6ac;
-  --shadow-popover: 0 8px 28px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 6%);
+  --shadow-popover: none;
   --shadow-drawer: 0 0 24px rgb(0 0 0 / 40%);
   --font: "Archivo Brand", "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Archivo Brand", "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
@@ -103,7 +103,6 @@
     --gizmo-surface-raised: #e4e4e8;
     --gizmo-text: #1a1a1a;
     --gizmo-text-dim: #6a6a6a;
-    --shadow-popover: 0 8px 28px rgb(0 0 0 / 20%), 0 0 0 1px rgb(0 0 0 / 8%);
     --shadow-drawer: 0 0 24px rgb(0 0 0 / 15%);
   }
 }
@@ -153,7 +152,6 @@
   --gizmo-surface-raised: #e4e4e8;
   --gizmo-text: #1a1a1a;
   --gizmo-text-dim: #6a6a6a;
-  --shadow-popover: 0 8px 28px rgb(0 0 0 / 20%), 0 0 0 1px rgb(0 0 0 / 8%);
   --shadow-drawer: 0 0 24px rgb(0 0 0 / 15%);
 }
 

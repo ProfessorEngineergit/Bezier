@@ -1346,10 +1346,9 @@ span.sketch-dimension__value {
 :root[data-glass="tinted"] .bz-tooltip {
   background: var(--glass-bg-opaque);
 }
-/* No graphics acceleration (glass-fallback.ts): soft shadows go, hairlines stay. `html`
-   outranks the light theme's values, which sit on `:root:not(...)`. */
+/* No graphics acceleration (glass-fallback.ts): soft shadows go. `html` outranks the light
+   theme's values, which sit on `:root:not(...)`. */
 html:root[data-paint="light"] {
-  --shadow-popover: 0 0 0 1px var(--line);
   --shadow-drawer: none;
 }
 :root[data-contrast="high"] {

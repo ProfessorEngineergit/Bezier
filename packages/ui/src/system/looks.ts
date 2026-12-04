@@ -130,7 +130,8 @@ const NATIVE_DARK: Required<Omit<LookTokens, 'grid-panel-radius'>> = {
   'gizmo-surface-raised': '#414145',
   'gizmo-text': '#f2f2f4',
   'gizmo-text-dim': '#a6a6ac',
-  'shadow-popover': '0 8px 28px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 6%)',
+  // Menus, dialogs and popovers are the same glass as a rail flyout: its border, no shadow.
+  'shadow-popover': 'none',
   'shadow-drawer': '0 0 24px rgb(0 0 0 / 40%)',
   font: '"Archivo Brand", "Archivo", ui-sans-serif, -apple-system, "Segoe UI", sans-serif',
   // The house look sets figures in the brand face too (sketch sizes, readouts), with tabular
@@ -187,7 +188,6 @@ const NATIVE_LIGHT: LookTokens = {
   'gizmo-surface-raised': '#e4e4e8',
   'gizmo-text': '#1a1a1a',
   'gizmo-text-dim': '#6a6a6a',
-  'shadow-popover': '0 8px 28px rgb(0 0 0 / 20%), 0 0 0 1px rgb(0 0 0 / 8%)',
   'shadow-drawer': '0 0 24px rgb(0 0 0 / 15%)',
 };
 
