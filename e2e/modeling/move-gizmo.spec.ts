@@ -16,6 +16,30 @@ async function enterMove(page: import('@playwright/test').Page) {
   await expect(page.getByRole('toolbar', { name: 'Move and rotate' })).toBeVisible();
 }
 
+test('the bar keeps blue for the model: Done is the white main action, a pressed Copy a band', async ({
+  page,
+}) => {
+  await enterMove(page);
+  const bar = page.getByRole('toolbar', { name: 'Move and rotate' });
+  const fill = (name: string) =>
+    bar
+      .getByRole('button', { name, exact: true })
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+  const token = (name: string) =>
+    page.evaluate((property) => {
+      const probe = document.createElement('i');
+      probe.style.background = `var(${property})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return value;
+    }, name);
+  expect(await fill('Done')).toBe(await token('--accent'));
+  await bar.getByRole('button', { name: 'Copy', exact: true }).click();
+  expect(await fill('Copy')).toBe(await token('--band-selected'));
+  expect(await fill('Copy')).not.toBe(await token('--select'));
+});
+
 test('exact move, copy, rotation and undo use the real journal', async ({ page }) => {
   await enterMove(page);
   await expect(page.locator('.selection')).toHaveCount(0);

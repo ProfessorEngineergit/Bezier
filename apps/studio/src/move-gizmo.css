@@ -212,10 +212,23 @@
   background: rgb(127 127 127 / 10%);
   color: var(--text);
 }
-.move-gizmo__copy-toggle[aria-pressed="true"],
+/* Blue belongs to the model only: a pressed toggle takes the selected band, Done the one white
+   main action, as the system's buttons do. */
+.move-gizmo__copy-toggle[aria-pressed="true"] {
+  background: var(--band-selected);
+  color: var(--band-selected-text);
+}
 .move-gizmo__done {
-  background: var(--select);
-  color: white;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.move-gizmo__done:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.move-gizmo__done:disabled {
+  background: transparent;
+  color: var(--text-faint);
+  cursor: default;
 }
 .move-gizmo__copy-toggle svg {
   fill: none;
@@ -225,7 +238,7 @@
 }
 .move-gizmo button:focus-visible,
 .move-gizmo__turn:focus-visible {
-  outline: 2px solid var(--select);
+  outline: 1.5px solid var(--focus-ring);
   outline-offset: 4px;
 }
 @media (prefers-reduced-transparency: reduce) {
