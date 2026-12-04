@@ -37,6 +37,7 @@ import type {
   CylindricalFace,
   GeometryKernel,
   MassProperties,
+  ShapeFacts,
   ShapeId,
   TessellationOptions,
 } from '@bezier/kernel';
@@ -54,6 +55,7 @@ import {
   bodyMeshes,
   contactsIn,
   displayOf,
+  drawingViews,
   faceOutlineIn,
   importColoursOf,
   sectionOutlineIn,
@@ -693,29 +695,41 @@ export class Session {
   /** The drawing's faces per solid, as last drawn; what a part preview replaces. */
   #shown: readonly (readonly StableRef[])[] = [];
 
+  /** Runs `read` on the shape `ref` names in the current model; null when it no longer exists. */
+  #onShape<T>(ref: StableRef, read: (shape: ShapeId) => Promise<T | null>): Promise<T | null> {
+    return this.#enqueue(async () => {
+      const kernel = this.#deps.kernel;
+      const shape = await (await this.#build()).naming.resolve(kernel, ref);
+      if (shape === null) return null;
+      try {
+        return await read(shape);
+      } finally {
+        // Faces belong to the naming layer; an edge or corner is looked up for this call only.
+        if (ref.kind !== 'face') await kernel.dispose(shape);
+      }
+    });
+  }
+
   /** The cylinder this face lies on, or null when it is not cylindrical or no longer exists. */
   cylinderOn(face: StableRef): Promise<CylindricalFace | null> {
-    return this.#enqueue(async () => {
-      const result = await this.#build();
-      const handle = await result.naming.resolve(this.#deps.kernel, face);
-      if (handle === null) return null;
-      const cylinder = await this.#deps.kernel.faceCylinder(handle);
+    return this.#onShape(face, async (shape) => {
+      const cylinder = await this.#deps.kernel.faceCylinder(shape);
       return cylinder.ok ? cylinder.value : null;
     });
   }
 
-  /**
-   * The plane a sketch on this face would use, or null when the face is not flat or no longer
-   * exists. Asked of the kernel, not the mesh: a finely tessellated cylinder can look flat in
-   * triangles.
-   */
+  /** Kind, size and radius of a picked face or edge, for Measure. */
+  factsOf(ref: StableRef): Promise<ShapeFacts | null> {
+    return this.#onShape(ref, async (shape) => {
+      const facts = await this.#deps.kernel.measureShape(shape);
+      return facts.ok ? facts.value : null;
+    });
+  }
+
+  /** A sketch plane on this face, null unless flat. From the kernel: a fine cylinder looks flat. */
   sketchBasisOn(face: StableRef): Promise<PlaneBasis | null> {
-    return this.#enqueue(async () => {
-      const deps = this.#deps;
-      const result = await this.#build();
-      const handle = await result.naming.resolve(deps.kernel, face);
-      if (handle === null) return null;
-      const plane = await deps.kernel.facePlane(handle);
+    return this.#onShape(face, async (shape) => {
+      const plane = await this.#deps.kernel.facePlane(shape);
       return plane.ok ? faceSketchBasis(plane.value.origin, plane.value.normal) : null;
     });
   }
@@ -898,7 +912,6 @@ export class Session {
     return solid === null ? loose : joinStl([solid, loose]);
   }
 
-  /** Volume, surface and centre of the picked bodies together (audit F-001). */
   /** The bill of materials of the visible bodies, as CSV (`bill-of-materials.ts`, F-054). */
   async billOfMaterials(): Promise<string | null> {
     const bodies = (await this.rebuild()).bodies;
@@ -936,7 +949,7 @@ export class Session {
   /** Runs `write` on the solid of the picked bodies, or of everything. */
   async #exportSolid<T>(
     faces: readonly StableRef[] | null,
-    write: (shape: import('@bezier/kernel').ShapeId, rebuilt: RebuildResult) => Promise<T | null>,
+    write: (shape: ShapeId, rebuilt: RebuildResult) => Promise<T | null>,
   ): Promise<T | null> {
     return this.#enqueue(async () => {
       const rebuilt = await this.#build();
@@ -963,22 +976,9 @@ export class Session {
     faces: readonly StableRef[] | null = null,
   ): Promise<import('@bezier/kernel').DrawingProjection[]> {
     if (faces?.length === 0) return [];
-    return (
-      (await this.#exportSolid(faces, async (body) => {
-        const views: import('@bezier/kernel').DrawingProjection[] = [];
-        for (const direction of ['front', 'top', 'right', 'isometric'] as const) {
-          const result = await this.#deps.kernel.projectDrawing(body, direction);
-          if (!result.ok) throw new Error(result.error.message);
-          views.push(result.value);
-        }
-        if (sectionFraction !== undefined) {
-          const section = await this.#deps.kernel.sectionDrawing(body, sectionFraction);
-          if (!section.ok) throw new Error(section.error.message);
-          views.push(section.value);
-        }
-        return views;
-      })) ?? []
-    );
+    const kernel = this.#deps.kernel;
+    const views = await this.#exportSolid(faces, (b) => drawingViews(kernel, b, sectionFraction));
+    return views ?? [];
   }
 
   /**

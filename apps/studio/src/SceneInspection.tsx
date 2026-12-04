@@ -1,7 +1,7 @@
 import type { StableRef } from '@bezier/core';
 import type { ViewSettings } from '@bezier/ui';
 import { type MutableRefObject, type RefObject, useMemo, useRef } from 'react';
-import { BodyMeasure } from './BodyMeasure.js';
+import { BodyMeasure, PickedMeasure } from './BodyMeasure.js';
 import { ConvertPanel } from './convert/ConvertPanel.js';
 import { ExplodePanel } from './ExplodePanel.js';
 import { MeasureMode } from './MeasureMode.js';
@@ -30,6 +30,7 @@ export function SceneInspection({
   setPoints,
   onClose,
   selected,
+  measured,
   sessionRef,
 }: {
   settings: ViewSettings;
@@ -56,6 +57,8 @@ export function SceneInspection({
   onClose: () => void;
   /** The current pick; bodies in it are measured whole. */
   selected: readonly StableRef[];
+  /** The face or edge clicked last in Measure. */
+  measured: StableRef | null;
   sessionRef: MutableRefObject<Session | null>;
 }) {
   const bodies = view?.bodies;
@@ -109,12 +112,20 @@ export function SceneInspection({
         points={points}
         settings={settings}
         body={
-          <BodyMeasure
-            count={picked.length}
-            faces={faces}
-            sessionRef={sessionRef}
-            settings={settings}
-          />
+          <>
+            <BodyMeasure
+              count={picked.length}
+              faces={faces}
+              sessionRef={sessionRef}
+              settings={settings}
+            />
+            {/* Shown while its click's point stands; a new measurement clears both. */}
+            <PickedMeasure
+              target={points.length > 0 ? measured : null}
+              sessionRef={sessionRef}
+              settings={settings}
+            />
+          </>
         }
       />
     </>

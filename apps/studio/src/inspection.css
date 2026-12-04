@@ -172,20 +172,25 @@
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
-.measure-deltas {
+/* The deltas, and a clicked face's or edge's size: a label and its value on one line. */
+.measure-deltas,
+.measure-facts {
   display: grid;
   gap: 8px;
   margin: 6px 0 16px;
 }
-.measure-deltas > div {
+.measure-deltas > div,
+.measure-facts > div {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.measure-deltas dt {
+.measure-deltas dt,
+.measure-facts dt {
   color: var(--text-dim);
 }
-.measure-deltas dd {
+.measure-deltas dd,
+.measure-facts dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }

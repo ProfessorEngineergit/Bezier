@@ -17,6 +17,7 @@ import {
 } from '@bezier/core';
 import {
   DEFAULT_TESSELLATION,
+  type DrawingProjection,
   type FaceHash,
   type GeometryKernel,
   type KernelResult,
@@ -398,4 +399,24 @@ export async function importColoursOf(
     for (const i of at) if (out[i] === NO_COLOUR) out[i] = usual;
   }
   return out;
+}
+
+/** The four views of a drawing, and the section when asked for, of one solid. */
+export async function drawingViews(
+  kernel: GeometryKernel,
+  body: ShapeId,
+  sectionFraction: number | undefined,
+): Promise<DrawingProjection[]> {
+  const views: DrawingProjection[] = [];
+  for (const direction of ['front', 'top', 'right', 'isometric'] as const) {
+    const result = await kernel.projectDrawing(body, direction);
+    if (!result.ok) throw new Error(result.error.message);
+    views.push(result.value);
+  }
+  if (sectionFraction !== undefined) {
+    const section = await kernel.sectionDrawing(body, sectionFraction);
+    if (!section.ok) throw new Error(section.error.message);
+    views.push(section.value);
+  }
+  return views;
 }

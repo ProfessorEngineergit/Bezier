@@ -94,6 +94,12 @@ const SKETCH_HIT_RADIUS_PX = 12;
  * The snap tolerance in plane millimetres at the pointer. Never below `SNAP_DISTANCE`: zoomed far
  * in, twelve pixels can be a fraction of a millimetre, making loops hard to close.
  */
+/** In Measure an edge near the cursor (a rim, a fillet's border) is picked, otherwise the face. */
+function measurePick(scene: Scene, x: number, y: number) {
+  const edge = scene.pick(x, y, 'edge');
+  return edge?.ref.kind === 'edge' ? edge : scene.pick(x, y, 'face');
+}
+
 function sketchHitRadius(scene: Scene, x: number, y: number, plane: SketchSurface): number {
   return Math.max(SNAP_DISTANCE, scene.sketchHitRadius(x, y, plane, SKETCH_HIT_RADIUS_PX));
 }
@@ -533,7 +539,7 @@ export function Viewport({
           const y = event.clientY - box.top;
 
           if (measuring) {
-            const hit = scene.pick(x, y, 'face');
+            const hit = measurePick(scene, x, y);
             scene.setHighlighted(hit === null ? [] : [hit.ref]);
             onPick(hit?.ref ?? null, false, scene.snapAt(x, y) ?? hit?.point ?? null);
             return;
@@ -669,7 +675,7 @@ export function Viewport({
             return;
           }
 
-          const hit = scene.pick(x, y, measuring ? 'face' : pickingRef.current);
+          const hit = measuring ? measurePick(scene, x, y) : scene.pick(x, y, pickingRef.current);
           // Straight into the scene; no state, no render.
           scene.setHighlighted(hit === null ? [] : [hit.ref]);
           // An axis is drawn as a ray from the origin. Hovering it shows the negative half too, so

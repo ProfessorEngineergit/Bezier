@@ -9,7 +9,7 @@
 import { formatRef, type StableRef } from '@bezier/core';
 import type { EdgeFrame } from '@bezier/renderer';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import type { SessionView } from './session.js';
 import type { ViewportHandle } from './Viewport.js';
 
@@ -39,6 +39,8 @@ export interface SelectionHandlers {
   selectAll: () => void;
   /** Nothing selected, no gizmo, no move mode. */
   deselectAll: () => void;
+  /** In Measure, the face or edge clicked last, whose own size is shown. */
+  measured: StableRef | null;
 }
 
 export function useSelection({
@@ -52,6 +54,7 @@ export function useSelection({
   setGizmoFrame,
   setMoveMode,
 }: SelectionDeps): SelectionHandlers {
+  const [measured, setMeasured] = useState<StableRef | null>(null);
   const deselectAll = useCallback(() => {
     setSelectedRefs([]);
     setGizmoAnchor(null);
@@ -79,6 +82,7 @@ export function useSelection({
     (ref: StableRef | null, additive: boolean, point: Vec3 | null) => {
       // In measure mode clicks store points and do not select geometry.
       if (measureMode) {
+        setMeasured(ref);
         if (point !== null) {
           // A third point turns two distances into an angle (audit F-028).
           setMeasurePoints((prev) => (prev.length < 3 ? [...prev, point] : prev));
@@ -162,5 +166,5 @@ export function useSelection({
     ],
   );
 
-  return { pick, selectBody, selectAll, deselectAll };
+  return { pick, selectBody, selectAll, deselectAll, measured };
 }

@@ -326,7 +326,7 @@ export function App() {
   });
   const addHole = useHole({ run, selectedRefs, lastPoint: lastPickPoint, say, onCreated: opened });
 
-  const { pick, selectBody, selectAll, deselectAll } = useSelection({
+  const { pick, selectBody, selectAll, deselectAll, measured } = useSelection({
     view,
     viewportRef,
     measureMode,
@@ -884,6 +884,7 @@ export function App() {
         setPoints={setMeasurePoints}
         onClose={() => setMeasureMode(false)}
         selected={selectedRefs}
+        measured={measured}
         sessionRef={sessionRef}
       />
 

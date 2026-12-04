@@ -1,6 +1,6 @@
-/** Volume, surface area and centre of mass of the picked bodies, shown in Measure. */
+/** What Measure reads off the picked bodies (volume, surface, centre) and off one clicked face or edge. */
 import type { StableRef } from '@bezier/core';
-import type { MassProperties } from '@bezier/kernel';
+import type { MassProperties, ShapeFacts } from '@bezier/kernel';
 import { formatArea, formatLength, formatVolume, type ViewSettings } from '@bezier/ui';
 import { type MutableRefObject, useEffect, useState } from 'react';
 import type { Session } from './session.js';
@@ -56,6 +56,71 @@ export function BodyMeasure({
           )}
         </dl>
       )}
+    </section>
+  );
+}
+
+const FACES: Record<string, string> = {
+  plane: 'Flat face',
+  cylinder: 'Cylindrical face',
+  cone: 'Conical face',
+  sphere: 'Spherical face',
+  torus: 'Rounded face',
+};
+
+/** A face or edge as people name it: a fillet on a curved edge is a rounded face, a full circle a circle. */
+export function factsTitle(facts: ShapeFacts): string {
+  if (facts.kind === 'face') return FACES[facts.surface] ?? 'Curved face';
+  if (facts.curve === 'line') return 'Straight edge';
+  if (facts.curve === 'circle') return facts.closed ? 'Circle' : 'Arc';
+  return 'Curved edge';
+}
+
+/** The face or edge clicked last: its size and, when round, its radius. */
+export function PickedMeasure({
+  target,
+  sessionRef,
+  settings,
+}: {
+  target: StableRef | null;
+  sessionRef: MutableRefObject<Session | null>;
+  settings: ViewSettings;
+}) {
+  const [facts, setFacts] = useState<ShapeFacts | null>(null);
+  useEffect(() => {
+    let live = true;
+    setFacts(null);
+    if (target === null || target.kind === 'vertex') return;
+    void sessionRef.current?.factsOf(target).then((found) => {
+      if (live) setFacts(found);
+    });
+    return () => {
+      live = false;
+    };
+  }, [target, sessionRef]);
+  if (facts === null) return null;
+  const length = (v: number) => formatLength(v, settings);
+  const rows: [string, string][] =
+    facts.kind === 'face'
+      ? [['Area', formatArea(facts.area, settings)]]
+      : [['Length', length(facts.length)]];
+  if (facts.radius !== null) {
+    rows.push(['Radius', length(facts.radius)]);
+    // A fillet's round has no diameter anyone asks for; a hole, a pin, a ball and a circle do.
+    if (facts.kind === 'edge' || facts.surface !== 'torus')
+      rows.push(['Diameter', length(facts.radius * 2)]);
+  }
+  return (
+    <section aria-label="Picked measurements" className="measure-body">
+      <p className="inspection-panel__eyebrow">{factsTitle(facts)}</p>
+      <dl className="measure-facts">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
