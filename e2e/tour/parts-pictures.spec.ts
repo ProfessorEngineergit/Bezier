@@ -1,6 +1,6 @@
 /**
  * The pictures of the parts library: each part as Bezier builds it, with its real thread, rendered
- * in bead-blasted aluminium under soft studio light, on nothing. The geometry is
+ * in natural aluminium under soft studio light, on nothing. The geometry is
  * the feature's own, at the size the card stands for.
  *
  *   TOUR=1 pnpm exec playwright test e2e/tour/parts-pictures.spec.ts --project=tour
@@ -79,7 +79,8 @@ for (const part of PARTS) {
         softbox(3, 10, 1.8, [9, 0, 2]);
         softbox(14, 5, 1.15, [0, -3, 9]);
         const pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromScene(studio, 0.02).texture;
+        // Blurred, so no softbox shows as a band of its own: the light of a room, not of a mirror.
+        scene.environment = pmrem.fromScene(studio, 0.04).texture;
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
@@ -88,11 +89,12 @@ for (const part of PARTS) {
         const centre = new THREE.Vector3();
         geometry.boundingBox.getCenter(centre);
         geometry.translate(-centre.x, -centre.y, -centre.z);
-        // Bead-blasted aluminium: pale and satin, soft highlights, no mirror.
+        // Natural aluminium, as it comes from the mill: aluminium's own reflectance (about 0.91
+        // linear, all but colourless), a soft sheen, no grain and no mirror.
         const metal = new THREE.MeshPhysicalMaterial({
-          color: 0xe6e8eb,
+          color: new THREE.Color().setRGB(0.913, 0.922, 0.924, THREE.LinearSRGBColorSpace),
           metalness: 1,
-          roughness: 0.42,
+          roughness: 0.5,
         });
         const body = new THREE.Mesh(geometry, metal);
         const tipped = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), lie[0]);
@@ -120,7 +122,7 @@ for (const part of PARTS) {
         lie: part.lie,
       },
     );
-    const path = `/tmp/part-${part.kind}.png`;
+    const path = `${process.env.TMPDIR ?? '/tmp'}/part-${part.kind}.png`;
     writeFileSync(path, Buffer.from(png, 'base64'));
     execFileSync('cwebp', [
       '-quiet',
