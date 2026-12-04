@@ -14,7 +14,14 @@ export {
   variableNameProblem,
 } from './expressions.js';
 export type { FastenerPlacement } from './features/fastener.js';
-export { fastenerExists, fastenerLengths } from './features/fastener-shape.js';
+export {
+  fastenerExists,
+  fastenerLengths,
+  fastenerSizes,
+  screwSection,
+  sunkSizes,
+  threadLength,
+} from './features/fastener-shape.js';
 export type {
   FeatureDefinition,
   ParamSpec,
@@ -32,7 +39,7 @@ export {
   readParams,
   validateParams,
 } from './features/index.js';
-export { METRIC_SIZES, pitchFor } from './features/iso-metric.js';
+export { METRIC_SIZES, metricSize, pitchFor } from './features/iso-metric.js';
 export { heldAtLimits } from './features/joint.js';
 export type {
   FeatureId,

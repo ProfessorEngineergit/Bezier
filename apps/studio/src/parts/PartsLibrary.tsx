@@ -6,9 +6,10 @@
 
 import { fastenerLengths } from '@bezier/core';
 import { CrossIcon } from '@bezier/ui';
-import { Dropdown, Segment, Switch } from '@bezier/ui/system';
+import { Segment, Switch } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import { NUTS_AND_WASHERS, SCREWS, type StandardPart, sizesOf, usualLength } from './catalog.js';
+import { FastenerGauge } from './FastenerGauge.js';
 import type { OwnPart } from './own-parts.js';
 import './parts-library.css';
 import type { ServerPart } from './server-parts.js';
@@ -233,6 +234,13 @@ export function PartsLibrary({
         <footer className="parts-sheet__foot">
           {picked.from === 'standard' && (
             <>
+              <FastenerGauge
+                length={length}
+                lengths={fastenerLengths(picked.part.kind, size)}
+                onLength={setLength}
+                part={picked.part}
+                size={size}
+              />
               <Segment
                 className="parts-sizes"
                 label="Size"
@@ -244,27 +252,6 @@ export function PartsLibrary({
                 options={sizesOf(picked.part).map((name) => ({ value: name, label: name }))}
                 value={size}
               />
-              {picked.part.long && (
-                <div className="parts-length">
-                  <span aria-hidden="true">Length</span>
-                  <Dropdown
-                    className="parts-length__value"
-                    face={
-                      <>
-                        {length}
-                        <small>mm</small>
-                      </>
-                    }
-                    label="Length"
-                    onChange={(option) => setLength(Number(option))}
-                    options={fastenerLengths(picked.part.kind, size).map((option) => ({
-                      value: String(option),
-                      label: `${String(option)} mm`,
-                    }))}
-                    value={String(length)}
-                  />
-                </div>
-              )}
             </>
           )}
           <div className="parts-sheet__action">

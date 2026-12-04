@@ -281,44 +281,113 @@
   min-width: 0;
 }
 
-.parts-length {
+.parts-gauge {
   display: flex;
-  gap: 8px;
+  flex: 1 0 100%;
+  gap: var(--pad-lg);
   align-items: center;
+  min-width: 0;
+}
+
+/* The fastener side on, as a drawing: silver outline, thread and hidden lines finer. */
+.parts-gauge__drawing {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-control);
+  outline: none;
+}
+
+.parts-gauge__drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 132px;
+  touch-action: none;
+}
+
+.parts-gauge__drawing[data-long] svg {
+  cursor: ew-resize;
+}
+
+.parts-gauge__drawing:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.parts-gauge__part {
+  fill: color-mix(in srgb, var(--text) 12%, transparent);
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.parts-gauge__edge,
+.parts-gauge__thread line {
+  stroke: var(--text-faint);
+  stroke-width: 0.75;
+}
+
+.parts-gauge__hidden {
+  stroke: var(--text-faint);
+  stroke-dasharray: 2 2;
+  stroke-width: 0.75;
+}
+
+.parts-gauge__axis {
+  stroke: var(--text-faint);
+  stroke-dasharray: 8 2 2 2;
+  stroke-width: 0.5;
+}
+
+.parts-gauge__rule line {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+}
+
+.parts-gauge__rule line[data-at] {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.parts-gauge__rule text {
+  fill: var(--text-dim);
+  font: 500 var(--text-size-badge) var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.parts-gauge__grip {
+  fill: var(--accent);
+  transition: fill var(--fast) var(--ease);
+}
+
+.parts-gauge__drawing:not([data-pulling]) svg:not(:hover) .parts-gauge__grip {
+  fill: var(--text-dim);
+}
+
+/* What will be added, beside the drawing. */
+.parts-gauge__readout {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  min-width: 7.5em;
+  text-align: right;
+}
+
+.parts-gauge__readout > span {
   color: var(--text-dim);
   font: 500 var(--text-size-sm) var(--font);
 }
 
-.parts-length__value {
-  position: relative;
-  border: 0;
-  outline: none;
-  cursor: default;
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  box-sizing: border-box;
-  height: 28px;
-  padding: 0 9px;
-  border-radius: var(--radius);
-  background: rgb(127 127 127 / 10%);
+.parts-gauge__readout strong {
   color: var(--text);
-  font: 600 var(--text-size) / 1.38 var(--font);
+  font: 600 var(--text-size-display) / 1.1 var(--font);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 
-.parts-length__value:hover {
-  background: rgb(127 127 127 / 16%);
-}
-
-.parts-length small {
-  padding-top: 1px;
+.parts-gauge__readout strong span {
   color: var(--text-dim);
-  font: 500 var(--text-size-badge) var(--font);
-}
-
-.parts-length__value:focus-visible {
-  box-shadow: 0 0 0 1.5px var(--select);
+  font-weight: 500;
 }
 
 .parts-sheet__action {
