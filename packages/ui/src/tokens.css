@@ -124,6 +124,16 @@
   --library-content-pad: 24px;
   --library-grid-gap: 12px;
 
+  /* People in a shared project, told apart by colour: a small, muted row, never blue (blue is the
+     selection on the model). Mixed with the text colour where they are drawn, so one row works in
+     both themes. */
+  --person-0: oklch(0.72 0.12 30);
+  --person-1: oklch(0.78 0.11 80);
+  --person-2: oklch(0.74 0.11 150);
+  --person-3: oklch(0.74 0.09 195);
+  --person-4: oklch(0.7 0.11 295);
+  --person-5: oklch(0.72 0.12 350);
+
   /* Short enough to feel like a response, not an animation. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --fast: 90ms;

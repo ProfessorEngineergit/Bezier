@@ -326,17 +326,37 @@
 
 /* A person's badge (Person.tsx): their initials in a circle, the same everywhere. */
 .collab-person {
+  --person: var(--text-dim);
   display: grid;
   flex: none;
   place-items: center;
   width: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
   height: calc(var(--grid-icon) + var(--grid-row-gap) * 2);
   border-radius: 50%;
-  background: var(--surface-control);
-  color: var(--text);
+  background: color-mix(in srgb, var(--person) 26%, var(--surface-control));
+  color: color-mix(in srgb, var(--person) 75%, var(--text));
   font-size: var(--text-size-badge);
   font-weight: 600;
   line-height: 1;
+}
+
+.collab-person[data-hue="0"] {
+  --person: var(--person-0);
+}
+.collab-person[data-hue="1"] {
+  --person: var(--person-1);
+}
+.collab-person[data-hue="2"] {
+  --person: var(--person-2);
+}
+.collab-person[data-hue="3"] {
+  --person: var(--person-3);
+}
+.collab-person[data-hue="4"] {
+  --person: var(--person-4);
+}
+.collab-person[data-hue="5"] {
+  --person: var(--person-5);
 }
 
 /* You: ringed in the text colour, so you find yourself at a glance. */
@@ -347,13 +367,12 @@
 /* Someone only looking stands a little back. */
 .collab-person[data-mode="viewing"] {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-  color: var(--text-dim);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--person) 55%, transparent);
 }
 
 .collab-person[data-self][data-mode="viewing"] {
   box-shadow:
-    inset 0 0 0 1px var(--line-strong),
+    inset 0 0 0 1px color-mix(in srgb, var(--person) 55%, transparent),
     0 0 0 1.5px var(--text);
 }
 
