@@ -12,12 +12,20 @@
  *   3. Widening a 40x60x15 box to 50x60x15 keeps area and centroid for only 1 of 6 faces, so
  *      geometry cannot be the key either.
  *
+ *   Rerun on occt-wasm 5.3.5 (2026-12-04): the same three numbers.
+ *
  *   Identity therefore comes from provenance (producing feature and output index) carried through
  *   EvolutionData, with the geometric signature as a tie-breaker only. See
  *   packages/core/src/stable-ref.ts.
  */
 
-import { OcctKernel } from 'occt-wasm';
+import { readFileSync } from 'node:fs';
+// The kernel is vendored and linked into packages/kernel only, so it is imported by path.
+import { OcctKernel } from '../../vendor/occt-wasm/dist/index.js';
+
+const OCCT_VERSION: string = JSON.parse(
+  readFileSync(new URL('../../vendor/occt-wasm/package.json', import.meta.url), 'utf8'),
+).version;
 
 /** Upper bound for OCCT's HashCode(); a prime gives a better distribution. */
 const HASH_UPPER_BOUND = 1_000_003;
@@ -76,7 +84,7 @@ function line(label: string, matched: number, total: number): void {
 }
 
 async function main(): Promise<void> {
-  console.log('OCCT face-hash stability spike (occt-wasm 3.8.3)\n');
+  console.log(`OCCT face-hash stability spike (occt-wasm ${OCCT_VERSION})\n`);
 
   const kernel = await OcctKernel.init();
 
