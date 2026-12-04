@@ -1,6 +1,6 @@
 /**
  * The introduction film on first start. It never blocks the app: no address shows nothing, a
- * failed fetch closes quietly, and a playing film cannot be skipped the first time.
+ * failed fetch closes quietly, and Skip works the first time too.
  */
 
 import { readFileSync } from 'node:fs';
@@ -40,9 +40,7 @@ test('a film that cannot be fetched closes by itself and is tried again next tim
   expect(await page.evaluate(() => localStorage.getItem('bezier.film.seen'))).toBeNull();
 });
 
-test('the first time the film cannot be skipped, and seen to the end it is marked seen', async ({
-  page,
-}) => {
+test('seen to the end the first time, the film is marked seen', async ({ page }) => {
   await filmAt(page, '/film-test.webm');
   const playable = await page.evaluate(
     () => document.createElement('video').canPlayType('video/webm; codecs="vp8"') !== '',
@@ -50,9 +48,24 @@ test('the first time the film cannot be skipped, and seen to the end it is marke
   test.skip(!playable, 'this browser does not play WebM');
   const film = page.getByRole('dialog', { name: 'Introduction film' });
   await expect(film).toBeVisible();
-  await expect(film.getByRole('button', { name: 'Skip' })).toBeDisabled();
   await expect(film).toHaveCount(0, { timeout: 15_000 });
   expect(await page.evaluate(() => localStorage.getItem('bezier.film.seen'))).not.toBeNull();
+});
+
+test('the first time Skip works too, and the film is not shown again', async ({ page }) => {
+  await filmAt(page, '/film-test.webm');
+  const playable = await page.evaluate(
+    () => document.createElement('video').canPlayType('video/webm; codecs="vp8"') !== '',
+  );
+  test.skip(!playable, 'this browser does not play WebM');
+  const film = page.getByRole('dialog', { name: 'Introduction film' });
+  await expect(film).toBeVisible();
+  await film.getByRole('button', { name: 'Skip' }).click();
+  await expect(film).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('bezier.film.seen'))).not.toBeNull();
+  await page.reload();
+  await expect(page.locator('.library[data-loaded]')).toBeVisible();
+  await expect(film).toHaveCount(0);
 });
 
 test('from the start page the picture plays the film again, and its bar jumps and shows the length', async ({

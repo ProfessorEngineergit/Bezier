@@ -1,6 +1,6 @@
 /**
- * Full-window intro film on first launch. Skip is shown but disabled the first time, enabled on
- * replay. No address, no network, or no playback within a few seconds closes it silently without
+ * Full-window intro film on first launch. Skip works from the start, the first time too: skipped or
+ * seen to the end, it is marked seen and the introduction begins. No address, no network, or no playback within a few seconds closes it silently without
  * marking it seen, so it is retried on the next launch.
  */
 
@@ -239,9 +239,8 @@ export function FirstRunFilm() {
         </span>
         <button
           className="film__skip"
-          disabled={playing.first}
           onClick={() => close(true)}
-          data-tip={playing.first ? 'Skipping opens once you have seen it' : 'Skip the film'}
+          data-tip="Skip the film"
           type="button"
         >
           Skip
