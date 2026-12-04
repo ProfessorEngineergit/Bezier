@@ -15,6 +15,8 @@ import { useCoveredRailLabels } from './use-covered-rail-labels.js';
 const LEAST = { width: 220, height: 120 };
 const GLIDE_MS = 160;
 const CORNERS = ['nw', 'ne', 'sw', 'se'] as const;
+/** Counts openings, so a panel knows which others were there first. */
+let opened = 0;
 
 export function InspectionPanel({
   title,
@@ -28,6 +30,8 @@ export function InspectionPanel({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const order = useRef(0);
+  if (order.current === 0) order.current = ++opened;
   // Escape closes it once nothing above it (a menu, a dialog, a tool) still takes Escape.
   useLayer('panel', true, () => {
     onClose();
@@ -44,12 +48,22 @@ export function InspectionPanel({
   } | null>(null);
 
   /** The stage size and current obstacles, in stage pixels. */
-  const surroundings = useCallback(() => {
+  const surroundings = useCallback((all = false) => {
     const panel = ref.current;
     const stage = panel?.parentElement;
     if (!panel || !stage) return null;
     const frame = stage.getBoundingClientRect();
-    const obstacles = obstaclesIn(stage, panel);
+    // Panels that were open first stay where they are and this one moves aside for them. Moved
+    // by hand, it keeps clear of every other panel.
+    const earlier = [...stage.querySelectorAll<HTMLElement>('.inspection-panel')]
+      .filter((other) => other !== panel && (all || Number(other.dataset.order) < order.current))
+      .map((other) => ({
+        left: other.offsetLeft,
+        top: other.offsetTop,
+        width: other.offsetWidth,
+        height: other.offsetHeight,
+      }));
+    const obstacles = [...obstaclesIn(stage, panel), ...earlier];
     return { size: { width: frame.width, height: frame.height }, obstacles };
   }, []);
 
@@ -102,7 +116,7 @@ export function InspectionPanel({
 
   const move = useCallback(
     (left: number, top: number, snap: boolean) => {
-      const around = surroundings();
+      const around = surroundings(true);
       const now = current();
       if (around === null || now === null) return;
       let box = { ...now, left, top };
@@ -144,7 +158,13 @@ export function InspectionPanel({
   }, [settle]);
 
   return (
-    <aside aria-label={label} className="bz-panel inspection-panel" data-edge="right" ref={ref}>
+    <aside
+      aria-label={label}
+      className="bz-panel inspection-panel"
+      data-edge="right"
+      data-order={order.current}
+      ref={ref}
+    >
       <header className="bz-panel__head inspection-panel__header">
         <button
           aria-label={`Move ${title} panel`}

@@ -1,7 +1,7 @@
 /**
  * Escape in the app follows the design system's layer stack: the topmost thing closes, a tool goes
  * before a panel, a field keeps its own Escape, and a dialog belongs to the screen it was opened on.
- * A menu on top hides what is under it.
+ * A menu on top hides what is under it, and a second panel opens beside the first.
  */
 
 import { addBox, canvasRect, openApp, openItems, railButton } from '../app.js';
@@ -102,4 +102,38 @@ test('without blur a menu is opaque, so the rail under it does not show through 
     return probe.getImageData(0, 0, 1, 1).data[3];
   });
   expect(alpha).toBe(255);
+});
+
+test('a second panel opens beside the first instead of on top of it, and the first stays', async ({
+  page,
+}) => {
+  await openApp(page);
+  await addBox(page);
+  await page.keyboard.press('Escape');
+  await railButton(page, 'Measure').click();
+  const measure = page.locator('.inspection-panel[aria-label="Measurements"]');
+  await expect(measure).toBeVisible();
+  const before = await measure.boundingBox();
+  let wall = railButton(page, 'Wall thickness');
+  if (!(await wall.isVisible())) {
+    await railButton(page, 'Tools').click();
+    wall = railButton(page, 'Wall thickness');
+  }
+  await wall.click();
+  const second = page.locator('.inspection-panel[aria-label="Wall thickness"]');
+  await expect(second).toBeVisible();
+  await expect
+    .poll(async () => {
+      const a = await measure.boundingBox();
+      const b = await second.boundingBox();
+      if (a === null || b === null) return 'missing';
+      const apart =
+        b.x + b.width <= a.x ||
+        a.x + a.width <= b.x ||
+        b.y + b.height <= a.y ||
+        a.y + a.height <= b.y;
+      return apart ? 'apart' : 'overlap';
+    })
+    .toBe('apart');
+  expect(await measure.boundingBox()).toEqual(before);
 });
