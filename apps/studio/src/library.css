@@ -207,7 +207,7 @@ body:has(> .library) .workspace {
   width: 100%;
   padding: 0 8px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text-dim);
   font: 500 var(--text-size) / 1.2 var(--font);
@@ -247,7 +247,7 @@ body:has(> .library) .workspace {
 .library-folder-slot {
   display: grid;
   grid-template-rows: auto 0fr;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   transition:
     grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1),
     background 200ms var(--ease),
@@ -305,7 +305,7 @@ body:has(> .library) .workspace {
   height: 33px;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
 }
 
 /* The slot the dragged card settles into while held over the folder. */
@@ -383,7 +383,7 @@ body:has(> .library) .workspace {
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text-faint);
 }
@@ -417,7 +417,7 @@ body:has(> .library) .workspace {
   height: 30px;
   grid-template-columns: minmax(0, 1fr) 24px;
   align-items: center;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   color: var(--text-dim);
 }
 
@@ -449,7 +449,7 @@ body:has(> .library) .workspace {
   margin: 3px 4px;
   padding: 0 6px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   outline: none;
   background: var(--library-field);
   color: var(--text);
@@ -481,7 +481,7 @@ body:has(> .library) .workspace {
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text-faint);
   opacity: 0;
@@ -604,7 +604,7 @@ body:has(> .library) .workspace {
   overflow: hidden;
   padding: 4px 6px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text-faint);
   font: inherit;
@@ -846,7 +846,7 @@ button.library__crumb:hover {
   padding: 10px;
   overflow: hidden;
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
   background:
     radial-gradient(120% 95% at 50% 40%, transparent 35%, var(--library-vignette)),
     linear-gradient(var(--library-floor) 1px, transparent 1px) center / 18px 18px,
@@ -947,7 +947,7 @@ body[data-carrying] .tile {
   margin: -1px -5px;
   padding: 1px 5px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text);
   cursor: text;
@@ -985,7 +985,7 @@ body[data-carrying] .tile {
   min-width: 0;
   padding: 1px 4px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   outline: none;
   background: var(--library-field);
   color: var(--text);
@@ -1015,7 +1015,7 @@ body[data-carrying] .tile {
   margin-top: -3px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--grid-band-radius);
   background: transparent;
   color: var(--text-faint);
   opacity: 0;
@@ -1234,7 +1234,7 @@ body[data-carrying] .tile {
   margin: 0 0 18px;
   padding: 8px 8px 8px 14px;
   border: 1px solid var(--library-hairline, var(--line));
-  border-radius: var(--radius-control);
+  border-radius: var(--grid-panel-radius);
   background: var(--surface-panel);
   color: var(--text-dim);
   font-size: var(--text-size-sm);

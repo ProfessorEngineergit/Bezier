@@ -280,7 +280,7 @@
   display: inline-flex;
   gap: var(--pad-xs);
   align-items: center;
-  padding: var(--pad-xs) var(--pad-sm) var(--pad-xs) var(--pad-xs);
+  padding: var(--pad-xs) var(--pad-sm);
   border: none;
   border-radius: var(--radius-control);
   background: var(--surface-control);
