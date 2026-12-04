@@ -31,8 +31,9 @@ Two details from the real engine, found by experiment and worked around in
 - the "generated" list comes back empty for fillets, and is recovered by subtraction.
 
 If a feature refers to a face that no longer exists after the change, it is not rounded
-somewhere random: it is marked **dangling** and tells you which reference it lost
-(`FeatureStatus` in `packages/core/src/features/types.ts`).
+somewhere random: it is marked **dangling**. The step shows Not built and Nib says the edges
+are gone and to pick them again; the names it lost are kept in its status (`lostRefs` of
+`FeatureStatus` in `packages/core/src/features/types.ts`).
 
 ## Why not the obvious ways
 
