@@ -31,6 +31,7 @@ import { faceFromProfile } from './profile-face.js';
 import { type DrawingDirection, type DrawingProjection, projectBrep } from './projection.js';
 import { COMBINE_REFUSED, mergedOrAsMade } from './refine-history.js';
 import { nearestFace, rimBand } from './rim-band.js';
+import { shapeFacts } from './shape-facts.js';
 import type { ShapeStore } from './shape-store.js';
 import { boundsOf, type Counted, perSolid, SolidCache } from './tessellation.js';
 import { offsetFaces, tweakParts } from './tweak-parts.js';
@@ -43,6 +44,7 @@ import type {
   FaceMeasurement,
   MeshPiece,
   PartMotion,
+  ShapeFacts,
   ShapeId,
   ShapeWithHistory,
   Vec3,
@@ -767,6 +769,12 @@ export class OcctGeometryKernel implements GeometryKernel {
           centre: this.#occt.getSurfaceCenterOfMass(handle),
         };
       }),
+    );
+  }
+
+  async measureShape(shape: ShapeId): Promise<KernelResult<ShapeFacts>> {
+    return attempt('invalid-result', 'This could not be measured.', () =>
+      shapeFacts(this.#occt, this.#resolve(shape)),
     );
   }
 

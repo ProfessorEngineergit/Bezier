@@ -44,6 +44,7 @@ export type KernelMethod =
   | 'describeFaces'
   | 'faceHashes'
   | 'measureFaces'
+  | 'measureShape'
   | 'massProperties'
   | 'bounds'
   | 'sharedEdge'

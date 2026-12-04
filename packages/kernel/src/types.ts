@@ -134,6 +134,32 @@ export interface FaceMeasurement {
   centre: Vec3;
 }
 
+/** One picked face or edge, as Measure shows it. Millimetres; `radius` only for round geometry. */
+export type ShapeFacts =
+  | {
+      kind: 'face';
+      /** The surface's kind: plane, cylinder, cone, sphere, torus, bspline and so on. */
+      surface: string;
+      area: number;
+      centre: Vec3;
+      /** Outward, for a flat face only. */
+      normal: Vec3 | null;
+      /** A cylinder's, sphere's, or a fillet's round. */
+      radius: number | null;
+    }
+  | {
+      kind: 'edge';
+      /** The curve's kind: line, circle, ellipse, bspline and so on. */
+      curve: string;
+      length: number;
+      start: Vec3;
+      end: Vec3;
+      closed: boolean;
+      /** A circle or arc only. */
+      radius: number | null;
+      centre: Vec3 | null;
+    };
+
 /** An axis-aligned box. Cheap, and enough to locate a body deterministically. */
 export interface Bounds {
   min: Vec3;

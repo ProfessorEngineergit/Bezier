@@ -16,6 +16,7 @@ import type {
   FaceMeasurement,
   Mesh,
   PartMotion,
+  ShapeFacts,
   ShapeId,
   ShapeWithHistory,
   TessellationOptions,
@@ -340,6 +341,8 @@ export interface GeometryKernel {
    * cost about 3 ms over a 106-face body against 0.02 ms for the rest.
    */
   measureFaces(faces: readonly ShapeId[]): Promise<KernelResult<readonly FaceMeasurement[]>>;
+  /** Kind, size and radius of one face or edge, for Measure. */
+  measureShape(shape: ShapeId): Promise<KernelResult<ShapeFacts>>;
   /** A body's volume (mm³), the area of all its faces (mm²) and its centre of mass. */
   massProperties(shape: ShapeId): Promise<KernelResult<MassProperties>>;
 

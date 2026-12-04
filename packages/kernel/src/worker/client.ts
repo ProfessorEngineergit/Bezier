@@ -18,6 +18,7 @@ import type {
   FaceMeasurement,
   Mesh,
   PartMotion,
+  ShapeFacts,
   ShapeId,
   ShapeWithHistory,
   TessellationOptions,
@@ -310,6 +311,10 @@ export class WorkerKernel implements GeometryKernel {
   sharedVertex(faces: readonly ShapeId[]): Promise<KernelResult<ShapeId | null>> {
     return this.#call('sharedVertex', [faces]);
   }
+  measureShape(shape: ShapeId): Promise<KernelResult<ShapeFacts>> {
+    return this.#call('measureShape', [shape]);
+  }
+
   faceCylinder(face: ShapeId): Promise<KernelResult<CylindricalFace | null>> {
     return this.#call('faceCylinder', [face]);
   }

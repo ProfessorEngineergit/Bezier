@@ -39,6 +39,7 @@ export type {
   Mesh,
   MeshPiece,
   PartMotion,
+  ShapeFacts,
   ShapeId,
   ShapeWithHistory,
   TessellationOptions,
