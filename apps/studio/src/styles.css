@@ -1341,6 +1341,11 @@ span.sketch-dimension__value {
   --glass-blur: none;
   --glass-bg: color-mix(in srgb, var(--glass-bg-opaque) 93%, transparent);
 }
+/* A menu or tip sits over the rail and other panels, whose labels would show through its text. */
+:root[data-glass="tinted"] .bz-menu,
+:root[data-glass="tinted"] .bz-tooltip {
+  background: var(--glass-bg-opaque);
+}
 /* No graphics acceleration (glass-fallback.ts): soft shadows go, hairlines stay. `html`
    outranks the light theme's values, which sit on `:root:not(...)`. */
 html:root[data-paint="light"] {

@@ -1,9 +1,10 @@
 /**
  * Escape in the app follows the design system's layer stack: the topmost thing closes, a tool goes
  * before a panel, a field keeps its own Escape, and a dialog belongs to the screen it was opened on.
+ * A menu on top hides what is under it.
  */
 
-import { addBox, canvasRect, openApp, railButton } from '../app.js';
+import { addBox, canvasRect, openApp, openItems, railButton } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 test('Escape closes Section View when no tool is in use', async ({ page }) => {
@@ -80,4 +81,25 @@ test('the report window closes with Escape wherever focus is, and stays with its
   await page.getByRole('button', { name: 'Projects' }).click();
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
   await expect(report.first()).toBeHidden();
+});
+
+test('without blur a menu is opaque, so the rail under it does not show through its text', async ({
+  page,
+}) => {
+  await openApp(page);
+  await addBox(page);
+  await openItems(page);
+  // The automatic glass of a machine without acceleration, whatever this one has.
+  await page.evaluate(() => document.documentElement.setAttribute('data-glass', 'tinted'));
+  await page.locator('.history-step').first().click({ button: 'right' });
+  const menu = page.getByRole('menu').first();
+  await expect(menu).toBeVisible();
+  const alpha = await menu.evaluate((element) => {
+    const probe = document.createElement('canvas').getContext('2d');
+    if (!probe) return -1;
+    probe.fillStyle = getComputedStyle(element).backgroundColor;
+    probe.fillRect(0, 0, 1, 1);
+    return probe.getImageData(0, 0, 1, 1).data[3];
+  });
+  expect(alpha).toBe(255);
 });
