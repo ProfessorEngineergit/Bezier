@@ -305,6 +305,20 @@
   padding: 0 0 var(--grid-pad);
 }
 
+/* Holds its children's margins, so the height measured for the glide is the height it takes. */
+.bz-dialog__content {
+  display: flow-root;
+}
+
+.bz-dialog__body[data-more-below] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--grid-fade-bottom)),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--grid-fade-bottom)), transparent);
+}
+
 /* Glides to its content's height after the first (useSmoothHeight). */
 .bz-dialog__body[data-gliding] {
   transition: height var(--medium) var(--ease);

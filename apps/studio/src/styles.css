@@ -1119,6 +1119,17 @@ span.sketch-dimension__value {
   margin: 0 var(--grid-inset) var(--grid-gap);
 }
 
+/* In a dialog a group's title and note start on the dialog title's edge, and its box is the
+   dialog's corner less the inset around it. */
+.bz-dialog .prefs-group__label,
+.bz-dialog .prefs-group__note {
+  padding: 0 var(--grid-pad);
+}
+
+.bz-dialog .prefs-group__box {
+  border-radius: calc(var(--grid-panel-radius) - var(--grid-inset));
+}
+
 /* The design system's controls sit in a settings row at their own size, on its trailing edge. */
 .prefs-row > .bz-segment,
 .prefs-row > .bz-field,

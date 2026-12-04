@@ -179,6 +179,37 @@ export function Dialog({
   const body = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   useSmoothHeight(body, content);
+  // A body taller than the dialog fades out at its foot while more lies below, like a panel's list.
+  useEffect(() => {
+    const view = body.current;
+    const inner = content.current;
+    if (view === null || inner === null) return;
+    const mark = () => {
+      const more = view.scrollHeight - view.scrollTop - view.clientHeight > 1;
+      if (more) view.dataset.moreBelow = '';
+      else delete view.dataset.moreBelow;
+    };
+    // Only the content is observed: the body's own height is set from useSmoothHeight's observer,
+    // and observing it too reports a resize loop. Its glide and the window settle it instead.
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(mark);
+    };
+    const sizes = new ResizeObserver(later);
+    sizes.observe(inner);
+    view.addEventListener('scroll', mark, { passive: true });
+    view.addEventListener('transitionend', mark);
+    window.addEventListener('resize', later);
+    mark();
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      view.removeEventListener('scroll', mark);
+      view.removeEventListener('transitionend', mark);
+      window.removeEventListener('resize', later);
+    };
+  }, []);
   useLayer(
     'dialog',
     true,
