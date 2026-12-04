@@ -128,9 +128,12 @@
   white-space: nowrap;
 }
 
-/* The item under the pointer and the one the keyboard is on look the same: only one is ever lit. */
+/* The item under the pointer and the one the keyboard is on look the same: only one is ever lit.
+   The band is the keyboard's cursor, so no ring; the app's ring sits outside and the list would
+   clip it. */
 .bz-menu__item:focus {
   background: var(--control-hover);
+  outline: none;
 }
 
 .bz-menu__item[aria-disabled="true"] {
