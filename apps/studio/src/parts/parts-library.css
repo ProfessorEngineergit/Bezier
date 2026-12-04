@@ -416,13 +416,18 @@
   padding: 0 20px;
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--select);
-  color: #fff;
+  background: var(--accent);
+  color: var(--text-on-accent);
   font: 600 var(--text-size) var(--font);
 }
 
 .parts-sheet__add:hover {
   filter: brightness(1.06);
+}
+
+.parts-sheet__add:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
