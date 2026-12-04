@@ -124,7 +124,15 @@ export function PreferencesPage({
         {tab === 'data' && (
           <Data onBackupAll={onBackupAll} onReset={() => onChange(DEFAULT_PREFS)} />
         )}{' '}
-        {tab === 'contribute' && <Contribute version={version} />}
+        {tab === 'contribute' && (
+          <Contribute
+            references={{
+              shown: prefs.showReferences,
+              onChange: (value) => set('showReferences', value),
+            }}
+            version={version}
+          />
+        )}
       </div>
     </section>
   );

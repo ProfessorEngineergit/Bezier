@@ -79,8 +79,8 @@ export interface AppPrefs {
   /** Name, colours and unprompted topics (`nib-style.ts`). */
   nibStyle: NibStyle;
   /**
-   * Shows the stable reference of the selection. Not in Settings; browser tests turn it on to read
-   * what they built.
+   * Shows the stable reference of the selection, from Settings → Contribute. Browser tests turn it
+   * on to read what they built.
    */
   showReferences: boolean;
   /**

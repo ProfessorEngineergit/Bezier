@@ -149,6 +149,19 @@ test('home opens on every project, in monochrome, with settings at the foot', as
   await viewportTab.focus();
   await page.keyboard.press('End');
   await expect(preferences.getByRole('heading', { name: 'Contribute' })).toBeVisible();
+  // The readout of picked references is switched here, for people who work on Bezier.
+  const references = preferences.getByRole('switch', { name: 'Show selected references' });
+  await expect(references).toBeChecked();
+  await references.click();
+  await expect(references).not.toBeChecked();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const stored = JSON.parse(localStorage.getItem('bezier.preferences') ?? '{}');
+        return (stored.values ?? stored).showReferences;
+      }),
+    )
+    .toBe(false);
   // Unbuilt features say so in one word; nothing claims to work before it does.
   await preferences.getByRole('button', { name: 'Data & Privacy', exact: true }).click();
   await expect(preferences.getByRole('heading', { name: 'Data & Privacy' })).toBeVisible();

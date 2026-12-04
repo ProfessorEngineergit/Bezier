@@ -58,4 +58,5 @@ decisions; read them before changing anything there.
   nothing once the model rebuilds), [page 5](05-viewport.md).
 - A simulation names the faces it fixes and loads by reference, so the setup survives a
   re-mesh and most model edits, [page 7](07-simulation-and-lessons.md).
-- The Settings option *Show selected references* shows the name of what you picked.
+- *Show selected references* in Settings, Contribute writes the name of what you picked at the
+  bottom of the screen.

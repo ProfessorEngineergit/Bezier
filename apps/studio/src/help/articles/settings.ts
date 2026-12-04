@@ -396,7 +396,11 @@ You need a GitHub account to send a report. Nothing is sent until you submit it 
 
 ## Where it is made
 
-The list below the buttons says which folder of the repository holds which part: the start page and Settings, sketching and the tools, the viewport, the model itself, the geometry engine and Learn. Each row opens that folder on GitHub.`,
+The list below the buttons says which folder of the repository holds which part: the start page and Settings, sketching and the tools, the viewport, the model itself, the geometry engine and Learn. Each row opens that folder on GitHub.
+
+## While you work on it
+
+**Show selected references** writes the stable name of whatever you pick at the bottom of the screen, such as \`E(F:extrude-1:end|F:extrude-1:side-2)\` for an edge. It is the name a step keeps when the model rebuilds. Off by default.`,
     shots: {
       page: 'Settings, Contribute',
       actions: 'The buttons that start a report, an idea, or a look at the code',

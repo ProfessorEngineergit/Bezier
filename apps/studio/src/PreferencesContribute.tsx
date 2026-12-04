@@ -4,7 +4,7 @@
  */
 
 import { openExternal } from './open-external.js';
-import { Group } from './PrefsControls.js';
+import { Group, Row, Switch } from './PrefsControls.js';
 
 /** The repository for pull requests and issues. */
 export const REPOSITORY = 'https://github.com/ProfessorEngineergit/bezier';
@@ -43,10 +43,13 @@ function issue(kind: 'bug' | 'idea', version: string): string {
 export function Contribute({
   version,
   intro = true,
+  references,
 }: {
   version: string;
   /** Show the intro paragraph; the start page's Contribute tab has its own. */
   intro?: boolean;
+  /** The switch for the readout of picked references; Settings has it, the start page does not. */
+  references?: { shown: boolean; onChange: (value: boolean) => void };
 }) {
   const actions: readonly (readonly [string, string, string])[] = [
     ['Something broke', 'Start a report. Version and system are filled in.', issue('bug', version)],
@@ -99,6 +102,17 @@ export function Contribute({
           </button>
         ))}
       </Group>
+      {references && (
+        <Group label="While you work on it">
+          <Row label="Show selected references" note="The stable name of what is picked.">
+            <Switch
+              checked={references.shown}
+              label="Show selected references"
+              onChange={references.onChange}
+            />
+          </Row>
+        </Group>
+      )}
     </>
   );
 }
