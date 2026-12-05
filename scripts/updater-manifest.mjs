@@ -52,8 +52,15 @@ if (missing.length > 0) {
 
 const manifest = {
   version,
+  // The app shows the notes as plain text, so a picture line (the release page's banner) is left out.
   notes:
-    notesFile !== undefined && existsSync(notesFile) ? readFileSync(notesFile, 'utf8').trim() : '',
+    notesFile !== undefined && existsSync(notesFile)
+      ? readFileSync(notesFile, 'utf8')
+          .split('\n')
+          .filter((line) => !/^!\[[^\]]*\]\([^)]*\)\s*$/.test(line))
+          .join('\n')
+          .trim()
+      : '',
   pub_date: new Date().toISOString(),
   platforms: {
     // One universal app serves both kinds of Mac.
