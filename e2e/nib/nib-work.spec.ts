@@ -147,6 +147,30 @@ test('opening a project shows its progress in the bar above the loading screen',
   await expect(island(page).locator('.nib-island__lineText')).toHaveText('Opening project');
 });
 
+test('the work card opened during a project load lies over the loading screen', async ({
+  page,
+}) => {
+  await openApp(page);
+  await page.evaluate(async () => {
+    const path = '/src/boot-loader.ts';
+    const boot = await import(/* @vite-ignore */ path);
+    boot.beginLoading({ belowBar: true, immediate: true });
+  });
+  await report(page, [{ label: 'Opening project', progress: 0.42 }]);
+  await expect(island(page)).toHaveAttribute('data-kind', 'task', { timeout: 5000 });
+  await island(page).locator('.nib-island__line').click();
+  await expect(island(page)).toHaveAttribute('data-shape', 'card');
+  await page.waitForTimeout(600);
+  const card = await page.locator('.nib-island__shell').boundingBox();
+  if (card === null) throw new Error('no card');
+  // The lower part of the card hangs below the bar, where the loading screen starts.
+  const onTop = await page.evaluate(
+    (at) => document.elementFromPoint(at.x, at.y)?.closest('.nib-island') !== null,
+    { x: card.x + card.width / 2, y: card.y + card.height - 16 },
+  );
+  expect(onTop).toBe(true);
+});
+
 test('the progress bar cannot be pushed away while the work goes on', async ({ page }) => {
   await openApp(page);
   await report(page, [{ label: 'Importing Voron.step', progress: 0.3 }]);

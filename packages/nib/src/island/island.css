@@ -26,7 +26,9 @@
   position: fixed;
   top: 0;
   left: 50%;
-  z-index: 200;
+  /* Above the project loading screen (`#boot`, 1000), which starts under the bar: the card he opens
+     there hangs over it. */
+  z-index: 1001;
   width: 0;
   height: 0;
   font: 400 var(--text-size, 12px) / 1.4 var(--font, sans-serif);
@@ -503,7 +505,7 @@
   position: fixed;
   top: 0;
   left: 50%;
-  z-index: 200;
+  z-index: 1001;
   width: 180px;
   height: 10px;
   transform: translateX(-50%);
