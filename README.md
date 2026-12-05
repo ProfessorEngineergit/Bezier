@@ -24,10 +24,13 @@
 ### New in 1.6
 
 <p align="center">
-  <img src="docs/assets/marketing/new-in-1-6-measure.webp" alt="Measure reads what you click: the Measure panel showing the area of a flat face" width="880">
+  <img src="docs/assets/marketing/new-in-1-6-measure.webp" alt="Measure" width="880">
 </p>
 <p align="center">
-  <img src="docs/assets/marketing/new-in-1-6-parts.webp" alt="See the screw before you add it: the parts library drawing an M8 × 40 socket head screw on its length rule" width="880">
+  <img src="docs/assets/marketing/new-in-1-6-parts.webp" alt="Parts Library" width="880">
+</p>
+<p align="center">
+  <img src="docs/assets/marketing/new-in-1-6-items.webp" alt="Item Search" width="880">
 </p>
 
 Everything that changed is in the [release notes](docs/releases/1.6.0.md).
