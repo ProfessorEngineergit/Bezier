@@ -21,7 +21,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
 </p>
 
-### New in 1.6
+### V 1.6!!!
 
 <p align="center">
   <img src="docs/assets/marketing/new-in-1-6.webp" alt="Bezier 1.6" width="880">
