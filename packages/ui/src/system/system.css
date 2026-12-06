@@ -322,7 +322,7 @@ button.bz-group {
 
 /* Only when there are actions to take its place: a row with none keeps its counts and initials. */
 .bz-row:is(:hover, [data-hover], :focus-within, [aria-selected="true"]):has(.bz-row__actions)
-.bz-row__quiet {
+  .bz-row__quiet {
   display: none;
 }
 

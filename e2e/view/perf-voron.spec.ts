@@ -297,6 +297,7 @@ test('Voron: import, then move one part and time until it stands in its new plac
         await page
           .locator('.titlebar__name, .titlebar__nameInput')
           .first()
+          // biome-ignore lint/performance/useDomNodeTextContent: Playwright's locator.innerText(), not the DOM property.
           .innerText()
           .catch(() => '?'),
         'chip found',

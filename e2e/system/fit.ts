@@ -34,6 +34,7 @@ export async function misfits(page: Page): Promise<Misfit[]> {
       const role = el.getAttribute('role');
       const label =
         el.getAttribute('aria-label') ??
+        // biome-ignore lint/performance/useDomNodeTextContent: the rendered first line, hidden text left out.
         (el as HTMLElement).innerText?.trim().split('\n')[0]?.slice(0, 32) ??
         '';
       const cls = [...el.classList].find((c) => !c.includes('--')) ?? el.tagName.toLowerCase();
@@ -126,6 +127,7 @@ export async function misfits(page: Page): Promise<Misfit[]> {
       const html = el as HTMLElement;
       // Text only: a swatch that hides its colour input inside a circle is clipped on purpose.
       if (
+        // biome-ignore lint/performance/useDomNodeTextContent: only text that is drawn can overflow.
         (html.innerText?.trim() ?? '') !== '' &&
         html.scrollWidth > html.clientWidth + 1 &&
         getComputedStyle(html).overflowX !== 'visible'

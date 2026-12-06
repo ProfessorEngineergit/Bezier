@@ -43,11 +43,11 @@
    cursor. The caret is given without weight, so a field that says it can be dragged (the system's
    number field) keeps its own cursor. */
 :where(.workspace)
-:where(
-  input:not([type="radio"], [type="checkbox"], [type="range"]),
-  textarea,
-  [contenteditable="true"]
-) {
+  :where(
+    input:not([type="radio"], [type="checkbox"], [type="range"]),
+    textarea,
+    [contenteditable="true"]
+  ) {
   cursor: text;
 }
 

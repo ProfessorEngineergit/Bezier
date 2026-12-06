@@ -11,17 +11,17 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "three": "0.185.1"
+    "three": "0.187.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.4",
-    "@types/three": "0.185.4",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

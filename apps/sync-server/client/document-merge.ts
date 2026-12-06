@@ -59,6 +59,7 @@ export function mergeDocuments(
   const om = ours.meta.modifiedAt;
   const tm = theirs.meta.modifiedAt;
   if (typeof om === 'string' && typeof tm === 'string') {
+    // biome-ignore lint/complexity/useMathMinMax: ISO date strings; Math.max would make them NaN.
     meta.modifiedAt = om > tm ? om : tm;
     removeConflict(conflicts, 'meta:modifiedAt');
   }

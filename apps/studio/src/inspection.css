@@ -104,9 +104,9 @@
 /* The body's text is on the panel's text column. The system's parts carry their own pad, so they
    step out by it: their edges land on the inset and their words on the same column as the text. */
 .inspection-panel__body
-:is(.bz-setting, .bz-named, .bz-fields, .bz-buttons, .bz-number, .bz-segment):not(
-  :is(.bz-named, .bz-fields) *
-) {
+  :is(.bz-setting, .bz-named, .bz-fields, .bz-buttons, .bz-number, .bz-segment):not(
+    :is(.bz-named, .bz-fields) *
+  ) {
   margin-right: calc(-1 * var(--grid-pad));
   margin-left: calc(-1 * var(--grid-pad));
 }

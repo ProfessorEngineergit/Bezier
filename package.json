@@ -39,9 +39,9 @@
   },
   "devDependencies": {
     "@bezier/renderer": "workspace:*",
-    "@biomejs/biome": "2.5.7",
-    "@playwright/test": "^1.62.1",
-    "three": "0.185.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "^1.65.2",
+    "three": "0.187.0",
     "typescript": "7.0.2",
     "vitest": "4.1.12"
   },

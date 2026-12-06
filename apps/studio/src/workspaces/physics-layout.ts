@@ -87,7 +87,7 @@ function placeViews(
     ];
   }
   // A grid as square as the count allows: two by two for three or four, side by side for two.
-  const columns = shown.length <= 2 ? shown.length : 2;
+  const columns = Math.min(shown.length, 2);
   const rows = Math.ceil(shown.length / columns);
   const w = (area.width - GAP * (columns - 1)) / columns;
   const h = (area.height - GAP * (rows - 1)) / rows;

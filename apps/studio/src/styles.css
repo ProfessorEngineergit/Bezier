@@ -1581,16 +1581,16 @@ html.scrubbing * {
  * selector outweighs each control's own ring.
  */
 :root[data-input="pointer"]
-:is(
-  button,
-  a,
-  summary,
-  [role="button"],
-  [role="tab"],
-  [role="menuitem"],
-  [role="option"],
-  [tabindex]
-):focus-visible,
+  :is(
+    button,
+    a,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [tabindex]
+  ):focus-visible,
 :root[data-input="pointer"] :is(label, [role="radio"]):has(input:focus-visible) {
   outline: none;
 }
