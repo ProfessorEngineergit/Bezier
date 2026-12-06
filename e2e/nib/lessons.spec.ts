@@ -17,8 +17,8 @@ async function openLearn(page: Page) {
   await openApp(page);
   await page.getByRole('button', { name: 'Projects', exact: true }).click();
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(page.locator('.lessons-home')).toBeVisible();
 }
@@ -31,7 +31,7 @@ async function importSample(page: Page) {
 test('lesson cards play under a still pointer, loop, scrub and stop on exit', async ({ page }) => {
   await openLearn(page);
   await importSample(page);
-  await page.getByRole('button', { name: 'Lessons', exact: true }).click();
+  await page.locator('.lessons-player__back').click();
   const card = page.locator('.lessons-tile__face').first();
   const poster = card.locator('img');
   await expect(poster).toBeVisible();
@@ -74,7 +74,7 @@ test('lesson cards play under a still pointer, loop, scrub and stop on exit', as
   await expect.poll(() => preview.evaluate((video: HTMLVideoElement) => video.paused)).toBe(false);
   const media = await preview.elementHandle();
   if (!media) throw new Error('Missing preview video');
-  await page.getByRole('heading', { name: 'Learn', exact: true }).hover();
+  await page.getByRole('heading', { name: 'Lessons', exact: true }).hover();
   await expect(preview).toHaveCount(0);
   expect(await media.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 
@@ -295,8 +295,8 @@ test('a saved lesson project reopens its video without replacing the learner’s
   // A lesson's project is stored with the lessons and not listed among the projects.
   await expect(page.locator('.tile[data-lesson]')).toHaveCount(0);
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   const tile = page.getByRole('region', { name: 'Your lesson projects' }).locator('.tile');
   await expect(tile).toHaveCount(1);
@@ -321,8 +321,8 @@ test('a saved lesson project reopens its video without replacing the learner’s
   await page.screenshot({ path: test.info().outputPath('learn-project-thumbnail.png') });
   await page.reload();
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(shot).toBeVisible();
   const resumedSource = await shot.getAttribute('src');
@@ -362,8 +362,8 @@ test('a saved lesson project reopens its video without replacing the learner’s
   );
   await page.reload();
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(shot).toBeVisible();
   await expect

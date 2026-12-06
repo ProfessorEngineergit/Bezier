@@ -246,22 +246,23 @@ test('D6: the variant a tool will give is marked in its list', async ({ page }) 
   await expect(railButton(page, 'Diagonal')).not.toHaveAttribute('data-chosen');
 });
 
-test('H1: the breadcrumb names the part of Community that is open', async ({ page }) => {
+test('H1: the breadcrumb names the page that is open', async ({ page }) => {
   const { onBeta } = await import('../app.js');
   await onBeta(page);
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
-  await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: /^Community/ })
-    .click();
   const place = page.getByRole('navigation', { name: 'Location' });
-  await expect(place).toContainText('Community');
+  await page
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Wiki', exact: true })
+    .click();
   await expect(place).toContainText('Wiki');
-  // Lessons live on Learn (audit H3), so Community has Plugins, Wiki and Leaderboard.
-  await expect(page.getByRole('radio', { name: 'Lessons' })).toHaveCount(0);
-  await page.getByRole('radio', { name: 'Plugins' }).click();
+  await page
+    .getByRole('navigation', { name: 'More' })
+    .getByRole('button', { name: /^Plugins/ })
+    .click();
   await expect(place).toContainText('Plugins');
+  await expect(place).not.toContainText('Community');
 });
 
 test('G1: Settings reach from the sidebar to the window edge, and the page itself does not scroll', async ({
@@ -1185,9 +1186,9 @@ test('G3: a report can be started from the editor and from the start page, with 
   }
   await expect(dialog).toHaveCount(0);
 
-  // The start page has its own entry point, and Contribute is a tab there.
+  // The start page has its own entry point, and Contribute is at the foot of its sidebar.
   await page.getByRole('button', { name: 'Projects' }).click();
-  const nav = page.getByRole('navigation', { name: 'Library' });
+  const nav = page.getByRole('navigation', { name: 'More' });
   await nav.getByRole('button', { name: 'Contribute' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Contribute' })).toBeVisible();
   await page.getByRole('button', { name: 'Report a problem' }).first().click();

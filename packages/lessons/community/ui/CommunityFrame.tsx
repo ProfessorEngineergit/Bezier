@@ -4,8 +4,6 @@
  */
 
 import type { ReactNode } from 'react';
-import { SlideSwitch } from '../../src/ui/SlideSwitch.js';
-import { ChannelTag } from './ChannelTag.js';
 import { type Message, MessageLine } from './MessageLine.js';
 // Learn's stylesheets, whose classes this page reuses.
 import '../../src/ui/lessons.css';
@@ -16,19 +14,10 @@ import './community.css';
 import './community-parts.css';
 import './community-dialog.css';
 
-export type CommunityKind = 'lessons' | 'plugins' | 'wiki' | 'leaderboard';
-
-// Community lessons are shown on Learn, not here.
-const KINDS: readonly { value: CommunityKind; label: string }[] = [
-  { value: 'plugins', label: 'Plugins' },
-  { value: 'wiki', label: 'Wiki' },
-  { value: 'leaderboard', label: 'Leaderboard' },
-];
+export type CommunityKind = 'plugins' | 'wiki';
 
 export function CommunityFrame({
-  kind,
   title = 'Community',
-  onKind,
   note,
   tools,
   actions,
@@ -36,11 +25,8 @@ export function CommunityFrame({
   onDismiss,
   children,
 }: {
-  kind: CommunityKind;
-  /** Page title: "Wiki" where the wiki is the only section, otherwise "Community". */
+  /** Page title: the sidebar entry's name. */
   title?: string;
-  /** Omitted when only one section is offered; the switch is then hidden. */
-  onKind?: ((next: CommunityKind) => void) | undefined;
   /** Text beside the heading, such as the server being browsed. */
   note: string;
   /** Filter controls on the left of the toolbar, after the switch. */
@@ -52,23 +38,18 @@ export function CommunityFrame({
   children: ReactNode;
 }) {
   // With no switch or filters, put the actions in the head instead of an otherwise empty toolbar.
-  const inHead = onKind === undefined && tools === undefined && actions !== undefined;
+  const inHead = tools === undefined && actions !== undefined;
   return (
     <section className="library__section lessons-home cl-page">
       <header className="library__head">
-        <h1>
-          {title} {title === 'Community' && <ChannelTag gate="beta" />}
-        </h1>
+        <h1>{title}</h1>
         <span className="cl-head__end">
           <span className="library__count">{note}</span>
           {inHead && actions}
         </span>
       </header>
-      {!inHead && (onKind !== undefined || tools !== undefined || actions !== undefined) && (
+      {!inHead && (tools !== undefined || actions !== undefined) && (
         <div className="lessons-home__toolbar">
-          {onKind !== undefined && (
-            <SlideSwitch choices={KINDS} label="What to browse" onChange={onKind} value={kind} />
-          )}
           {tools}
           <span className="lessons-home__gap" />
           {actions}

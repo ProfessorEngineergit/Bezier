@@ -3,10 +3,12 @@
  * with a heading; reporting a problem comes first.
  */
 
+import { Leaderboard, useCommunityStore } from '@bezier/lessons';
 import { Contribute } from './PreferencesContribute.js';
 import { openReport } from './report/ReportHost.js';
 
 export function ContributePage({ version }: { version: string }) {
+  const store = useCommunityStore();
   return (
     <section className="library__section contribute-page">
       <header className="library__head">
@@ -27,6 +29,12 @@ export function ContributePage({ version }: { version: string }) {
         </button>
       </p>
       <Contribute intro={false} version={version} />
+      {store.on && (
+        <section aria-label="People who helped" className="contribute-page__people">
+          <h2>People who helped</h2>
+          <Leaderboard name={store.name} url={store.url} />
+        </section>
+      )}
     </section>
   );
 }

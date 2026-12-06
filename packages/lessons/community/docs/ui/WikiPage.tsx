@@ -4,19 +4,12 @@
  */
 
 import { useEffect } from 'react';
-import { CommunityEmpty, CommunityFrame, type CommunityKind } from '../../ui/CommunityFrame.js';
+import { CommunityEmpty, CommunityFrame } from '../../ui/CommunityFrame.js';
 import { WikiView } from './WikiView.js';
 import { useWiki } from './wiki-state.js';
 import './wiki.css';
 
-export function WikiPage({
-  onKind,
-  title,
-}: {
-  /** Omitted when the wiki is the whole page and there is nothing to switch to. */
-  onKind?: (next: CommunityKind) => void;
-  title?: string;
-}) {
+export function WikiPage({ title }: { title?: string }) {
   const wiki = useWiki();
   const { setOnPage } = wiki;
   // While this page is shown, the app's breadcrumb provides the location.
@@ -38,12 +31,10 @@ export function WikiPage({
           </button>
         )
       }
-      kind="wiki"
       message={null}
       {...(title === undefined ? {} : { title })}
       note={`${wiki.articles.length} articles`}
       onDismiss={() => {}}
-      onKind={onKind}
     >
       {wiki.floating ? (
         <CommunityEmpty mark={null} title="The wiki is in its own window">

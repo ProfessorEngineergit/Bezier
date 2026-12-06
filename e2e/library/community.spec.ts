@@ -47,31 +47,31 @@ test.afterAll(() => {
   server.kill();
 });
 
-const library = (page: Page) => page.getByRole('navigation', { name: 'Library' });
-
-async function openCommunity(page: Page): Promise<void> {
-  await library(page)
-    .getByRole('button', { name: /^Community/ })
+/** Plugins sit at the foot of the sidebar, on the beta channel. */
+async function openPlugins(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'More' })
+    .getByRole('button', { name: /^Plugins/ })
     .click();
 }
 
 async function useStore(page: Page): Promise<void> {
   await openApp(page);
   await page.getByRole('button', { name: 'Projects', exact: true }).click();
-  await openCommunity(page);
-  // The page opens on the wiki. Without a store address, Plugins says so and points to Settings.
-  await page.getByRole('radio', { name: 'Plugins' }).click();
+  // Without a store address, Plugins says so and points to Settings.
+  await openPlugins(page);
   await page.getByRole('button', { name: 'Community settings' }).click();
   await page.getByRole('textbox', { name: 'Store address' }).fill(STORE);
   await page.getByRole('button', { name: 'Use', exact: true }).click();
   await expect(page.getByRole('switch', { name: /^Community/ })).toBeChecked();
-  await openCommunity(page);
+  await openPlugins(page);
 }
 
 /** Opens Learn, which lists community lessons when the switch is on (audit H3). */
 async function learnWithCommunity(page: Page): Promise<void> {
-  await library(page)
-    .getByRole('button', { name: /^Learn/ })
+  await page
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await page.getByRole('switch', { name: 'Include community lessons' }).check();
 }
@@ -84,11 +84,8 @@ test('one address in Settings brings lessons and plugins, and the page names no 
   const lessons = page.getByRole('region', { name: 'Community lessons' });
   await expect(lessons.locator('.cl-tile')).toHaveCount(2);
   await expect(page.getByRole('button', { name: /server/i })).toHaveCount(0);
-  // Community has no Lessons tab of its own.
-  await openCommunity(page);
-  await expect(page.getByRole('radio', { name: 'Lessons' })).toHaveCount(0);
 
-  await page.getByRole('radio', { name: 'Plugins' }).click();
+  await openPlugins(page);
   await expect(page.getByRole('region', { name: 'Available plugins' })).toContainText(
     'Model statistics',
   );
@@ -101,7 +98,7 @@ test('a downloaded lesson opens, and is on the Learn page afterwards', async ({ 
   await page.getByRole('button', { name: 'Download Extrude a box' }).click();
   await page.getByRole('button', { name: 'Open Extrude a box' }).click();
   await expect(page.locator('.lessons-player')).toBeVisible();
-  await page.getByRole('button', { name: 'Lessons', exact: true }).click();
+  await page.locator('.lessons-player__back').click();
   // Now on this device as well: the first grid is the local lessons.
   await expect(
     page.locator('.lessons-home .library__grid').first().locator('.lessons-tile'),
@@ -112,7 +109,6 @@ test('a plugin is installed on the terms it states and then listed as installed'
   page,
 }) => {
   await useStore(page);
-  await page.getByRole('radio', { name: 'Plugins' }).click();
   const card = page.getByRole('article', { name: 'Model statistics' });
   await card.getByRole('button', { name: 'Install' }).click();
   const consent = page.getByRole('dialog');
@@ -136,8 +132,7 @@ test('the switch in Settings takes Community off the page again', async ({ page 
     .getByRole('button', { name: /^Community/ })
     .click();
   await page.getByRole('switch', { name: /^Community/ }).uncheck();
-  await openCommunity(page);
-  await page.getByRole('radio', { name: 'Plugins' }).click();
+  await openPlugins(page);
   await expect(page.getByRole('button', { name: 'Turn on Community' })).toBeVisible();
   await expect(page.locator('.cl-tile')).toHaveCount(0);
 });

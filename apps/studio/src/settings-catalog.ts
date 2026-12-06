@@ -78,7 +78,6 @@ export const CATEGORIES: readonly {
     group: 'Sharing',
     keywords:
       'community store lessons plugins share download install server address self-hosted points count contributions badges',
-    gate: 'beta',
   },
   {
     id: 'updates',

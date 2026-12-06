@@ -59,6 +59,7 @@ export {
   useCommunityLessonsAvailable,
 } from '../community/ui/CommunityLessons.js';
 export { CommunityIcon, WikiIcon } from '../community/ui/icons.js';
+export { Leaderboard } from '../community/ui/Leaderboard.js';
 export { useChannel } from '../community/ui/useChannel.js';
 export { useCommunityStore } from '../community/ui/useStore.js';
 export { LessonsHome } from './app/LessonsHome.js';

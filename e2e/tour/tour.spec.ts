@@ -162,8 +162,8 @@ test('the tour', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Projects', exact: true }).click();
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(page.locator('.lessons-home')).toBeVisible();
   await page.setInputFiles('.lessons-home input[type=file]', SAMPLE);

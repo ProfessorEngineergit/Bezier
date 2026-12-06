@@ -59,7 +59,7 @@ test('home opens on every project, in monochrome, with settings at the foot', as
   await expect(foot.getByRole('button', { name: 'Settings' })).toBeVisible();
   await expect(foot.getByRole('button', { name: 'Tutorials' })).toHaveCount(0);
   const footTop = (await foot.boundingBox())?.y ?? 0;
-  const foldersTop = (await page.locator('.library-sidebar__section').boundingBox())?.y ?? 0;
+  const foldersTop = (await page.getByRole('region', { name: 'Folders' }).boundingBox())?.y ?? 0;
   expect(footTop).toBeGreaterThan(foldersTop);
 
   await page.keyboard.press('/');

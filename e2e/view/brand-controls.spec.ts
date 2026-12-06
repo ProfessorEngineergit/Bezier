@@ -41,8 +41,8 @@ test('Learn actions use the brand font and silver action', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(page.getByRole('button', { name: 'Record', exact: true })).toBeVisible();
   // The library has no accent of its own any more: it is the look's silver, as in the editor.

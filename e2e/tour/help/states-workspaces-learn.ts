@@ -12,8 +12,8 @@ const SAMPLE = fileURLToPath(
 async function openLearn(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Projects', exact: true }).click();
   await page
-    .getByRole('navigation', { name: 'Library' })
-    .getByRole('button', { name: 'Learn', exact: true })
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
     .click();
   await expect(page.locator('.lessons-home')).toBeVisible();
 }
@@ -28,7 +28,7 @@ export const LEARN: Record<string, State> = {
   'learn-page': async (page) => {
     await openLearn(page);
     await importSample(page);
-    await page.getByRole('button', { name: 'Lessons', exact: true }).click();
+    await page.locator('.lessons-player__back').click();
     const card = page.locator('.lessons-tile__face').first();
     await expect(card).toBeVisible();
     await page.mouse.move(2, 2);

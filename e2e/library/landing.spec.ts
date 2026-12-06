@@ -6,7 +6,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures.js';
 
-const library = (page: Page) => page.getByRole('navigation', { name: 'Library' });
 const landing = (page: Page) => page.getByRole('region', { name: 'Bezier', exact: true });
 
 async function start(page: Page): Promise<void> {
@@ -46,7 +45,10 @@ test('the logo, the name and the first step of the breadcrumb lead to the landin
   await expect(landing(page)).toBeVisible();
   await expect(landing(page).getByRole('heading', { level: 1 })).toContainText("CAD you'll");
 
-  await library(page).getByRole('button', { name: 'Learn', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Lessons', exact: true })
+    .click();
   await expect(landing(page)).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'Location' })

@@ -1,10 +1,9 @@
 /**
- * The wiki without a store: its list on the Community page, ⌘K from anywhere, an article collapsed
+ * The wiki without a store: its list on its own page, ⌘K from anywhere, an article collapsed
  * into a floating window over an open project, and the Markdown view kept in sync with the editor.
  */
 
 import type { Page } from '@playwright/test';
-import { onBeta } from '../app.js';
 import { expect, test } from '../fixtures.js';
 
 const library = (page: Page) => page.getByRole('navigation', { name: 'Library' });
@@ -12,14 +11,12 @@ const library = (page: Page) => page.getByRole('navigation', { name: 'Library' }
 async function openWiki(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
-  await library(page)
-    .getByRole('button', { name: /^Community/ })
+  await page
+    .getByRole('navigation', { name: 'Learn' })
+    .getByRole('button', { name: 'Wiki', exact: true })
     .click();
   await expect(page.getByRole('region', { name: 'Getting around' })).toBeVisible();
 }
-
-// Wiki editing and the Community page are on the beta channel.
-test.beforeEach(async ({ page }) => onBeta(page));
 
 const search = (page: Page) => page.getByRole('dialog', { name: 'Search the wiki' });
 const floating = (page: Page) => page.getByRole('region', { name: 'Wiki', exact: true });

@@ -2,13 +2,11 @@
  * The community store: one address serving lessons (`/lessons`), docs and plugins (`/plugins`),
  * plus an on/off switch.
  *
- * Off by default; no server is contacted until the user enables it. The address is Bezier's own
- * store unless a custom one is set in Settings. Browsing needs no account; uploading needs a token
- * from the server owner.
+ * On by default, with Bezier's own store, unless the user switched it off or typed another address in
+ * Settings. Browsing needs no account; writing needs a token from the server owner.
  */
 
 import { fetchPluginServerInfo } from '../plugins/client/api.js';
-import { type Channel, currentChannel, onChannelChange, reaches } from './channel.js';
 import { fetchServerInfo } from './server-info.js';
 import { normalizeSourceUrl, type Source } from './sources.js';
 
@@ -43,10 +41,7 @@ const read = (storage: Reads, key: string): string | null => {
   }
 };
 
-export function readStore(
-  storage: Reads = localStorage,
-  channel: Channel = currentChannel(),
-): CommunityStore {
+export function readStore(storage: Reads = localStorage): CommunityStore {
   const typed = read(storage, ADDRESS) ?? '';
   const url = typed === '' ? OFFICIAL_STORE_URL : typed;
   let name = OFFICIAL_STORE_NAME;
@@ -57,12 +52,10 @@ export function readStore(
       name = typed;
     }
   }
-  // The store is on the beta channel. On stable it is off, but the stored choice is kept.
-  const community = reaches(channel, 'beta');
   return {
     url,
     name,
-    on: community && url !== '' && read(storage, ON) === 'yes',
+    on: url !== '' && read(storage, ON) !== 'no',
     custom: typed !== '',
   };
 }
@@ -75,10 +68,8 @@ const changed = () => {
 /** Subscribes to store changes; for `useSyncExternalStore`. */
 export function onStoreChange(listener: () => void): () => void {
   listeners.add(listener);
-  const unlisten = onChannelChange(listener);
   return () => {
     listeners.delete(listener);
-    unlisten();
   };
 }
 

@@ -1,10 +1,10 @@
 /**
- * The start page sidebar's Shared section: every vault this device can open, and a way to open an
- * invite or read-only link. Only shown while collaboration is on.
+ * The start page sidebar's Shared section: Collaboration first, always there so it can be switched
+ * on, then every vault this device can open and a way to open an invite or read-only link.
  */
 
 import { parseInviteLink } from '@bezier/sync';
-import { ImportIcon, PartIcon } from '@bezier/ui';
+import { ImportIcon, PartIcon, PeopleIcon } from '@bezier/ui';
 import { useState } from 'react';
 import { TextInput } from '../PrefsControls.js';
 import { useCollab } from './CollabProvider.js';
@@ -12,16 +12,21 @@ import { useCollab } from './CollabProvider.js';
 export function SharedSection({
   active,
   onOpen,
+  collaboration,
+  onCollaboration,
 }: {
   /** The selected vault, or null. */
   active: string | null;
   onOpen: (vault: string) => void;
+  /** Whether the Collaboration page is open. */
+  collaboration: boolean;
+  onCollaboration: () => void;
 }) {
   const collab = useCollab();
   const [pasting, setPasting] = useState(false);
   const [link, setLink] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
-  if (!collab.config.enabled) return null;
+  const on = collab.config.enabled;
   const all = [
     ...collab.vaults.map((vault) => ({ vault, link: false })),
     ...collab.links
@@ -33,16 +38,18 @@ export function SharedSection({
     <section aria-label="Shared" className="library-sidebar__section">
       <header>
         <span>Shared</span>
-        <button
-          aria-label="Open a shared link"
-          onClick={() => setPasting((p) => !p)}
-          data-tip="Open a shared link"
-          type="button"
-        >
-          <ImportIcon />
-        </button>
+        {on && (
+          <button
+            aria-label="Open a shared link"
+            onClick={() => setPasting((p) => !p)}
+            data-tip="Open a shared link"
+            type="button"
+          >
+            <ImportIcon />
+          </button>
+        )}
       </header>
-      {pasting && (
+      {on && pasting && (
         <form
           className="collab-paste"
           onSubmit={(event) => {
@@ -75,11 +82,16 @@ export function SharedSection({
         </form>
       )}
       <div className="library-folder-list">
-        {all.length === 0 ? (
-          <p className="library-folder-list__empty">
-            {collab.connected ? 'No shared vaults yet' : 'Connect in Settings to share'}
-          </p>
-        ) : (
+        <button
+          className="library-nav__item"
+          data-active={collaboration ? '' : undefined}
+          onClick={onCollaboration}
+          type="button"
+        >
+          <PeopleIcon />
+          <span>Collaboration</span>
+        </button>
+        {on &&
           all.map(({ vault, link: viaLink }) => (
             <button
               className="library-nav__item"
@@ -93,8 +105,7 @@ export function SharedSection({
               <span>{vault.name}</span>
               {viaLink && <small>View only</small>}
             </button>
-          ))
-        )}
+          ))}
       </div>
     </section>
   );

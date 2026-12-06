@@ -1,19 +1,21 @@
-/** The store's leaderboard, with an explanation of what is counted at the top. */
+/**
+ * The store's standings: who has had lessons, plugins and articles listed, with what is counted at
+ * the top. Shown on the Contribute page as "People who helped".
+ */
 
 import { useEffect, useState } from 'react';
 import { POINTS } from '../recognition/app/points.js';
 import type { Standing } from '../server/leaderboard.js';
-import { CommunityFrame, type CommunityKind } from './CommunityFrame.js';
+import './community.css';
+import './community-parts.css';
 
 export function Leaderboard({
   url,
   name,
-  onKind,
 }: {
   /** The store's base URL; `/leaderboard` is appended here. */
   url: string;
   name: string;
-  onKind?: (next: CommunityKind) => void;
 }) {
   const [authors, setAuthors] = useState<Standing[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -39,13 +41,7 @@ export function Leaderboard({
   }, [url, name, round]);
 
   return (
-    <CommunityFrame
-      kind="leaderboard"
-      message={null}
-      note={name}
-      onDismiss={() => {}}
-      onKind={onKind}
-    >
+    <div className="cl-standings">
       <p className="lessons-dim cl-lead">
         Points for what has been listed here after a person read it:{' '}
         {POINTS['lesson-published'].points} for a lesson, {POINTS['plugin-published'].points} for a
@@ -85,6 +81,6 @@ export function Leaderboard({
           ))}
         </ol>
       )}
-    </CommunityFrame>
+    </div>
   );
 }

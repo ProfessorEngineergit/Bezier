@@ -65,7 +65,7 @@ export function Home({
   return (
     <section className="library__section lessons-home">
       <header className="library__head">
-        <h1>Learn</h1>
+        <h1>Lessons</h1>
         <span className="library__count">
           {library.loading
             ? ''

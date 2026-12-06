@@ -11,7 +11,6 @@ import {
   findArticles,
   type Lessons,
   LessonsHome,
-  reaches,
   useChannel,
   useWiki,
 } from '@bezier/lessons';
@@ -95,13 +94,6 @@ type DeleteTarget =
 
 /** How long a deleted project's card takes to dissolve, in milliseconds (`tile-leave.css`). */
 const LEAVE_MS = 340;
-
-const COMMUNITY_PARTS: Record<CommunityKind, string> = {
-  wiki: 'Wiki',
-  lessons: 'Lessons',
-  plugins: 'Plugins',
-  leaderboard: 'Leaderboard',
-};
 
 /** What the last step of the breadcrumb says while something of the wiki is open. */
 function articleCrumb(
@@ -273,6 +265,7 @@ export function Dashboard({
   const toWikiPage = useRef(() => {});
   toWikiPage.current = () => {
     setQuery('');
+    setCommunityKind('wiki');
     changeView('community');
   };
   const { offerPage } = wiki;
@@ -309,6 +302,7 @@ export function Dashboard({
   const wikiList = () => {
     setQuery('');
     wiki.show({ kind: 'list' });
+    setCommunityKind('wiki');
     changeView('community');
   };
   // The logo, the name and the first step of the breadcrumb all lead here.
@@ -324,24 +318,6 @@ export function Dashboard({
    */
   const wikiCrumbs = (name: string): Crumb[] => {
     const open = wiki.onPage ? wiki.view : null;
-    // On the beta channel the page is Community and the wiki part of it: Community / Wiki /
-    // article, alongside Community / Lessons, / Plugins, / Leaderboard.
-    if (name === 'Community') {
-      const community: Crumb = {
-        label: 'Community',
-        go: () => {
-          setCommunityKind('wiki');
-          wiki.show({ kind: 'list' });
-        },
-      };
-      if (communityKind !== 'wiki') return [community, { label: COMMUNITY_PARTS[communityKind] }];
-      if (open === null || open.kind === 'list') return [community, { label: 'Wiki' }];
-      return [
-        community,
-        { label: 'Wiki', go: () => wiki.show({ kind: 'list' }) },
-        { label: articleCrumb(open, wiki.articles) },
-      ];
-    }
     if (open === null || open.kind === 'list') return [{ label: name }];
     return [
       { label: name, go: () => wiki.show({ kind: 'list' }) },
@@ -355,13 +331,15 @@ export function Dashboard({
       : view === 'home' && !searching
         ? []
         : view === 'learn' && !searching
-          ? [{ label: 'Learn' }]
+          ? [{ label: 'Lessons' }]
           : view === 'contribute' && !searching
             ? [{ label: 'Contribute' }]
             : view === 'collaboration' && !searching
               ? [{ label: 'Collaboration' }]
               : view === 'community' && !searching
-                ? wikiCrumbs(reaches(channel, 'beta') ? 'Community' : 'Wiki')
+                ? communityKind === 'plugins'
+                  ? [{ label: 'Plugins' }]
+                  : wikiCrumbs('Wiki')
                 : showsShared
                   ? [{ label: 'Shared' }]
                   : searching
@@ -421,6 +399,13 @@ export function Dashboard({
         onSidebarResize={setSidebarWidth}
         onHome={landing}
         onViewChange={changeView}
+        communityKind={communityKind}
+        onOpenCommunity={(kind) => {
+          setQuery('');
+          setCommunityKind(kind);
+          if (kind === 'wiki') wiki.show({ kind: 'list' });
+          changeView('community');
+        }}
         sharedVault={sharedVault}
         onOpenVault={(id) => {
           setSharedVault(id);
@@ -552,7 +537,6 @@ export function Dashboard({
           ) : !showsSettings && view === 'community' ? (
             <Community
               kind={communityKind}
-              onKind={setCommunityKind}
               onSettings={() => openSettings('community')}
               runtime={plugins.runtime ?? undefined}
               stopped={plugins.stopped}

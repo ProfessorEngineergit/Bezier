@@ -4,24 +4,20 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import { reaches } from '../client/channel.js';
 import { lessonsOf } from '../client/store.js';
 import { UploadIcon } from './icons.js';
 import { LessonCard } from './LessonCard.js';
 import { type Message, MessageLine } from './MessageLine.js';
 import { UploadDialog } from './UploadDialog.js';
 import { useCatalog } from './useCatalog.js';
-import { useChannel } from './useChannel.js';
 import { useCommunityStore } from './useStore.js';
 import './community.css';
 import './community-parts.css';
 import './community-dialog.css';
 
-/** Whether community lessons are available: the store is on and the channel is beta. */
+/** Whether community lessons are available: the store is on. */
 export function useCommunityLessonsAvailable(): boolean {
-  const store = useCommunityStore();
-  const channel = useChannel();
-  return store.on && reaches(channel, 'beta');
+  return useCommunityStore().on;
 }
 
 export function CommunityLessons({

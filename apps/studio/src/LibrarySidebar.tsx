@@ -1,12 +1,21 @@
 /**
  * The start page's sidebar. All Projects comes first (every project, newest first, wherever it is
- * filed); folders filter that one list. Settings sits at the bottom.
+ * filed); folders filter that one list. Then groups under plain headings that never fold: Learn
+ * (lessons and the wiki), Folders, Shared (Collaboration and the shared vaults). Plugins,
+ * Contribute and Settings sit at the bottom.
  */
 
-import { ChannelTag, CommunityIcon, reaches, useChannel, WikiIcon } from '@bezier/lessons';
+import {
+  ChannelTag,
+  CommunityIcon,
+  type CommunityKind,
+  reaches,
+  useChannel,
+  WikiIcon,
+} from '@bezier/lessons';
 import type { DashboardIndex } from '@bezier/storage';
 import { folderOf } from '@bezier/storage';
-import { FolderPlusIcon, GearIcon, PartIcon, PeopleIcon, SearchIcon } from '@bezier/ui';
+import { FolderPlusIcon, GearIcon, PartIcon, SearchIcon } from '@bezier/ui';
 import { Key, SearchField } from '@bezier/ui/system';
 import { useEffect, useRef } from 'react';
 import { arrowThroughList } from './arrow-focus.js';
@@ -56,6 +65,9 @@ interface LibrarySidebarProps {
   /** The shared vault shown while Shared is the view. */
   sharedVault: string | null;
   onOpenVault: (id: string) => void;
+  /** Which of the wiki and plugins is open while the view is `community`. */
+  communityKind: CommunityKind;
+  onOpenCommunity: (kind: CommunityKind) => void;
 }
 
 export function LibrarySidebar({
@@ -79,10 +91,13 @@ export function LibrarySidebar({
   onSidebarResize,
   sharedVault,
   onOpenVault,
+  communityKind,
+  onOpenCommunity,
 }: LibrarySidebarProps) {
   const searchInput = useRef<HTMLInputElement | null>(null);
   const channel = useChannel();
-  const community = reaches(channel, 'beta');
+  // Plugins run code other people wrote, so they stay on the beta channel.
+  const plugins = reaches(channel, 'beta');
 
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
@@ -194,48 +209,34 @@ export function LibrarySidebar({
           <span>All Projects</span>
           <small>{documents.length}</small>
         </button>
-        <button
-          className="library-nav__item"
-          data-active={view === 'learn' ? '' : undefined}
-          onClick={() => onViewChange('learn')}
-          type="button"
-        >
-          <LearnMark />
+      </nav>
+
+      {/* Both are for learning the app, and both can be written by anyone: one heading, no fold. */}
+      <section aria-label="Learn" className="library-sidebar__section">
+        <header>
           <span>Learn</span>
-        </button>
-        <button
-          className="library-nav__item"
-          data-active={view === 'community' ? '' : undefined}
-          onClick={() => onViewChange('community')}
-          type="button"
-        >
-          {community ? <CommunityIcon /> : <WikiIcon />}
-          <span>{community ? 'Community' : 'Wiki'}</span>
-          {community && <ChannelTag gate="beta" />}
-        </button>
-        {/* Working together, beside Learn and the wiki rather than inside Settings. */}
-        {
+        </header>
+        <nav aria-label="Learn" className="library-sidebar__nav">
           <button
             className="library-nav__item"
-            data-active={view === 'collaboration' ? '' : undefined}
-            onClick={() => onViewChange('collaboration')}
+            data-active={view === 'learn' ? '' : undefined}
+            onClick={() => onViewChange('learn')}
             type="button"
           >
-            <PeopleIcon />
-            <span>Collaboration</span>
+            <LearnMark />
+            <span>Lessons</span>
           </button>
-        }
-        {/* Contribute gets its own entry: the app is unfinished and this is where to report it. */}
-        <button
-          className="library-nav__item"
-          data-active={view === 'contribute' ? '' : undefined}
-          onClick={() => onViewChange('contribute')}
-          type="button"
-        >
-          <HeartIcon />
-          <span>Contribute</span>
-        </button>
-      </nav>
+          <button
+            className="library-nav__item"
+            data-active={view === 'community' && communityKind === 'wiki' ? '' : undefined}
+            onClick={() => onOpenCommunity('wiki')}
+            type="button"
+          >
+            <WikiIcon />
+            <span>Wiki</span>
+          </button>
+        </nav>
+      </section>
 
       <section aria-label="Folders" className="library-sidebar__section">
         <header>
@@ -297,11 +298,38 @@ export function LibrarySidebar({
         </div>
       </section>
 
-      <SharedSection active={view === 'shared' ? sharedVault : null} onOpen={onOpenVault} />
+      <SharedSection
+        active={view === 'shared' ? sharedVault : null}
+        collaboration={view === 'collaboration'}
+        onCollaboration={() => onViewChange('collaboration')}
+        onOpen={onOpenVault}
+      />
 
       <div className="library-sidebar__spacer" />
 
       <nav aria-label="More" className="library-sidebar__nav library-sidebar__nav--foot">
+        {plugins && (
+          <button
+            className="library-nav__item"
+            data-active={view === 'community' && communityKind === 'plugins' ? '' : undefined}
+            onClick={() => onOpenCommunity('plugins')}
+            type="button"
+          >
+            <CommunityIcon />
+            <span>Plugins</span>
+            <ChannelTag gate="beta" />
+          </button>
+        )}
+        {/* Contribute gets its own entry: the app is unfinished and this is where to report it. */}
+        <button
+          className="library-nav__item"
+          data-active={view === 'contribute' ? '' : undefined}
+          onClick={() => onViewChange('contribute')}
+          type="button"
+        >
+          <HeartIcon />
+          <span>Contribute</span>
+        </button>
         <ReportButton
           className="library-nav__item library-nav__item--report"
           label="Report a problem"

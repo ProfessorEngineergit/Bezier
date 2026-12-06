@@ -1,13 +1,14 @@
 /**
  * Release channels: the app starts on stable with beta features hidden; the switch in Settings,
  * Updates applies a channel immediately and shows its name under the logo. Beta adds the parts that
- * reach a server (community, plugins, wiki editing, own servers); there is no third channel.
+ * run code other people wrote (plugins); there is no third channel.
  */
 
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures.js';
 
-const library = (page: Page) => page.getByRole('navigation', { name: 'Library' });
+const learn = (page: Page) => page.getByRole('navigation', { name: 'Learn' });
+const more = (page: Page) => page.getByRole('navigation', { name: 'More' });
 const sections = (page: Page) => page.getByRole('navigation', { name: 'Preference sections' });
 
 async function updates(page: Page): Promise<void> {
@@ -20,32 +21,32 @@ async function updates(page: Page): Promise<void> {
   await sections(page).getByRole('button', { name: 'Updates' }).click();
 }
 
-test('the app starts on stable: a wiki and Collaboration, and no community store', async ({
+test('the app starts on stable: lessons, the wiki, Collaboration and the store settings, no plugins', async ({
   page,
 }) => {
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
-  await expect(library(page).getByRole('button', { name: 'Wiki', exact: true })).toBeVisible();
-  await expect(library(page).getByRole('button', { name: /^Community/ })).toHaveCount(0);
+  await expect(learn(page).getByRole('button', { name: 'Lessons', exact: true })).toBeVisible();
+  await expect(learn(page).getByRole('button', { name: 'Wiki', exact: true })).toBeVisible();
+  await expect(more(page).getByRole('button', { name: /^Plugins/ })).toHaveCount(0);
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveCount(0);
 
   await page
     .getByRole('navigation', { name: 'More' })
     .getByRole('button', { name: 'Settings' })
     .click();
-  // Collaboration is in every channel since 1.5; the community store still only in development.
+  // Collaboration is in every channel since 1.5, the community store since 1.6.5.
   await expect(sections(page).getByRole('button', { name: 'Collaboration' })).toBeVisible();
-  await expect(sections(page).getByRole('button', { name: /^Community/ })).toHaveCount(0);
+  await expect(sections(page).getByRole('button', { name: /^Community/ })).toBeVisible();
 });
 
-test('the wiki on stable is read and not written', async ({ page }) => {
+test('the wiki on stable can be written, its edits go to review', async ({ page }) => {
   await page.goto('/');
-  await library(page).getByRole('button', { name: 'Wiki', exact: true }).click();
+  await learn(page).getByRole('button', { name: 'Wiki', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Getting around' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New article' })).toHaveCount(0);
-  await expect(page.getByRole('radio', { name: 'Leaderboard' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New article' })).toBeVisible();
   await page.getByRole('button', { name: /^Orbit, pan and zoom/ }).click();
-  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible();
 });
 
 test('beta is a channel of its own, with Beta under the logo', async ({ page }) => {
@@ -55,12 +56,12 @@ test('beta is a channel of its own, with Beta under the logo', async ({ page }) 
   await page.getByRole('radio', { name: 'Beta' }).check();
   // No reload: still the same page.
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveText('Beta');
-  // On beta the wiki is part of Community.
-  await expect(library(page).getByRole('button', { name: /^Community/ })).toBeVisible();
+  // Beta adds plugins.
+  await expect(more(page).getByRole('button', { name: /^Plugins/ })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Stable' }).check();
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveCount(0);
-  await expect(library(page).getByRole('button', { name: /^Community/ })).toHaveCount(0);
+  await expect(more(page).getByRole('button', { name: /^Plugins/ })).toHaveCount(0);
 });
 
 test('the switch offers stable and beta, and no code to ask for', async ({ page }) => {
@@ -82,7 +83,7 @@ test('a device left on the old alpha channel is on beta, with everything it had'
   await page.goto('/');
   await expect(page.locator('.library[data-loaded]')).toBeVisible();
   await expect(page.locator('.library-sidebar__titles .beta-tag')).toHaveText('Beta');
-  await expect(library(page).getByRole('button', { name: /^Community/ })).toBeVisible();
+  await expect(more(page).getByRole('button', { name: /^Plugins/ })).toBeVisible();
 });
 
 test('the channel is kept for the next time', async ({ page }) => {

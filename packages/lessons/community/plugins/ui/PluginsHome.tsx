@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Source } from '../../client/sources.js';
-import { CommunityFrame, type CommunityKind } from '../../ui/CommunityFrame.js';
+import { CommunityFrame } from '../../ui/CommunityFrame.js';
 import { UploadIcon } from '../../ui/icons.js';
 import type { Message } from '../../ui/MessageLine.js';
 import type { PluginRuntime } from '../runtime/bridge.js';
@@ -20,7 +20,6 @@ export function PluginsHome({
   runtime,
   stopped = {},
   query = '',
-  onKind,
 }: {
   /** The store's plugins endpoint (`pluginsOf`). */
   source: Source;
@@ -28,7 +27,6 @@ export function PluginsHome({
   stopped?: Record<string, string>;
   /** The start page's search text. */
   query?: string;
-  onKind?: (next: CommunityKind) => void;
 }) {
   const [offline, setOffline] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -65,11 +63,10 @@ export function PluginsHome({
           <UploadIcon /> Publish a plugin
         </button>
       }
-      kind="plugins"
       message={message}
       note={source.name}
       onDismiss={dismiss}
-      onKind={onKind}
+      title="Plugins"
       tools={
         <label className="pl-check">
           <input
