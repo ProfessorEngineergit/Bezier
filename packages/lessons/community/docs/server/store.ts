@@ -1,9 +1,12 @@
 /**
  * Wiki storage: articles and accounts in one SQLite file, pictures in a folder named by hash.
  *
- * Any token holder can change an article and the change is live immediately. Each change is its
- * own row; the newest `approved` row is the live article and earlier ones are `superseded`. A
- * restore is recorded as a new change by the user who made it. Only reviewers can remove articles.
+ * Any token holder can propose a change to any article. Each change is its own row. An author's
+ * change is `pending` and nobody else sees it until a reviewer approves it; the live article stays
+ * the newest `approved` row, and earlier approved rows are `superseded`. A reviewer's own change is
+ * approved at once: the owner of the store does not queue behind themselves. A restore is recorded
+ * as a new change by whoever made it and waits the same way. Rejecting never deletes a row; it is
+ * marked `rejected` with the reviewer's note. Only reviewers can take articles down.
  */
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -54,6 +57,11 @@ export interface Submission {
   body: string;
   images: Record<string, StoredImage>;
   createdAt: string;
+  /** The account that sent it; batches are grouped by it. */
+  account: number;
+  /** For a restore, the version it puts back. */
+  restoredFrom: number | null;
+  decidedAt: string | null;
 }
 
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -71,10 +79,21 @@ const toSubmission = (r: Row): Submission => ({
   body: String(r.body),
   images: JSON.parse(String(r.images)) as Record<string, StoredImage>,
   createdAt: String(r.created_at),
+  account: Number(r.account),
+  restoredFrom:
+    r.restored_from === null || r.restored_from === undefined ? null : Number(r.restored_from),
+  decidedAt: r.decided_at === null || r.decided_at === undefined ? null : String(r.decided_at),
 });
 
-/** The public form of an article. Picture `src` values are server paths the client resolves. */
-export function publicArticle(s: Submission): DocArticle {
+/** Turns a picture's hash into the path it is served at. */
+export type Picture = (hash: string) => string;
+const publicPicture: Picture = (hash) => `/v1/images/${hash}`;
+
+/**
+ * The public form of an article. Picture `src` values are server paths the client resolves; the
+ * review passes its own, since a pending picture is not public.
+ */
+export function publicArticle(s: Submission, picture: Picture = publicPicture): DocArticle {
   return {
     id: s.id,
     title: s.title,
@@ -85,7 +104,7 @@ export function publicArticle(s: Submission): DocArticle {
     images: Object.fromEntries(
       Object.entries(s.images).map(([key, image]) => [
         key,
-        { src: `/v1/images/${image.hash}`, alt: image.alt, arrows: image.arrows },
+        { src: picture(image.hash), alt: image.alt, arrows: image.arrows },
       ]),
     ),
     author: s.author,
@@ -115,6 +134,17 @@ export class DocsStore {
       CREATE INDEX IF NOT EXISTS submissions_id ON submissions (id, status, seq);
       CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status, seq);
     `);
+    // Columns added with review. Existing rows keep their status; they were all decided already.
+    const columns = new Set(
+      (this.db.prepare('PRAGMA table_info(submissions)').all() as Row[]).map((c) => String(c.name)),
+    );
+    const added: [string, string][] = [
+      ['restored_from', 'INTEGER'],
+      ['decided_at', 'TEXT'],
+      ['decided_by', 'TEXT'],
+    ];
+    for (const [name, type] of added)
+      if (!columns.has(name)) this.db.exec(`ALTER TABLE submissions ADD COLUMN ${name} ${type}`);
   }
 
   close(): void {
@@ -174,8 +204,8 @@ export class DocsStore {
   }
 
   /**
-   * Stores a change as the live article. Pictures are written before the row, so a row never
-   * references a missing picture.
+   * Keeps a change: live at once from a reviewer, `pending` from anyone else. Pictures are written
+   * before the row, so a row never references a missing picture.
    */
   async submit(
     who: Account,
@@ -188,11 +218,21 @@ export class DocsStore {
       await this.keepPicture(hash, image.bytes);
       stored[key] = { hash, mime: image.mime, alt: image.alt, arrows: image.arrows };
     }
-    const status: Status = 'approved';
+    return this.insert(who, article, JSON.stringify(stored), null);
+  }
+
+  private insert(
+    who: Account,
+    article: Pick<Submission, 'id' | 'title' | 'area' | 'summary' | 'keywords' | 'body'>,
+    images: string,
+    restoredFrom: number | null,
+  ): { seq: number; status: Status } {
+    const status: Status = who.role === 'reviewer' ? 'approved' : 'pending';
+    const now = new Date().toISOString();
     const result = this.db
       .prepare(
-        `INSERT INTO submissions (id, account, author, status, title, area, summary, keywords, body, images, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        `INSERT INTO submissions (id, account, author, status, title, area, summary, keywords, body, images, created_at, restored_from, decided_at, decided_by)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
       .run(
         article.id,
@@ -204,11 +244,14 @@ export class DocsStore {
         article.summary,
         article.keywords,
         article.body,
-        JSON.stringify(stored),
-        new Date().toISOString(),
+        images,
+        now,
+        restoredFrom,
+        status === 'approved' ? now : null,
+        status === 'approved' ? who.name : null,
       );
     const seq = Number(result.lastInsertRowid);
-    this.supersede(article.id, seq);
+    if (status === 'approved') this.supersede(article.id, seq);
     return { seq, status };
   }
 
@@ -239,30 +282,53 @@ export class DocsStore {
       : null;
   }
 
-  /** Restores an earlier version as a new change by `who`. */
-  restore(who: Account, id: string, seq: number): { seq: number } | null {
+  /** Restores an earlier version as a new change by `who`; it waits for review like any other. */
+  restore(who: Account, id: string, seq: number): { seq: number; status: Status } | null {
     const old = this.revision(id, seq);
     if (old === null) return null;
-    const result = this.db
-      .prepare(
-        `INSERT INTO submissions (id, account, author, status, title, area, summary, keywords, body, images, created_at)
-         VALUES (?,?,?,'approved',?,?,?,?,?,?,?)`,
-      )
-      .run(
-        id,
-        who.id,
-        who.name,
-        old.title,
-        old.area,
-        old.summary,
-        old.keywords,
-        old.body,
-        JSON.stringify(old.images),
-        new Date().toISOString(),
-      );
-    const next = Number(result.lastInsertRowid);
-    this.supersede(id, next);
-    return { seq: next };
+    return this.insert(who, old, JSON.stringify(old.images), seq);
+  }
+
+  /** Every change waiting for review, oldest first. */
+  pending(): Submission[] {
+    return (
+      this.db
+        .prepare("SELECT * FROM submissions WHERE status = 'pending' ORDER BY seq")
+        .all() as Row[]
+    ).map(toSubmission);
+  }
+
+  /**
+   * Approves or rejects pending changes, in order, with a note their authors see. An approved
+   * change becomes the live article; when one decision approves several changes to the same
+   * article, the last one is live and the earlier ones are kept as superseded versions. Returns the
+   * seqs that were still pending and are now decided.
+   */
+  decide(
+    seqs: readonly number[],
+    decision: 'approved' | 'rejected',
+    note: string,
+    by: string,
+  ): number[] {
+    const done: number[] = [];
+    const now = new Date().toISOString();
+    const mark = this.db.prepare(
+      "UPDATE submissions SET status = ?, note = ?, decided_at = ?, decided_by = ? WHERE seq = ? AND status = 'pending'",
+    );
+    this.db.exec('BEGIN');
+    try {
+      for (const seq of [...seqs].sort((a, b) => a - b)) {
+        if (mark.run(decision, note, now, by, seq).changes === 0) continue;
+        done.push(seq);
+        const row = decision === 'approved' ? this.get(seq) : null;
+        if (row !== null) this.supersede(row.id, seq);
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    return done;
   }
 
   private supersede(id: string, except: number): void {
@@ -345,11 +411,18 @@ export class DocsStore {
 
   // ---- pictures -------------------------------------------------------------------------------
 
-  async picture(hash: string): Promise<{ bytes: Uint8Array; mime: SentImage['mime'] } | null> {
-    // Serve pictures of live and superseded versions (the history shows them), not removed ones.
+  /**
+   * A picture of a live or superseded version (the history shows them), never of a removed one.
+   * With `pending`, also one that waits for review; only the review asks for that.
+   */
+  async picture(
+    hash: string,
+    pending = false,
+  ): Promise<{ bytes: Uint8Array; mime: SentImage['mime'] } | null> {
+    const statuses = pending ? "('approved','superseded','pending')" : "('approved','superseded')";
     const row = this.db
       .prepare(
-        "SELECT images FROM submissions WHERE status IN ('approved','superseded') AND images LIKE ? LIMIT 1",
+        `SELECT images FROM submissions WHERE status IN ${statuses} AND images LIKE ? LIMIT 1`,
       )
       .get(`%${hash}%`) as Row | undefined;
     if (row === undefined) return null;

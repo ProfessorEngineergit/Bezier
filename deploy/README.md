@@ -47,6 +47,12 @@ docker compose -f deploy/compose.yaml exec store node dist-server/cli.js account
 docker compose -f deploy/compose.yaml exec store node dist-server/cli.js pending
 docker compose -f deploy/compose.yaml exec store node dist-server/cli.js approve <id>
 
+# Wiki changes from authors wait in batches; b<n> is a batch, a plain number one change
+docker compose -f deploy/compose.yaml exec store node dist-server/docs-cli.js pending
+docker compose -f deploy/compose.yaml exec store node dist-server/docs-cli.js diff <seq>
+docker compose -f deploy/compose.yaml exec store node dist-server/docs-cli.js approve b<n> [note]
+docker compose -f deploy/compose.yaml exec store node dist-server/docs-cli.js reject <seq> [note]
+
 # Every copy of every sync object checked and repaired; run nightly (cron or a timer)
 docker compose -f deploy/compose.yaml --profile maintenance run --rm scrub
 

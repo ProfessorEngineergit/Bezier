@@ -51,7 +51,7 @@ const front = createFront({
 const host = process.env.STORE_HOST ?? '127.0.0.1';
 const port = Number(process.env.STORE_PORT ?? 8790);
 front.listen(port, host, () => {
-  console.log(`Community store listening on http://${host}:${port} (/lessons and /plugins)`);
+  console.log(`Community store listening on http://${host}:${port} (/lessons, /plugins, /docs)`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

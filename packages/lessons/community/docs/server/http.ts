@@ -1,8 +1,11 @@
 /**
  * The wiki API, version 1.
  *
- * Reading is public. Writing needs an operator-issued token, and changes go live immediately.
- * Every version is kept; restoring an earlier one is recorded as a new change.
+ * Reading is public. Writing needs an operator-issued token. An author's change, a restore
+ * included, waits for a reviewer and is answered `202 pending`; a reviewer's goes live at once with
+ * `201 approved`. Only a reviewer token reaches `/v1/review`: the pending changes in batches
+ * (review.ts), and approving or rejecting a batch or one change with a note the author reads in
+ * `GET /v1/mine`. Every version is kept; restoring an earlier one is recorded as a new change.
  */
 
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
@@ -11,10 +14,13 @@ import { RateLimiter } from '../../server/rate-limit.js';
 import { LIMITS } from '../format/article.js';
 import { Refused, readSubmission } from './check.js';
 import type { DocsConfig } from './config.js';
+import { batchesOf, seqsToDecide } from './review.js';
 import { type DocsStore, publicArticle } from './store.js';
 
 const PAGE = 24;
 const HASH = /^[0-9a-f]{64}$/;
+/** Where the review serves a picture that may still be pending. */
+const reviewPicture = (hash: string) => `/v1/review/images/${hash}`;
 /** Maximum request body: every picture as base64 plus the text. */
 const MAX_BODY = (LIMITS.images * LIMITS.imageBytes * 4) / 3 + LIMITS.body * 4;
 
@@ -36,6 +42,12 @@ export function createDocsApp(
         'This store needs a token to write articles. Ask its owner for one.',
       );
     return found;
+  }
+
+  function reviewer(req: IncomingMessage) {
+    const who = account(req);
+    if (who.role !== 'reviewer') throw new HttpError(403, 'Only a reviewer can do that.');
+    return who;
   }
 
   const parse = async (req: IncomingMessage): Promise<unknown> => {
@@ -66,7 +78,54 @@ export function createDocsApp(
     }
     const { id } = submitted.article;
     const { seq, status } = await store.submit(who, submitted.article, submitted.images);
-    json(req, res, 201, { id, seq, status });
+    json(req, res, status === 'approved' ? 201 : 202, { id, seq, status });
+  }
+
+  async function review(req: IncomingMessage, res: ServerResponse, path: string) {
+    const who = reviewer(req);
+    const batches = () => batchesOf(store.pending(), (id) => store.live(id), reviewPicture);
+    if (path === '/v1/review' && req.method === 'GET')
+      return json(req, res, 200, { batches: batches() });
+    const image = /^\/v1\/review\/images\/([0-9a-f]{64})$/.exec(path);
+    if (image?.[1] !== undefined && req.method === 'GET') {
+      const found = await store.picture(image[1], true);
+      if (found === null) throw new HttpError(404, 'There is no such picture.');
+      res.writeHead(
+        200,
+        headers(req, {
+          'Content-Type': found.mime,
+          'Content-Length': String(found.bytes.byteLength),
+          'Cache-Control': 'private, max-age=3600',
+        }),
+      );
+      res.end(found.bytes);
+      return;
+    }
+    const decision = /^\/v1\/review\/(batches|changes)\/(\d{1,12})\/(approve|reject)$/.exec(path);
+    if (decision?.[1] === undefined || decision[2] === undefined || req.method !== 'POST')
+      throw new HttpError(404, 'There is nothing here.');
+    const sent = (await parse(req)) as { note?: unknown; upTo?: unknown } | null;
+    const note = typeof sent?.note === 'string' ? sent.note.trim().slice(0, 500) : '';
+    const upTo = typeof sent?.upTo === 'number' ? sent.upTo : undefined;
+    const target = Number(decision[2]);
+    const seqs = seqsToDecide(
+      batches(),
+      decision[1] === 'batches'
+        ? { batch: target, ...(upTo === undefined ? {} : { upTo }) }
+        : { seq: target },
+    );
+    if (seqs === null || seqs.length === 0)
+      throw new HttpError(404, 'That is not waiting for review any more.');
+    const decided = store.decide(
+      seqs,
+      decision[3] === 'approve' ? 'approved' : 'rejected',
+      note,
+      who.name,
+    );
+    return json(req, res, 200, {
+      decided,
+      status: decision[3] === 'approve' ? 'approved' : 'rejected',
+    });
   }
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<unknown> {
@@ -91,14 +150,19 @@ export function createDocsApp(
     }
     if (path === '/v1/mine' && req.method === 'GET') {
       const articles = store.byAccount(account(req).id).map((s) => ({
+        seq: s.seq,
         id: s.id,
         title: s.title,
         status: s.status,
         note: s.note,
+        createdAt: s.createdAt,
+        decidedAt: s.decidedAt,
+        ...(s.restoredFrom === null ? {} : { restoredFrom: s.restoredFrom }),
       }));
       return json(req, res, 200, { articles });
     }
     if (path === '/v1/docs' && req.method === 'POST') return submit(req, res);
+    if (path === '/v1/review' || path.startsWith('/v1/review/')) return review(req, res, path);
     if (path === '/v1/docs' && req.method === 'GET') {
       const cursor = url.searchParams.get('cursor');
       const before = cursor === null ? Number.MAX_SAFE_INTEGER : Number(cursor);
@@ -109,7 +173,7 @@ export function createDocsApp(
         res,
         200,
         {
-          articles: page.articles.map(publicArticle),
+          articles: page.articles.map((s) => publicArticle(s)),
           ...(page.next === undefined ? {} : { next: page.next }),
         },
         'public, max-age=30',
@@ -137,7 +201,11 @@ export function createDocsApp(
       const sent = (await parse(req)) as { seq?: unknown } | null;
       const done = typeof sent?.seq === 'number' ? store.restore(who, restore[1], sent.seq) : null;
       if (done === null) throw new HttpError(404, 'There is no such version.');
-      return json(req, res, 201, { id: restore[1], seq: done.seq, status: 'approved' });
+      return json(req, res, done.status === 'approved' ? 201 : 202, {
+        id: restore[1],
+        seq: done.seq,
+        status: done.status,
+      });
     }
     const picture = /^\/v1\/images\/([0-9a-f]{64})$/.exec(path);
     if (picture?.[1] !== undefined && HASH.test(picture[1]) && req.method === 'GET') {

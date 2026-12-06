@@ -1,6 +1,10 @@
 /** Client for the wiki API (server/http.ts). */
 
 import type { Arrow, DocArea, DocArticle } from '../format/article.js';
+import type { ReviewBatch } from '../format/review.js';
+
+export type { DiffLine } from '../format/diff.js';
+export type { FieldChange, ImageChange, ReviewBatch, ReviewChange } from '../format/review.js';
 
 type Fetch = typeof fetch;
 
@@ -33,6 +37,14 @@ async function call(
   path: string,
   options: { token?: string; payload?: unknown; signal?: AbortSignal; fetchImpl?: Fetch } = {},
 ): Promise<unknown> {
+  return (await request(source, path, options)).json().catch(() => null);
+}
+
+async function request(
+  source: DocsSource,
+  path: string,
+  options: { token?: string; payload?: unknown; signal?: AbortSignal; fetchImpl?: Fetch } = {},
+): Promise<Response> {
   const { token, payload, signal, fetchImpl = fetch } = options;
   let response: Response;
   try {
@@ -48,12 +60,12 @@ async function call(
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new Error(`${source.name} did not answer. Check your connection and try again.`);
   }
-  const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
     const sentence = (body as { error?: unknown } | null)?.error;
     throw new Error(typeof sentence === 'string' ? sentence : `${source.name} refused that.`);
   }
-  return body;
+  return response;
 }
 
 /** Resolves server picture paths to loadable URLs. */
@@ -100,32 +112,125 @@ export async function getDoc(
   return resolve(source, article);
 }
 
+export type Role = 'author' | 'reviewer';
+
 export async function whoAmI(
   source: DocsSource,
   token: string,
-): Promise<{ name: string; role: 'author' | 'reviewer' }> {
-  return (await call(source, '/v1/me', { token })) as { name: string; role: 'author' | 'reviewer' };
+): Promise<{ name: string; role: Role }> {
+  return (await call(source, '/v1/me', { token })) as { name: string; role: Role };
+}
+
+/** Whether this token may review: the app shows the review screen only then. */
+export async function isReviewer(source: DocsSource, token: string): Promise<boolean> {
+  return (await whoAmI(source, token)).role === 'reviewer';
+}
+
+/**
+ * What became of a change. `pending` waits for a reviewer; `approved` is or was live (`superseded`
+ * once a later version replaced it); `rejected` was turned down or taken down, with the note.
+ */
+export type ChangeStatus = 'pending' | 'approved' | 'rejected' | 'superseded';
+
+/** The answer to sending a change or a restore: live at once for a reviewer, else pending. */
+export interface Sent {
+  id: string;
+  seq: number;
+  status: 'pending' | 'approved';
 }
 
 export async function sendArticle(
   source: DocsSource,
   token: string,
   outgoing: Outgoing,
-): Promise<{ id: string; seq: number }> {
-  return (await call(source, '/v1/docs', { token, payload: outgoing })) as {
-    id: string;
-    seq: number;
-  };
+): Promise<Sent> {
+  return (await call(source, '/v1/docs', { token, payload: outgoing })) as Sent;
 }
 
-export async function myArticles(
+/** One of the caller's own changes, newest first in `myArticles`. */
+export interface MyChange {
+  seq: number;
+  id: string;
+  title: string;
+  status: ChangeStatus;
+  /** The reviewer's note, if any; `taken down` for a removed article. */
+  note: string;
+  createdAt: string;
+  decidedAt: string | null;
+  restoredFrom?: number;
+}
+
+export async function myArticles(source: DocsSource, token: string): Promise<MyChange[]> {
+  const body = (await call(source, '/v1/mine', { token })) as { articles: MyChange[] };
+  return body.articles;
+}
+
+/** The caller's newest change to one article, e.g. so the editor can say it is waiting. */
+export async function myLatestChange(
   source: DocsSource,
   token: string,
-): Promise<{ id: string; title: string; status: string; note: string }[]> {
-  const body = (await call(source, '/v1/mine', { token })) as {
-    articles: { id: string; title: string; status: string; note: string }[];
-  };
-  return body.articles;
+  id: string,
+): Promise<MyChange | null> {
+  return (await myArticles(source, token)).find((change) => change.id === id) ?? null;
+}
+
+/**
+ * The review queue, reviewer tokens only. Picture `src` values are resolved like an article's;
+ * pending ones (under `/v1/review/images/`) need the token, so load them with `reviewPicture`.
+ */
+export async function pendingBatches(source: DocsSource, token: string): Promise<ReviewBatch[]> {
+  const body = (await call(source, '/v1/review', { token })) as { batches: ReviewBatch[] };
+  return body.batches.map((batch) => ({
+    ...batch,
+    changes: batch.changes.map((change) => ({
+      ...change,
+      old: change.old === null ? null : resolve(source, change.old),
+      new: resolve(source, change.new),
+    })),
+  }));
+}
+
+/** A picture of a pending change, fetched with the reviewer's token. */
+export async function reviewPicture(source: DocsSource, token: string, src: string): Promise<Blob> {
+  const path = src.startsWith(source.url) ? src.slice(source.url.length) : src;
+  return (await request(source, path, { token })).blob();
+}
+
+export interface Decided {
+  /** The seqs this decision moved out of pending. */
+  decided: number[];
+  status: 'approved' | 'rejected';
+}
+
+/**
+ * Approves or rejects a whole batch. Pass the batch's `last` as shown, so changes the author sent
+ * after the reviewer opened it stay pending. The note is what the author reads in `myArticles`.
+ */
+export async function decideBatch(
+  source: DocsSource,
+  token: string,
+  batch: Pick<ReviewBatch, 'id' | 'last'>,
+  decision: 'approve' | 'reject',
+  note = '',
+): Promise<Decided> {
+  return (await call(source, `/v1/review/batches/${batch.id}/${decision}`, {
+    token,
+    payload: { note, upTo: batch.last },
+  })) as Decided;
+}
+
+/** Approves or rejects one entry of a batch, by its `seq` (its earlier steps go with it). */
+export async function decideChange(
+  source: DocsSource,
+  token: string,
+  seq: number,
+  decision: 'approve' | 'reject',
+  note = '',
+): Promise<Decided> {
+  return (await call(source, `/v1/review/changes/${seq}/${decision}`, {
+    token,
+    payload: { note },
+  })) as Decided;
 }
 
 /** An entry in an article's version history. */
@@ -153,12 +258,18 @@ export async function versionOf(source: DocsSource, id: string, seq: number): Pr
   return resolve(source, article);
 }
 
-/** Restores an earlier version as a new change by the caller, live immediately. */
+/**
+ * Restores an earlier version as a new change by the caller: live at once for a reviewer, pending
+ * for an author.
+ */
 export async function restoreVersion(
   source: DocsSource,
   token: string,
   id: string,
   seq: number,
-): Promise<void> {
-  await call(source, `/v1/docs/${encodeURIComponent(id)}/restore`, { token, payload: { seq } });
+): Promise<Sent> {
+  return (await call(source, `/v1/docs/${encodeURIComponent(id)}/restore`, {
+    token,
+    payload: { seq },
+  })) as Sent;
 }

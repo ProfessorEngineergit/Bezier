@@ -18,6 +18,7 @@ the editor:
 | `ui/` | the Community page as React components: `CommunityLessons` (the community's lesson cards on Learn, download → open, behind Learn's switch), `SourcesDialog` (add, switch off, remove servers), `UploadDialog` (send for review, see what became of earlier uploads) |
 | `server/` | upload, review, serve. Node 22, no dependencies beyond `fflate`; SQLite through `node:sqlite` |
 | `server/cli.ts` | the operator's tools: accounts, review, approve, reject, remove. Run on the machine, never over the network |
+| `docs/` | the wiki: format, client, editor, server and its CLI (`docs/server/cli.ts`); see [The wiki](#the-wiki) |
 | `dev/` | the page on its own (`pnpm dev`, then `/community/dev/index.html`) and a seeded development server (`node dist-server/dev.js`, port 8788, token `dev-token-for-local-testing-only`) |
 
 ## Where it is in the app
@@ -53,6 +54,50 @@ Reading is public, uploading needs `Authorization: Bearer <token>`.
 `CatalogEntry` is in `client/catalog.ts`. `GET /v1/info` answers
 `{ name, description, uploads, limits }`; the app reads it when a server is
 added, so a mistyped address is refused instead of kept.
+
+## The wiki
+
+`docs/` is the wiki under `/docs`: articles in Markdown with pictures and arrows. Reading is public;
+writing needs a token from `docs-cli.js account-add <name> [author|reviewer]`. Every change is its own
+row and nothing is ever deleted.
+
+**An author's change waits for a reviewer.** It is answered `202 { status: "pending" }`, and the live
+article stays the last approved one until a reviewer approves it. A restore of an older version waits
+the same way. A reviewer's own change, or restore, is live at once (`201 approved`). Rejecting marks the
+change `rejected` with a note; the author reads it in `GET /v1/mine`.
+
+**Batches.** The queue groups pending changes by author: a run with no gap over 30 minutes between two
+changes is one batch, named by its first change's seq (`docs/server/review.ts`). Inside a batch, the
+changes to one article are one entry with the live text (`old`), the change (`new`), the fields that
+differ and a line diff of the body, computed on the server so the app and the CLI show the same. A
+decision on an entry covers its earlier steps too. A batch decision takes `upTo`, the batch's `last`
+as the reviewer saw it, so a change sent meanwhile stays pending.
+
+| | | |
+| --- | --- | --- |
+| `GET /v1/docs?q=&cursor=` | `{ articles: DocArticle[], next? }` | live articles, newest first |
+| `GET /v1/docs/:id`, `…/history`, `…/versions/:seq` | | live, approved and superseded versions only |
+| `POST /v1/docs` | `201` or `202 { id, seq, status }` | an article and its pictures |
+| `POST /v1/docs/:id/restore` | `201` or `202 { id, seq, status }` | `{ seq }` of the version to put back |
+| `GET /v1/me` | `{ name, role }` | `role` is `author` or `reviewer`; the app shows the review only to a reviewer |
+| `GET /v1/mine` | `{ articles: { seq, id, title, status, note, createdAt, decidedAt, restoredFrom? }[] }` | the token's own changes, newest first |
+| `GET /v1/review` | `{ batches: ReviewBatch[] }` | reviewer only; types in `docs/format/review.ts` |
+| `POST /v1/review/batches/:id/approve`, `…/reject` | `{ decided: number[], status }` | reviewer only; `{ note?, upTo? }` |
+| `POST /v1/review/changes/:seq/approve`, `…/reject` | `{ decided: number[], status }` | reviewer only; `{ note? }` |
+| `GET /v1/review/images/:hash` | the picture | reviewer only; a pending picture is not served under `/v1/images` |
+
+Without a token the review answers `401`, with an author's token `403`. The client is
+`docs/client/api.ts` (`pendingBatches`, `decideBatch`, `decideChange`, `reviewPicture`, `isReviewer`,
+`myArticles`). On the machine:
+
+```bash
+node dist-server/docs-cli.js pending            # batches and their articles, with +/- line counts
+node dist-server/docs-cli.js diff <seq>         # one change against the live article
+node dist-server/docs-cli.js approve b<n> [note]   # a whole batch; a plain number is one change
+node dist-server/docs-cli.js reject <seq> [note]
+```
+
+A database from before review opens as it was: the new columns are added empty and no status changes.
 
 ## How uploads are kept safe
 
