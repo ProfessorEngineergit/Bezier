@@ -1,9 +1,11 @@
 /* The landing page: hero, numbers, what's new. Uses tokens and the start page's controls. */
 
 .landing {
+  /* Left-aligned and as wide as the window: on a wide window the hero's type grows with it instead
+     of leaving the right half empty (`cqi` is a hundredth of this width). */
+  container-type: inline-size;
   display: grid;
   gap: 40px;
-  max-width: 1180px;
   padding-bottom: 56px;
 }
 
@@ -24,7 +26,8 @@
   margin: 0;
   color: var(--text);
   font:
-    700 calc(var(--text-size) * 3.67) / 1.02 "Archivo Brand",
+    700 clamp(calc(var(--text-size) * 3.67), 4.4cqi, calc(var(--text-size) * 11)) / 1.02
+    "Archivo Brand",
     var(--font);
   font-stretch: 114%;
   letter-spacing: -0.015em;
@@ -34,7 +37,7 @@
   max-width: 34ch;
   margin: 0;
   color: var(--text-dim);
-  font-size: calc(var(--text-size) * 7 / 6);
+  font-size: clamp(calc(var(--text-size) * 7 / 6), 1.1cqi, calc(var(--text-size) * 2.6));
   line-height: 1.5;
 }
 
@@ -175,7 +178,8 @@
 
 .landing__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* auto-fit: a few cards share a wide row instead of leaving empty columns on the right. */
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 12px;
 }
 
