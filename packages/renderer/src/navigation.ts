@@ -40,8 +40,17 @@ const MAX_DISTANCE = 100_000;
 const MIN_ZOOM = 0.001;
 const MAX_ZOOM = 100_000;
 
-/** A drag turns the model about as far as the pointer travels (the library default is slower). */
-const ROTATE_SPEED = 1.15;
+/**
+ * Rotate and zoom at the user's speed 1, tuned against each other; the speed setting scales both
+ * so the balance stays. Raised by 1.75 from the first tuning (rotate 1.15, zoom 1) in 1.6.5.
+ * A pan has no speed: the point grabbed stays under the cursor (`grabScale`).
+ */
+const ROTATE_SPEED = 2;
+const ZOOM_SPEED = 1.75;
+
+/** The range of the speed setting, as a factor on the speeds above. */
+export const MIN_NAV_SPEED = 0.25;
+export const MAX_NAV_SPEED = 3;
 
 /**
  * Share of a pending movement spent per frame, per gesture (`dampingFactor` is set as each gesture
@@ -50,12 +59,6 @@ const ROTATE_SPEED = 1.15;
  */
 const ROTATE_DAMPING = 1;
 const PAN_DAMPING = 0.25;
-
-/**
- * Zoom per wheel notch, shared by both projections (dolly and frustum) so they feel alike. Set
- * explicitly rather than left at the library default.
- */
-const ZOOM_SPEED = 1;
 
 /** The user's navigation: a preset, with each action overridable (`navigation-map.ts`). */
 export interface NavigationPrefs {
@@ -71,6 +74,8 @@ export interface NavigationPrefs {
    * wrong in WebKit, so the user can say.
    */
   scrollDevice: 'auto' | 'mouse' | 'trackpad';
+  /** How fast the view moves, as a factor on the tuned speeds (1 = as tuned). */
+  speed: number;
 }
 
 export const DEFAULT_NAVIGATION: NavigationPrefs = {
@@ -79,6 +84,7 @@ export const DEFAULT_NAVIGATION: NavigationPrefs = {
   scrolls: {},
   invertZoom: false,
   scrollDevice: 'auto',
+  speed: 1,
 };
 
 /** How a press's damping is chosen: a pan glides, an orbit stops with the hand. */
@@ -208,7 +214,6 @@ export function installNavigation(
   allowTumble(controls);
   controls.enableDamping = true;
   controls.dampingFactor = ROTATE_DAMPING;
-  controls.rotateSpeed = ROTATE_SPEED;
   // Zoom toward the cursor, not the screen centre.
   controls.zoomToCursor = true;
   controls.minDistance = MIN_DISTANCE;
@@ -223,8 +228,11 @@ export function installNavigation(
   const apply = (next: NavigationPrefs) => {
     map = resolveNavigation(next.preset, next.drags, next.scrolls);
     device = next.scrollDevice;
-    // Negative reverses the wheel; OrbitControls multiplies by this.
-    controls.zoomSpeed = next.invertZoom ? -ZOOM_SPEED : ZOOM_SPEED;
+    const speed = Math.min(MAX_NAV_SPEED, Math.max(MIN_NAV_SPEED, next.speed));
+    controls.rotateSpeed = ROTATE_SPEED * speed;
+    // Negative reverses the wheel; OrbitControls multiplies by this. Zoom covers both projections
+    // (dolly and frustum) so they feel alike.
+    controls.zoomSpeed = (next.invertZoom ? -ZOOM_SPEED : ZOOM_SPEED) * speed;
   };
   apply(prefs);
 
@@ -243,6 +251,7 @@ export function installNavigation(
       RIGHT: event.button === 2 ? binding : (-1 as MOUSE),
     };
     controls.dampingFactor = dampingFor(action);
+    if (action === 'pan') controls.panSpeed = grabScale(event.clientX, event.clientY);
   };
   // Two-finger trackpad scrolls orbit or pan per the preset; pinches and real wheels go to
   // OrbitControls' zoom. Which one sent a scroll is learned across scrolls (scroll-device.ts).
@@ -258,6 +267,29 @@ export function installNavigation(
   let probedAt = -Infinity;
   const slid = new Vector3();
   const hit = new Vector3();
+  const grabbed = new Vector3();
+  /**
+   * OrbitControls pans so that points at the pivot's depth follow the pointer; a surface nearer or
+   * farther would run ahead of it or lag. The pan is scaled by the depth of the surface under the
+   * pointer against the pivot's, so the point grabbed stays under the cursor.
+   */
+  const grabScale = (clientX: number, clientY: number): number => {
+    const camera = controls.object as PerspectiveCamera;
+    if (probe === null || element === null || camera.isPerspectiveCamera !== true) return 1;
+    const box = element.getBoundingClientRect();
+    const found = probe(clientX - box.left, clientY - box.top);
+    if (found === null) return 1;
+    grabbed.copy(controls.target).sub(camera.position);
+    const pivot = grabbed.length();
+    if (pivot === 0) return 1;
+    grabbed.divideScalar(pivot);
+    const depth =
+      (found.x - camera.position.x) * grabbed.x +
+      (found.y - camera.position.y) * grabbed.y +
+      (found.z - camera.position.z) * grabbed.z;
+    if (depth <= MIN_DISTANCE) return 1;
+    return Math.min(1000, Math.max(0.001, depth / pivot));
+  };
   /** Moves the orbit target to the surface under the cursor before a zoom step (`zoomPivot`). */
   const pivotOnSurface = (event: WheelEvent) => {
     const camera = controls.object as PerspectiveCamera;
@@ -307,7 +339,8 @@ export function installNavigation(
       internals._rotateLeft(((2 * Math.PI * -event.deltaX) / height) * controls.rotateSpeed);
       internals._rotateUp(((2 * Math.PI * -event.deltaY) / height) * controls.rotateSpeed);
     } else {
-      internals._pan(-event.deltaX, -event.deltaY);
+      controls.panSpeed = grabScale(event.clientX, event.clientY);
+      internals._pan(-event.deltaX * controls.panSpeed, -event.deltaY * controls.panSpeed);
     }
     controls.update();
   };

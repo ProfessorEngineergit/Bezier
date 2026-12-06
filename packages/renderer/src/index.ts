@@ -85,7 +85,12 @@ export function createViewport(options: ViewportOptions): Viewport {
 }
 export { type Framing, frameBounds } from './framing.js';
 export { setMotionPreference } from './interaction-quality.js';
-export { DEFAULT_NAVIGATION, type NavigationPrefs } from './navigation.js';
+export {
+  DEFAULT_NAVIGATION,
+  MAX_NAV_SPEED,
+  MIN_NAV_SPEED,
+  type NavigationPrefs,
+} from './navigation.js';
 export {
   DRAG_CHOICES,
   type DragBinding,

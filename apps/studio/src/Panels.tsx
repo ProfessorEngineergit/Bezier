@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 
 import type { SavedView } from '@bezier/core';
+import type { NavigationPrefs } from '@bezier/renderer';
 import {
   type DetailChoice,
   MODEL_RIGHT_RAIL,
   QUICK_SETTINGS,
   type RailGroup,
   RIGHT_RAIL,
-  type ScrollDeviceChoice,
   type ThemeChoice,
   VIEW_TABS,
   ViewPanel,
@@ -92,9 +92,10 @@ interface RightViewPanelDeps {
   onDetail: (detail: DetailChoice) => void;
   smoothness: number;
   onSmoothness: (smoothness: number) => void;
-  scrollDevice: ScrollDeviceChoice;
+  /** Navigation preferences: the quick settings offer the scroll device and the speed. */
+  navigation: NavigationPrefs;
+  onNavigation: (navigation: NavigationPrefs) => void;
   scrollSeen: 'mouse' | 'trackpad' | null;
-  onScrollDevice: (device: ScrollDeviceChoice) => void;
   /** The document's saved views (`SavedViews.tsx`), below the standard ones. */
   savedViews: readonly SavedView[];
   run: Run;
@@ -120,9 +121,9 @@ export function RightViewPanel({
   onDetail,
   smoothness,
   onSmoothness,
-  scrollDevice,
+  navigation,
+  onNavigation,
   scrollSeen,
-  onScrollDevice,
   savedViews,
   run,
 }: RightViewPanelDeps) {
@@ -147,11 +148,13 @@ export function RightViewPanel({
         }}
         detail={detail}
         onDetail={onDetail}
-        onScrollDevice={onScrollDevice}
+        onScrollDevice={(scrollDevice) => onNavigation({ ...navigation, scrollDevice })}
         onSmoothness={onSmoothness}
         smoothness={smoothness}
+        onSpeed={(speed) => onNavigation({ ...navigation, speed })}
+        speed={navigation.speed}
         onTheme={onTheme}
-        scrollDevice={scrollDevice}
+        scrollDevice={navigation.scrollDevice}
         scrollSeen={scrollSeen}
         savedViews={
           <SavedViews onChosen={onClose} run={run} viewportRef={viewportRef} views={savedViews} />

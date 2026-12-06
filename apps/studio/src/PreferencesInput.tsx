@@ -21,6 +21,7 @@ import {
   type KeymapPresetId,
   keyConflicts,
   resolveKeymap,
+  SpeedSlider,
 } from '@bezier/ui';
 import { Button } from '@bezier/ui/system';
 import { useEffect, useState } from 'react';
@@ -92,6 +93,15 @@ export function NavigationSettings({ prefs, set }: { prefs: AppPrefs; set: Sette
             </Button>
           </Row>
         )}
+      </Group>
+
+      <Group
+        label="Speed"
+        note="How fast orbit, pan and zoom move, all three together. Also in the quick settings beside the model."
+      >
+        <div className="prefs-slider">
+          <SpeedSlider onChange={(speed) => change({ speed })} value={navigation.speed} />
+        </div>
       </Group>
 
       <Group label="Mouse">

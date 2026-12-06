@@ -785,11 +785,9 @@ export function App() {
           onDetail={(detail) => setPrefs({ ...prefs, detail })}
           smoothness={prefs.smoothness}
           onSmoothness={(smoothness) => setPrefs({ ...prefs, smoothness })}
-          scrollDevice={prefs.navigation.scrollDevice}
+          navigation={prefs.navigation}
+          onNavigation={(navigation) => setPrefs({ ...prefs, navigation })}
           scrollSeen={scrollSeen}
-          onScrollDevice={(scrollDevice) =>
-            setPrefs({ ...prefs, navigation: { ...prefs.navigation, scrollDevice } })
-          }
         />
       )}
 

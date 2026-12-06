@@ -57,7 +57,8 @@ async function nudge(page: Page): Promise<void> {
   const y = rect.y + rect.height * 0.5;
   await page.mouse.move(x, y);
   await page.mouse.down({ button: 'right' });
-  await page.mouse.move(x + 60, y + 30, { steps: 6 });
+  // A small turn, well under 45 degrees at the default speed (rotate 2 since 1.6.5).
+  await page.mouse.move(x + 34, y + 17, { steps: 6 });
   await page.mouse.up({ button: 'right' });
   await settled(page, before);
 }
@@ -429,4 +430,34 @@ test('Automatic scrolling follows a mouse plugged in and the trackpad after it',
   const after = await still(page);
   expect(turned(back, after)).toBeGreaterThan(1e-4);
   expect(Math.abs(after.distance - back.distance)).toBeLessThan(back.distance * 0.01);
+});
+
+test('a pan keeps the point grabbed under the cursor', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bezier.e2e', '1'));
+  await openApp(page);
+  await addBox(page);
+  const rect = await canvasRect(page);
+  const at = { x: rect.width * 0.5, y: rect.height * 0.5 };
+  type Hook = {
+    pick(x: number, y: number): { point: { x: number; y: number; z: number } } | null;
+    project(x: number, y: number, z: number): { x: number; y: number } | null;
+  };
+  const grabbed = await page.evaluate(
+    (p) => (window as unknown as { __bezierViewport: Hook }).__bezierViewport.pick(p.x, p.y)?.point,
+    at,
+  );
+  if (grabbed === undefined) throw new Error('nothing under the cursor');
+  await page.mouse.move(rect.x + at.x, rect.y + at.y);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(rect.x + at.x + 120, rect.y + at.y + 40, { steps: 12 });
+  await page.mouse.up({ button: 'middle' });
+  // The pan glides to its end.
+  await page.waitForTimeout(1200);
+  const now = await page.evaluate(
+    (p) =>
+      (window as unknown as { __bezierViewport: Hook }).__bezierViewport.project(p.x, p.y, p.z),
+    grabbed,
+  );
+  expect(now?.x ?? 0).toBeCloseTo(at.x + 120, -1);
+  expect(now?.y ?? 0).toBeCloseTo(at.y + 40, -1);
 });

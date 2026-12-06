@@ -56,6 +56,9 @@ export interface ViewPanelProps extends PanelProps {
   /** Sharp vs. smooth while the view moves, 0 to 100 (`SMOOTHNESS_STOPS`). */
   smoothness?: number;
   onSmoothness?: (smoothness: number) => void;
+  /** How fast the view moves, a factor on the tuned speeds; the same preference as in Settings. */
+  speed?: number;
+  onSpeed?: (speed: number) => void;
   /**
    * Camera input device. Browsers do not report it, so the viewport guesses; `scrollSeen` is the
    * current guess, shown next to Automatic.
@@ -87,6 +90,8 @@ export function ViewPanel({
   onDetail,
   smoothness,
   onSmoothness,
+  speed,
+  onSpeed,
   scrollDevice,
   scrollSeen,
   onScrollDevice,
@@ -125,6 +130,8 @@ export function ViewPanel({
             {...(onScrollDevice === undefined ? {} : { onScrollDevice })}
             {...(smoothness === undefined ? {} : { smoothness })}
             {...(onSmoothness === undefined ? {} : { onSmoothness })}
+            {...(speed === undefined ? {} : { speed })}
+            {...(onSpeed === undefined ? {} : { onSpeed })}
           />
         )}
         {active === 'display' && (

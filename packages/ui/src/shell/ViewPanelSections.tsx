@@ -44,6 +44,8 @@ export function CameraSection({
   onScrollDevice,
   smoothness,
   onSmoothness,
+  speed,
+  onSpeed,
 }: Fields &
   Pick<
     ViewPanelProps,
@@ -55,9 +57,12 @@ export function CameraSection({
     | 'onScrollDevice'
     | 'smoothness'
     | 'onSmoothness'
+    | 'speed'
+    | 'onSpeed'
   >) {
   const scroll = scrollDevice !== undefined && onScrollDevice !== undefined;
   const smooth = smoothness !== undefined && onSmoothness !== undefined;
+  const fast = speed !== undefined && onSpeed !== undefined;
   return (
     <>
       <div className="view-panel__views">
@@ -90,7 +95,8 @@ export function CameraSection({
         onChange={(animateCamera) => onChange({ animateCamera })}
       />
 
-      {(scroll || smooth) && <Group everywhere>Moving the view</Group>}
+      {(scroll || smooth || fast) && <Group everywhere>Moving the view</Group>}
+      {fast && <SpeedSlider onChange={onSpeed} value={speed} />}
       {scroll && (
         <ScrollDevice onChange={onScrollDevice} seen={scrollSeen ?? null} value={scrollDevice} />
       )}
@@ -335,6 +341,32 @@ function GridFields({ settings, onChange }: Fields) {
         </Field>
       )}
     </>
+  );
+}
+
+/**
+ * How fast orbit, pan and zoom move, as a factor on their tuned speeds. One slider for all three,
+ * so their balance stays. Shared by the quick settings and Settings.
+ */
+export function SpeedSlider({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <Slider
+      ends={['Slower', 'Faster']}
+      format={(v) => `${Math.round(v * 100)}%`}
+      label="Speed"
+      max={3}
+      min={0.25}
+      onChange={onChange}
+      step={0.05}
+      stops={[{ value: 1, label: 'Default' }]}
+      value={value}
+    />
   );
 }
 

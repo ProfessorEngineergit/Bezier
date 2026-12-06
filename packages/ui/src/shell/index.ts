@@ -66,7 +66,7 @@ export {
   VIEW_TABS,
   ViewPanel,
 } from './UtilityPanels.js';
-export { SMOOTHNESS_STOPS, SmoothnessSlider } from './ViewPanelSections.js';
+export { SMOOTHNESS_STOPS, SmoothnessSlider, SpeedSlider } from './ViewPanelSections.js';
 export type { NumberFormat, Unit, ViewSettings } from './view-settings.js';
 export {
   applyGridLock,

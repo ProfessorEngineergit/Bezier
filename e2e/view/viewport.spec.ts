@@ -265,6 +265,8 @@ test('a view is saved by name and gone back to, and undoes like an edit (audit F
         window as unknown as { __bezierViewport: { viewCubeMatrix(): readonly number[] } }
       ).__bezierViewport
         .viewCubeMatrix()
+        // Rounded: going back to a saved view lands on it up to floating-point noise.
+        .map((value) => Math.round(value * 1e6) / 1e6 + 0)
         .join(','),
     );
   const turn = async (dx: number) => {

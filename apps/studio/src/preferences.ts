@@ -1,6 +1,8 @@
 import {
   DEFAULT_NAVIGATION,
   type DragBinding,
+  MAX_NAV_SPEED,
+  MIN_NAV_SPEED,
   NAVIGATION_PRESETS,
   type NavAction,
   type NavigationPrefs,
@@ -236,6 +238,10 @@ function parseNavigation(source: UnknownRecord): NavigationPrefs {
     ['auto', 'mouse', 'trackpad'],
     DEFAULT_NAVIGATION.scrollDevice,
   ) as NavigationPrefs['scrollDevice'];
+  const speed =
+    typeof source.speed === 'number' && Number.isFinite(source.speed)
+      ? Math.min(MAX_NAV_SPEED, Math.max(MIN_NAV_SPEED, source.speed))
+      : DEFAULT_NAVIGATION.speed;
   if (source.preset === undefined && source.scheme === 'middle-orbit') {
     return {
       preset: 'native',
@@ -243,6 +249,7 @@ function parseNavigation(source: UnknownRecord): NavigationPrefs {
       scrolls: {},
       invertZoom,
       scrollDevice,
+      speed,
     };
   }
   const preset = member(
@@ -271,7 +278,7 @@ function parseNavigation(source: UnknownRecord): NavigationPrefs {
     const action = storedScrolls[key];
     if (action === 'orbit' || action === 'pan' || action === 'zoom') scrolls[key] = action;
   }
-  return { preset, drags, scrolls, invertZoom, scrollDevice };
+  return { preset, drags, scrolls, invertZoom, scrollDevice, speed };
 }
 
 export function readPrefs(storage: Pick<Storage, 'getItem'> | null): AppPrefs {
