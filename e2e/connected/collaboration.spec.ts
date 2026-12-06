@@ -170,9 +170,11 @@ test('two people work in one project at the same time, and branch from a change'
   await expect(page.locator('.library')).toBeVisible();
 
   await collaborationSettings(page);
-  // While off, the page explains the feature and the start page has no Shared section.
+  // While off, the page explains the feature, and Shared on the start page holds only the way to it.
   await expect(page.getByRole('heading', { name: 'Work on one model together.' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Shared' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Shared' }).getByRole('button')).toHaveText([
+    'Collaboration',
+  ]);
   await connect(page, 'Alice', 'Workshop PC');
 
   // Shared from the project's menu, with an invite for Bob created in the same dialog.
@@ -184,8 +186,9 @@ test('two people work in one project at the same time, and branch from a change'
   const bob = await device(browser);
   await joinWith(bob, invite, 'Bob', 'Bob’s MacBook');
   await openProject(bob, project);
-  // After the name, the line it is on.
-  await expect(bob.getByTestId('project-line')).toHaveText('Main');
+  // On Main nothing follows the name; a branch would.
+  await expect(bob.locator('.titlebar__name')).toHaveText(project);
+  await expect(bob.getByTestId('project-line')).toHaveCount(0);
 
   // Alice opens it too and sees Bob present.
   await openProject(page, project);
@@ -205,8 +208,8 @@ test('two people work in one project at the same time, and branch from a change'
   await rename(page, 'Bracket v2');
   await expect(bob.locator('.titlebar__name')).toHaveText('Bracket v2', { timeout: 15_000 });
 
-  // Alice branches from before Bob's rename to try her own. The line opens History on the lines.
-  await page.getByTestId('project-line').click();
+  // Alice branches from before Bob's rename to try her own, from History.
+  await railButton(page, 'History').click();
   const changes = page.getByTestId('project-changes');
   // The history is a list; a change's own actions are in its menu.
   const bobs = changes
@@ -222,11 +225,9 @@ test('two people work in one project at the same time, and branch from a change'
   await expect(name).toBeFocused();
   await name.fill('idea');
   await name.press('Enter');
-  await expect(page.locator('.titlebar__name')).toHaveText(`${project} (idea)`, {
-    timeout: 20_000,
-  });
-  // The title bar says which line this is, without opening anything.
-  await expect(page.getByTestId('project-line')).toHaveText('idea', { timeout: 15_000 });
+  // The title bar says which line this is, after the name and without naming it twice.
+  await expect(page.getByTestId('project-line')).toHaveText('/idea', { timeout: 20_000 });
+  await expect(page.locator('.titlebar__name')).toHaveText(project);
   // A change on the branch: name the extrusion, in Items with History shut.
   await railButton(page, 'History').click();
   await expect(page.getByTestId('project-changes')).toHaveCount(0);
@@ -290,9 +291,9 @@ test('two people work in one project at the same time, and branch from a change'
   // Main is the way back: one click on its line. It has the name Alice gave it before branching.
   await lines.getByRole('option', { name: /Main/ }).click();
   await expect(page.locator('.titlebar__name')).toHaveText('Bracket v2', { timeout: 20_000 });
-  await expect(page.getByTestId('project-line')).toHaveText('Main');
+  await expect(page.getByTestId('project-line')).toHaveCount(0);
   // Bob's project updates live, and its history shows who did what.
-  await bob.getByTestId('project-line').click();
+  await railButton(bob, 'History').click();
   const latest = bob
     .getByTestId('project-changes')
     .getByRole('listbox', { name: 'Recent changes' })
@@ -323,7 +324,7 @@ test('a reader follows a shared project and cannot change it', async ({ page, br
   await joinWith(carol, invite, 'Carol', 'Office');
   await openProject(carol, project);
   await expectSaid(carol, 'View only');
-  await expect(carol.getByTestId('project-line')).toContainText('view only');
+  await expect(carol.getByTestId('project-state')).toHaveText('View only');
 
   // An edit is refused, with a reason.
   await rename(carol, 'Mine now');

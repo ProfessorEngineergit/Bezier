@@ -11,7 +11,7 @@ import { CommentsButton } from './collab/Comments.js';
 import { PresenceAvatars } from './collab/LiveBar.js';
 
 /** The line after the project's name, beside the rest of the bar's shared-project parts. */
-export { LineChip } from './collab/LiveBar.js';
+export { ProjectState, useBranchTitle } from './collab/LiveBar.js';
 
 import { ShareDialog } from './collab/ShareDialog.js';
 import type { LocalProjects } from './collab/shared-projects.js';
@@ -42,21 +42,25 @@ export function BarExtras({
   const [sharing, setSharing] = useState<string | null>(null);
   // Someone who may only look at a shared project has nothing to share from it.
   const lookingOnly = useCollab().openProject?.readOnly === true;
+  const shareButton = view !== null && !lookingOnly && (
+    <button
+      className="titlebar__export"
+      data-testid="share-button"
+      onClick={() => setSharing(view.document.meta.name)}
+      type="button"
+    >
+      <PeopleIcon />
+      Share
+    </button>
+  );
   return (
     <>
-      {view !== null && <PresenceAvatars />}
       {view !== null && <CommentsButton viewportRef={viewportRef} />}
-      {view !== null && !lookingOnly && (
-        <button
-          className="titlebar__export"
-          data-testid="share-button"
-          onClick={() => setSharing(view.document.meta.name)}
-          type="button"
-        >
-          <PeopleIcon />
-          Share
-        </button>
-      )}
+      {/* The people and Share are one group: who is in, and letting more in. */}
+      <span className="collab-people-group">
+        {view !== null && <PresenceAvatars />}
+        {shareButton}
+      </span>
       <ReportButton handleRef={viewportRef} view={view} workspace={workspace} />
       {sharing !== null && (
         <ShareDialog

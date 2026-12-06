@@ -1,7 +1,7 @@
 /** Pictures for the collaboration article. */
 
 import type { Page } from '@playwright/test';
-import { addBox } from '../../app.js';
+import { addBox, railButton } from '../../app.js';
 import { expect } from '../../fixtures.js';
 import type { State } from './frame.js';
 import { ENROLLMENT, serverUrl } from './sync-server.js';
@@ -114,7 +114,7 @@ export const COLLAB: Record<string, State> = {
     await page.getByLabel('Project name').fill('Bracket');
     await page.getByLabel('Project name').press('Enter');
     await expect(page.locator('html[data-busy]')).toHaveCount(0);
-    await page.getByTestId('project-line').click();
+    await railButton(page, 'History').click();
     const list = page.getByTestId('project-changes');
     // A change's actions are in its menu, on the row's "…".
     const row = list.getByRole('listbox', { name: 'Recent changes' }).getByRole('option').first();

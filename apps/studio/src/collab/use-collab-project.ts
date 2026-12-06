@@ -6,7 +6,7 @@
  */
 
 import { diffOperations } from '@bezier/core';
-import { HEARTBEAT_MS, othersOn, PresenceClient } from '@bezier/sync';
+import { HEARTBEAT_MS, type Member, othersOn, PresenceClient } from '@bezier/sync';
 import { type MutableRefObject, useEffect, useRef } from 'react';
 import type { Session, SessionDeps } from '../session.js';
 import type { Run } from '../use-run.js';
@@ -72,6 +72,7 @@ export function useCollabProject({
       }
       let present: import('@bezier/sync').Present[] = [];
       let everyone: import('@bezier/sync').Present[] = [];
+      let members: readonly Member[] = [];
       let line: string | null = null;
       let status: 'live' | 'offline' = 'live';
       const publish = () =>
@@ -84,6 +85,7 @@ export function useCollabProject({
           status,
           present,
           everyone,
+          members,
           line,
           document: () => session.document,
           restore: (document) =>
@@ -148,6 +150,13 @@ export function useCollabProject({
         const listed = await client.list();
         present = othersOn(listed, link.project);
         everyone = listed.filter((person) => !person.self);
+        // Who else is let in, so the bar shows a shared project as shared with nobody else here.
+        const me = cc.identity?.userId;
+        members = await cc
+          .vaultClient()
+          .get(vault.id)
+          .then((info) => info.members.filter((member) => member.userId !== me))
+          .catch(() => members);
         publish();
       };
       await beat().catch(() => undefined);

@@ -9,16 +9,20 @@ export function Person({
   self = false,
   mode,
   tip,
+  away = false,
 }: {
   name: string;
   self?: boolean;
   mode?: string;
   tip?: string;
+  /** Let into a shared project but not in it now: grey, without their colour. */
+  away?: boolean;
 }) {
   return (
     <b
       aria-hidden={tip === undefined ? true : undefined}
       className="collab-person"
+      data-away={away ? '' : undefined}
       data-hue={hueOf(name)}
       data-mode={mode}
       data-self={self ? '' : undefined}

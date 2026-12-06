@@ -24,7 +24,7 @@ import type { TasksHandle } from './use-tasks.js';
 import { ExtraWorkspaces } from './workspaces/ExtraWorkspaces.js';
 import { type StudioMode, WORKSPACES } from './workspaces/WorkspaceModes.js';
 import './workspaces/workspaces.css';
-import { BarExtras, LineChip } from './BarExtras.js';
+import { BarExtras, ProjectState, useBranchTitle } from './BarExtras.js';
 import { ContactPrompt } from './ContactPrompt.js';
 import { useCollabProject } from './collab/use-collab-project.js';
 import { EdgeGizmo } from './EdgeGizmo.js';
@@ -585,6 +585,7 @@ export function App() {
 
   useScreen(dash.dashboardOpen, prefsOpen, dash.opening?.name ?? view?.document.meta.name);
 
+  const title = useBranchTitle(dash.opening?.name ?? view?.document.meta.name);
   if (fatal !== null) {
     return (
       <main className="workspace workspace--fatal">
@@ -624,7 +625,6 @@ export function App() {
     setSuppressed,
   });
   const showModelItems = workspace !== 'drawings' && !simulating && drawer === 'items';
-
   return (
     <Workspace
       activeLeftId={
@@ -666,10 +666,10 @@ export function App() {
         setExportStart(null);
         setExportOpen((open) => !open);
       }}
-      titleAfterName={<LineChip />}
+      titleAfterName={<ProjectState />}
       titleTrailing={<BarExtras {...{ view, workspace, depsRef, viewportRef, documentId, dash }} />}
       onHome={goHomeWhileIdle}
-      onRename={project.rename}
+      onRename={(name) => project.rename(title.full(name))}
       overlay={
         <ProjectChrome
           exportOpen={exportOpen}
@@ -683,7 +683,7 @@ export function App() {
           hasSketch={sketchExport.current !== null}
         />
       }
-      projectName={dash.opening?.name ?? document?.meta.name ?? 'Untitled Project'}
+      projectName={title.name}
       rightGroups={rightRailFor(workspace)}
       // While Nib is on he shows running work; showing it here as well would duplicate it.
       tasks={prefs.nib === 'off' ? project.tasks.tasks : []}

@@ -17,6 +17,7 @@ import {
   importIdentity,
   LiveChannel,
   type LiveStatus,
+  type Member,
   newIdentity,
   type OpenedView,
   openViewLink,
@@ -54,6 +55,8 @@ export interface OpenProject {
   readonly present: readonly Present[];
   /** Other users with any project of the vault open: who is on which line of this one. */
   readonly everyone: readonly Present[];
+  /** Everyone else let into the project, here or not; empty until read, and via a link to look. */
+  readonly members: readonly Member[];
   /** The branch's own name when this is a branch ("Taller lid"), null on Main. */
   readonly line: string | null;
   /** Its id in the vault. */
