@@ -1,6 +1,7 @@
 /**
- * Numbers on the landing page. App numbers are counted from the build. The download count comes
- * from an address published at launch; until then no figure is shown.
+ * Numbers on the landing page. App numbers are counted from the build. The download count is the
+ * sum of GitHub's per-file download counts over the releases of the public repositories, kept for a
+ * day so the start page asks at most once a day and never waits for it.
  */
 
 import { listFeatures } from '@bezier/core';
@@ -8,9 +9,7 @@ import { KEYMAP_PRESETS } from '@bezier/ui';
 import { useEffect, useState } from 'react';
 import { ARTICLES } from '../help/index.js';
 import { WORKSPACES } from '../workspaces/WorkspaceModes.js';
-
-/** Where the download count is read from: `{ "downloads": 1234 }`. Empty until the launch. */
-export const DOWNLOADS_URL = '';
+import { countDownloads, readCachedDownloads, refreshDownloads } from './downloads.js';
 
 export const REPOSITORY_URL = 'https://github.com/ProfessorEngineergit/bezier';
 
@@ -34,20 +33,17 @@ export function facts(): readonly Fact[] {
   ];
 }
 
-/** The download count, or null when there is none to show. */
-export function useDownloads(url: string = DOWNLOADS_URL): number | null {
-  const [count, setCount] = useState<number | null>(null);
+/** The download count, or null when there is none to show. A stale count shows while it refreshes. */
+export function useDownloads(): number | null {
+  const [count, setCount] = useState<number | null>(() => readCachedDownloads()?.downloads ?? null);
   useEffect(() => {
-    if (url === '') return;
-    const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { downloads?: unknown } | null) => {
-        if (typeof body?.downloads === 'number' && Number.isFinite(body.downloads))
-          setCount(Math.max(0, Math.round(body.downloads)));
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [url]);
+    let live = true;
+    refreshDownloads(countDownloads).then((fresh) => {
+      if (live && fresh !== null) setCount(fresh);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   return count;
 }

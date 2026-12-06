@@ -13,7 +13,24 @@ const IGNORED = [
   /Automatic fallback to software WebGL/,
 ];
 
-export const test = base.extend<{ consoleErrors: string[]; developerView: boolean }>({
+export const test = base.extend<{
+  consoleErrors: string[];
+  developerView: boolean;
+  noGitHub: boolean;
+}>({
+  /**
+   * Tests never ask GitHub for the download count (rate limit, and no network on some runners).
+   * The landing page's own tests answer for it with their own route.
+   */
+  noGitHub: [
+    async ({ page }, use) => {
+      await page.route('https://api.github.com/repos/**', (route) =>
+        route.fulfill({ contentType: 'application/json', body: '[]' }),
+      );
+      await use(true);
+    },
+    { auto: true },
+  ],
   /**
    * Turns on the history list and reference readout, which most tests read. A test about the
    * plain Items panel turns them off with its own init script, which runs after this one.

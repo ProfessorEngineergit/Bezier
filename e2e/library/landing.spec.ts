@@ -57,18 +57,52 @@ test('the logo, the name and the first step of the breadcrumb lead to the landin
   await expect(landing(page)).toBeVisible();
 });
 
-test('the landing page counts what the app has, and says plainly that downloads are not counted yet', async ({
+/** GitHub's release list for one repository: one release with installers and updater files. */
+function answerReleases(page: Page, body: string): Promise<void> {
+  return page.route('https://api.github.com/repos/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: route.request().url().includes('/Bezier/') ? body : '[]',
+    }),
+  );
+}
+
+test('the landing page counts what the app has, and the downloads of the installers', async ({
   page,
 }) => {
+  await answerReleases(
+    page,
+    JSON.stringify([
+      {
+        assets: [
+          { name: 'Bezier_1.6.0.dmg', download_count: 1200 },
+          { name: 'Bezier_1.6.0_x64-setup.exe', download_count: 34 },
+          { name: 'Bezier.app.tar.gz', download_count: 900 },
+          { name: 'latest.json', download_count: 5000 },
+        ],
+      },
+    ]),
+  );
   await start(page);
   await page.getByRole('button', { name: 'Home', exact: true }).click();
   const numbers = page.getByRole('region', { name: 'In numbers' });
   await expect(numbers).toContainText('workspaces on one model');
   await expect(numbers).toContainText('wiki articles');
-  await expect(numbers).toContainText('downloads, counted from the launch');
+  await expect(numbers).toContainText('1,234downloads');
   await expect(
     page.getByRole('region', { name: "What's new" }).getByRole('button'),
   ).not.toHaveCount(0);
+});
+
+test('without an answer from GitHub the downloads say plainly they are not counted', async ({
+  page,
+}) => {
+  await answerReleases(page, '{"message":"API rate limit exceeded"}');
+  await start(page);
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'In numbers' })).toContainText(
+    '–downloads, counted from the launch',
+  );
 });
 
 test('a card on the landing page goes where it says', async ({ page }) => {
