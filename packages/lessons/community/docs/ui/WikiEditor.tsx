@@ -1,7 +1,8 @@
 /**
  * The wiki editor: a WYSIWYG view with an optional synced Markdown pane ("Show Markdown").
  * Pictures are added by drop, paste or the "/" menu and get captions and arrows in place. Drafts
- * are saved locally while typing; publishing makes the change live immediately.
+ * are saved locally while typing; publishing sends the change for review, and a reviewer's own
+ * changes go live at once.
  */
 
 import { TextSelection } from 'prosemirror-state';

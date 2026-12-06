@@ -4,7 +4,15 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getDoc, historyOf, restoreVersion, type Version, versionOf } from '../client/api.js';
+import {
+  getDoc,
+  historyOf,
+  type MyChange,
+  myLatestChange,
+  restoreVersion,
+  type Version,
+  versionOf,
+} from '../client/api.js';
 import { type Draft, emptyDraft } from '../client/drafts.js';
 import { savedToken } from '../client/token.js';
 import type { DocArticle } from '../format/article.js';
@@ -132,6 +140,23 @@ function ArticleView({
       .catch(() => setProblem('That article could not be found.'));
   }, [found, id, wiki.source]);
 
+  // The reader's own latest change to this article, while it waits for review or after it was
+  // turned down, so a published edit does not seem lost.
+  const [mine, setMine] = useState<MyChange | null>(null);
+  useEffect(() => {
+    const source = wiki.source;
+    if (source === null || !wiki.editable) return;
+    const token = savedToken(source.url);
+    if (token === '') return;
+    let live = true;
+    myLatestChange(source, token, id)
+      .then((change) => live && setMine(change))
+      .catch(() => live && setMine(null));
+    return () => {
+      live = false;
+    };
+  }, [id, wiki.source, wiki.editable]);
+
   async function edit() {
     if (article === undefined || article === null) return;
     setProblem(null);
@@ -176,13 +201,25 @@ function ArticleView({
           {problem}
         </p>
       )}
+      {mine?.status === 'pending' && (
+        <p className="wiki-banner" role="status">
+          Your version from {when(mine.createdAt)} is waiting for review. Everyone reads this one
+          until it is approved.
+        </p>
+      )}
+      {mine?.status === 'rejected' && (
+        <p className="wiki-banner" role="status">
+          Your version from {when(mine.createdAt)} was not taken
+          {mine.note === '' ? '.' : `: ${mine.note}`}
+        </p>
+      )}
       <h1 className="wiki-page__title">{article.title}</h1>
       <p className="wiki-page__summary">{article.summary}</p>
       <ArticleBody article={article} onOpen={(next) => wiki.show({ kind: 'article', id: next })} />
       <p className="wiki-page__by">
         {article.author === undefined
           ? wiki.editable
-            ? 'Comes with Bezier. Edit it, and your version is the one everyone reads.'
+            ? 'Comes with Bezier. Edit it, and once it is reviewed your version is the one everyone reads.'
             : 'Comes with Bezier.'
           : `Last edited by ${article.author}${article.updatedAt === undefined ? '' : `, ${when(article.updatedAt)}`}.`}
       </p>
