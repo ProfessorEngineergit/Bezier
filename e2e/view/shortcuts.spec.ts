@@ -76,6 +76,24 @@ test('Cmd+A selects the full body and Escape deselects it', async ({ page }) => 
   await expect(page.locator('.move-gizmo')).toHaveCount(0);
 });
 
+test('in Visualize, Cmd+A and a double-click on a body open no Move', async ({ page }) => {
+  test.setTimeout(240_000);
+  await openApp(page);
+  await addBox(page);
+  await page.getByRole('button', { name: /Workspace:/ }).click();
+  await page.getByRole('menuitemradio', { name: /^Visualize/ }).click();
+  const picture = page.getByLabel('PBR presentation viewport');
+  await expect(picture).toHaveAttribute('aria-busy', 'false', { timeout: 120_000 });
+
+  await page.keyboard.press('ControlOrMeta+a');
+  // A double-click takes the whole body for its material.
+  const box = await picture.boundingBox();
+  if (box === null) throw new Error('No picture');
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.move-gizmo')).toHaveCount(0);
+});
+
 test('Cmd+period deselects without changing the document', async ({ page }) => {
   await openApp(page);
   await addBox(page);

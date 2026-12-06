@@ -128,7 +128,6 @@ export function App() {
   const [gizmoAnchor, setGizmoAnchor] = useState<Vec3 | null>(null);
   const [gizmoFrame, setGizmoFrame] = useState<EdgeFrame | null>(null);
   const [moveWanted, setMoveMode] = useState(false);
-  const [looking, moveMode] = lookAndMove(sessionRef.current, moveWanted);
   const [measureMode, setMeasureMode] = useState(false);
   const tasksRef = useRef<TasksHandle | null>(null);
   const analysis = useAnalysisPanels(tasksRef);
@@ -151,6 +150,7 @@ export function App() {
   /** Export opened from a body's menu starts with that body. */
   const [exportStart, setExportStart] = useState<readonly string[] | null>(null);
   const [workspace, setWorkspace] = useState<StudioMode>(prefs.startupWorkspace);
+  const [looking, moveMode] = lookAndMove(sessionRef.current, moveWanted && workspace === 'design');
   const quick = useQuickSettings(workspace);
   const historyPanel = useHistorySidebar(workspace === 'design');
   /** The Simulation study browser. Closed by default so it never covers the canvas unasked. */
