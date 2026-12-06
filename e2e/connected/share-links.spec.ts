@@ -132,8 +132,21 @@ test('one button shares, and the link brings Lena into the project', async ({ pa
   await invite.getByLabel('Your name').fill('Lena');
   await invite.getByTestId('open-shared-link').click();
   await expect(lena.locator('canvas.viewport')).toBeVisible({ timeout: 60_000 });
-  await expect(lena.getByTestId('project-line')).toHaveText('Main', { timeout: 30_000 });
+  await expect(lena.getByTestId('project-people')).toContainText('Johann', { timeout: 30_000 });
   await expect(page.getByTestId('project-people')).toContainText('Lena', { timeout: 30_000 });
+  // Opened again, the dialog has its link and people to read first; its top stays where it opens.
+  await page.getByTestId('share-button').click();
+  const tops = await page.evaluate(async () => {
+    const seen: number[] = [];
+    for (let frame = 0; frame < 60; frame++) {
+      await new Promise(requestAnimationFrame);
+      const panel = document.querySelector<HTMLElement>('.bz-dialog');
+      if (panel !== null) seen.push(panel.offsetTop);
+    }
+    return seen;
+  });
+  expect(tops.length).toBeGreaterThan(10);
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
   await lena.context().close();
 });
 

@@ -32,10 +32,15 @@ export function VaultPeople({
   members,
   onChanged,
   makers = true,
+  out,
 }: {
   vault: VaultHandle;
   members: readonly Member[];
   onChanged: () => void;
+  /** Links already read by the caller, so the list opens whole and does not grow in. */
+  out?:
+    | { readonly invites: readonly InviteInfo[]; readonly views: readonly ViewLink[] }
+    | undefined;
   /**
    * Whether links are made here. The Share dialog makes them above and passes false: then this
    * lists every link still out, invites too, each with Stop.
@@ -53,8 +58,8 @@ export function VaultPeople({
   const [addId, setAddId] = useState('');
   const [label, setLabel] = useState('');
   const [view, setView] = useState<string | null>(null);
-  const [views, setViews] = useState<readonly ViewLink[]>([]);
-  const [invites, setInvites] = useState<readonly InviteInfo[]>([]);
+  const [views, setViews] = useState<readonly ViewLink[]>(out?.views ?? []);
+  const [invites, setInvites] = useState<readonly InviteInfo[]>(out?.invites ?? []);
   const [problem, setProblem] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 

@@ -6,7 +6,13 @@
  * shows this project and nothing else.
  */
 
-import type { Member, VaultHandle } from '@bezier/sync';
+import {
+  type InviteInfo,
+  listViewLinks,
+  type Member,
+  type VaultHandle,
+  type ViewLink,
+} from '@bezier/sync';
 import { Button } from '@bezier/ui/system';
 import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../boot.js';
@@ -60,14 +66,22 @@ export function ShareDialog({
     code: '',
   });
 
+  // Shown once its vault and people are read (or after a moment at most), so it opens at its size
+  // and does not grow in steps under the pointer.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const most = setTimeout(() => setReady(true), 600);
+    return () => clearTimeout(most);
+  }, []);
+
   // A project shared before: find its vault, so the dialog opens on its links and people.
   useEffect(() => {
     let live = true;
     void links.get(doc.id).then((link) => {
       const vault = link === undefined ? undefined : collab.vault(link.vault);
-      if (live && link !== undefined && vault !== undefined) {
-        setShared({ vault, project: link.project });
-      }
+      if (!live) return;
+      if (link !== undefined && vault !== undefined) setShared({ vault, project: link.project });
+      else setReady(true);
     });
     return () => {
       live = false;
@@ -76,9 +90,24 @@ export function ShareDialog({
 
   const readMembers = async (vault: VaultHandle) =>
     setMembers((await collab.vaultClient().get(vault.id)).members);
+  // The links still out, read with the people the first time, as the list below reads them.
+  const [out, setOut] = useState<{ invites: readonly InviteInfo[]; views: readonly ViewLink[] }>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: read once per vault
   useEffect(() => {
-    if (shared !== null && collab.connected) void readMembers(shared.vault).catch(() => {});
+    if (shared === null) return;
+    if (!collab.connected) return setReady(true);
+    const client = collab.vaultClient();
+    const { vault } = shared;
+    void Promise.all([
+      client.get(vault.id),
+      vault.role === 'reader' ? [] : listViewLinks(client.conn, vault).catch(() => []),
+    ])
+      .then(([info, views]) => {
+        setMembers(info.members);
+        setOut({ invites: vault.role === 'admin' ? info.invites : [], views });
+      })
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, [shared?.vault.id, collab.connected]);
 
   const act = async <T,>(work: () => Promise<T>): Promise<T | null> => {
@@ -119,6 +148,7 @@ export function ShareDialog({
     return next;
   };
 
+  if (!ready) return null;
   return (
     <LibraryDialog
       actions={
@@ -186,6 +216,7 @@ export function ShareDialog({
                 key={`${shared.vault.id}:${made}`}
                 makers={false}
                 members={members}
+                out={out}
                 onChanged={() => void readMembers(shared.vault).catch(() => {})}
                 vault={shared.vault}
               />
