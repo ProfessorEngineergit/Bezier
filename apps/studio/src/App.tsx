@@ -456,6 +456,8 @@ export function App() {
         setGizmoFrame(null);
         return;
       }
+      // A tool closes Move, which a picked body opened: the panel shows the tool's step.
+      if (id !== 'move-rotate') setMoveMode(false);
       if (sketchCommands.run(id)) return;
       if (id === 'fillet') return addFillet();
       if (id === 'shell') return addShell();
