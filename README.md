@@ -27,7 +27,7 @@
   <img src="docs/assets/marketing/new-in-1-6.webp" alt="Bezier 1.6" width="880">
 </p>
 
-Everything that changed is in the [release notes](docs/releases/1.6.0.md).
+Everything that changed is in the [release notes](docs/releases/1.6.5.md).
 
 ---
 
