@@ -21,13 +21,16 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
 </p>
 
-### New in 1.6
+### Bezier 1.6 is out
 
 <p align="center">
   <img src="docs/assets/marketing/new-in-1-6.webp" alt="Bezier 1.6" width="880">
 </p>
 
-Everything that changed is in the [release notes](docs/releases/1.6.5.md).
+More in the [release notes](docs/releases/1.6.0.md).
+
+1.6.5 is out too: Community and the wiki are now for everyone, and moving the view got faster.
+Here are the [notes for 1.6.5](docs/releases/1.6.5.md).
 
 ---
 
