@@ -975,8 +975,12 @@ test('D12: the outline along a seam is one colour, not striped with the black ed
   // The pointer stays over the side face, whose border is outlined; its seam with the top runs
   // along the box's top right edge.
   await pickAt(page, { x: 40, y: 10, z: 7 });
-  await page.waitForTimeout(300);
   const rect = await canvasRect(page);
+  // Picking the face puts the extrude handle under the pointer; hover a free spot of the same face,
+  // so it is the face that is outlined and not the handle that is hovered.
+  const free = screenPointOf(rect, { x: 40, y: 17, z: 3 });
+  await page.mouse.move(free.x, free.y);
+  await page.waitForTimeout(300);
   const shot = await page.screenshot();
   const points = Array.from({ length: 15 }, (_, i) =>
     screenPointOf(rect, { x: 40, y: 3 + i, z: 15 }),
