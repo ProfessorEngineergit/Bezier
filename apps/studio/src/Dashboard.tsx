@@ -527,9 +527,8 @@ export function Dashboard({
           ) : !showsSettings && !searching && view === 'contribute' ? (
             <ContributePage version={VERSION} />
           ) : !showsSettings && !searching && view === 'collaboration' ? (
-            <section aria-label="Collaboration" className="preferences-page__body collab-page">
-              <header className="prefs-hero">
-                <span>Bezier</span>
+            <section aria-label="Collaboration" className="library__section collab-page">
+              <header className="library__head">
                 <h1>Collaboration</h1>
               </header>
               <CollaborationSettings />

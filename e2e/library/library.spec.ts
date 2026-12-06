@@ -385,3 +385,20 @@ test('a card shows the last look at its project, not a placeholder', async ({ pa
     .toBeGreaterThan(0);
   await expect(page.locator('.tile__thumb')).toHaveCount(0);
 });
+
+test('Collaboration starts at the same left edge as the other pages of the start page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.library[data-loaded]')).toBeVisible();
+  const heading = async () => {
+    const box = await page.locator('.library__head h1').first().boundingBox();
+    if (box === null) throw new Error('no heading');
+    return box.x;
+  };
+  await page.getByRole('button', { name: 'Contribute', exact: true }).first().click();
+  const contribute = await heading();
+  await page.getByRole('button', { name: 'Collaboration', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Collaboration', level: 1 })).toBeVisible();
+  expect(Math.abs((await heading()) - contribute)).toBeLessThan(1);
+});

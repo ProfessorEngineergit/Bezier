@@ -787,9 +787,9 @@
   margin: 0;
 }
 
-/* Collaboration as a page of the start page, beside Learn: the Settings page's body, centred. */
+/* Collaboration as a page of the start page, beside Contribute: left, like every page there, and no
+   wider than a column of settings reads. Its rows answer to the Settings body's container. */
 .collab-page {
   max-width: 760px;
-  margin: 0 auto;
-  padding: var(--pad-lg);
+  container: prefs-body / inline-size;
 }
