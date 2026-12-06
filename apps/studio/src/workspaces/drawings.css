@@ -868,6 +868,12 @@
 .dwg-top-tools .dwg-toolbar {
   pointer-events: auto;
 }
+/* The top stack centres its items at their own width; this one must span the band, or the 100%
+   above resolves to nothing and the bar shrinks to its padding. Clicks pass through the band. */
+.stage__top-item:has(> .dwg-top-tools) {
+  align-self: stretch;
+  pointer-events: none;
+}
 @container (max-width: 440px) {
   .dwg-toolbar button[aria-label="Zoom in"],
   .dwg-toolbar button[aria-label="Zoom out"] {

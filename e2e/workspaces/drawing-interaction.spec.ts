@@ -265,3 +265,22 @@ test('a section and a detail are marked on the views they come from (audit F-020
   expect(line.width).toBeGreaterThan(front.width * 0.8);
   await page.screenshot({ path: test.info().outputPath('section-detail-callouts.png') });
 });
+
+test('the tool bar wraps all its tools, and drawn edges meet without a notch', async ({ page }) => {
+  await openApp(page);
+  await addBox(page);
+  await drawings(page);
+  // The bar's pill spans every group, instead of shrinking to its padding at the left.
+  const bar = await page.getByRole('toolbar', { name: 'Drawing tools' }).boundingBox();
+  const groups = await page
+    .locator('.dwg-toolbar__group')
+    .evaluateAll((all) => all.map((g) => g.getBoundingClientRect().right));
+  if (bar === null) throw new Error('no tool bar');
+  expect(bar.width).toBeGreaterThan(100);
+  for (const right of groups) expect(right).toBeLessThanOrEqual(bar.x + bar.width + 0.5);
+  // Every edge is its own polyline, so visible ones need round ends to close the corners.
+  const caps = await page
+    .locator('[data-view] polyline:not([stroke-dasharray])')
+    .evaluateAll((lines) => [...new Set(lines.map((l) => getComputedStyle(l).strokeLinecap))]);
+  expect(caps).toEqual(['round']);
+});

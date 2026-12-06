@@ -214,6 +214,9 @@ export function DrawingPaper({
                 key={`${view.name}-${line.hidden}-${line.points.join(',')}`}
                 points={line.points.join(' ')}
                 strokeDasharray={line.hidden ? hiddenDash(line.points) : undefined}
+                // Each edge is its own polyline, so square ends left a notch at every corner and
+                // every joint of a curve. Round ends close it; dashes keep theirs, for ISO lengths.
+                strokeLinecap={line.hidden ? undefined : 'round'}
                 strokeWidth={line.hidden ? options.weight * 0.55 : options.weight}
               />
             ))}
