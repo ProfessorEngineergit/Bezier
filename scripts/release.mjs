@@ -235,6 +235,9 @@ if (Object.keys(extraConfig).length > 0) {
   writeFileSync(conf, JSON.stringify(extraConfig));
   bundleArgs.push('--config', 'src-tauri/target/build.conf.json');
 }
+// A release reads lessons, plugins and wiki edits from Bezier's own community store
+// (deploy/compose.yaml); another address can be given for a test build.
+process.env.VITE_STORE_URL ??= 'https://store.bezier-cad.xyz';
 run('pnpm', bundleArgs);
 
 // On CI tauri leaves out the installer window's layout; dmgbuild writes it without Finder
